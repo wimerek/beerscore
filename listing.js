@@ -1,0 +1,68 @@
+// Card 03: sorting, filtering, and remembered list choices. Pure functions, shared by the app and tests.
+import { isRevealed, listScore } from './scoring.js';
+
+export const SORTS = { score: 'Score', newest: 'Newest', name: 'Name A–Z' };
+export const CHIPS = { all: 'All', revealed: 'Revealed', hidden: 'Hidden', unrated: 'Not rated by me' };
+const DEFAULT_PREFS = { sort: 'score', chip: 'all' };
+
+function millis(t) {
+  if (t == null) return 0;
+  if (typeof t === 'number') return t;
+  return typeof t.toMillis === 'function' ? t.toMillis() : 0;
+}
+
+function ratingsOf(beer, ratings) {
+  return ratings.filter((r) => r.beerId === beer.id);
+}
+
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+
+/** Returns a new array of beers in the chosen order. */
+export function sortBeers(beers, ratings, sort) {
+  const list = [...beers];
+  if (sort === 'name') return list.sort(byName);
+  if (sort === 'newest') return list.sort((a, b) => millis(b.createdAt) - millis(a.createdAt) || byName(a, b));
+  // Score: revealed beers by combined score (high first), then hidden, then unrated.
+  const rank = (beer) => {
+    const s = listScore(beer, ratingsOf(beer, ratings));
+    if (typeof s === 'number') return { group: 0, score: s };
+    if (s === 'hidden') return { group: 1, score: 0 };
+    return { group: 2, score: 0 };
+  };
+  return list
+    .map((beer) => ({ beer, ...rank(beer) }))
+    .sort((a, b) => a.group - b.group || b.score - a.score || byName(a.beer, b.beer))
+    .map((x) => x.beer);
+}
+
+/**
+ * Filters beers by search text and chip. `ratedByMe(beer, beerRatings)` says
+ * whether the current viewer has rated that beer.
+ */
+export function filterBeers(beers, ratings, { query = '', chip = 'all' }, ratedByMe) {
+  const q = query.trim().toLowerCase();
+  return beers.filter((beer) => {
+    if (q && !`${beer.name} ${beer.brewery}`.toLowerCase().includes(q)) return false;
+    if (chip === 'revealed') return isRevealed(beer);
+    if (chip === 'hidden') return !isRevealed(beer);
+    if (chip === 'unrated') return !ratedByMe(beer, ratingsOf(beer, ratings));
+    return true;
+  });
+}
+
+/** Reads the saved sort and chip. `storage` is localStorage or a stand-in. */
+export function loadPrefs(storage) {
+  try {
+    const saved = JSON.parse(storage.getItem('listPrefs') || '{}');
+    return {
+      sort: saved.sort in SORTS ? saved.sort : DEFAULT_PREFS.sort,
+      chip: saved.chip in CHIPS ? saved.chip : DEFAULT_PREFS.chip,
+    };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+export function savePrefs(storage, { sort, chip }) {
+  try { storage.setItem('listPrefs', JSON.stringify({ sort, chip })); } catch { /* private mode: fine */ }
+}
