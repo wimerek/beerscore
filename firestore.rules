@@ -7,6 +7,8 @@ rules_version = '2';
 //   - Derek and Drew sign in with Google. Their user IDs are listed in
 //     familyRole() below (setup step 3; keep family.js in sync).
 //   - Only Derek and Drew can flip a guest rating's Counts switch or delete things.
+//   - Only Derek and Drew can reveal a beer (card 02). Blind entry itself is
+//     hidden in the app only, by Derek's choice (honor system).
 //   - Nobody can edit a beer or change someone's scores after the fact.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,13 +48,14 @@ service cloud.firestore {
     }
 
     function validNewBeer(d) {
-      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'addedBy', 'createdAt'])
+      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'addedBy', 'revealed', 'createdAt'])
         && d.keys().hasAll(['name', 'brewery', 'addedBy', 'createdAt'])
         && nonEmptyText(d.name)
         && nonEmptyText(d.brewery)
         && nonEmptyText(d.addedBy)
         && (!('style' in d) || (d.style is string && d.style.size() <= 80))
         && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
+        && (!('revealed' in d) || d.revealed == false)
         && d.createdAt == request.time;
     }
 
@@ -80,7 +83,12 @@ service cloud.firestore {
     match /beers/{beerId} {
       allow read: if true;
       allow create: if validNewBeer(request.resource.data);
-      allow update: if false;
+      // Card 02: only Derek or Drew can reveal a hidden beer, once, and change nothing else.
+      allow update: if isFamily()
+        && resource.data.get('revealed', true) == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed', 'revealedAt'])
+        && request.resource.data.revealed == true
+        && request.resource.data.revealedAt == request.time;
       allow delete: if isFamily();
     }
 

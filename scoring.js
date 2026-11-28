@@ -92,3 +92,40 @@ export function formatScore(score) {
   if (score == null) return '–';
   return Number.isInteger(score) ? String(score) : score.toFixed(1);
 }
+
+// ---- Card 02: blind entry and Reveal ----
+
+/** Beers from before card 02 have no `revealed` field and count as revealed. */
+export function isRevealed(beer) {
+  return beer?.revealed !== false;
+}
+
+/** The Reveal button shows once both Derek and Drew have rated. */
+export function canReveal(beer, ratings) {
+  if (isRevealed(beer)) return false;
+  const roles = new Set(ratings.filter((r) => r.beerId === beer.id).map((r) => r.role));
+  return FAMILY_ROLES.every((role) => roles.has(role));
+}
+
+/** True for a rating saved after the beer was revealed. */
+export function ratedAfterReveal(beer, rating) {
+  if (!beer?.revealedAt) return false;
+  return timeOf(rating) > timeOf({ createdAt: beer.revealedAt });
+}
+
+/**
+ * What a viewer may see of one beer's ratings. Before Reveal, other people's
+ * scores and totals are hidden; the viewer's own ratings stay visible.
+ * `isMine(rating)` says whether a rating belongs to the viewer.
+ */
+export function visibleRatings(beer, ratings, isMine) {
+  if (isRevealed(beer)) return ratings.map((r) => ({ ...r, hidden: false }));
+  return ratings.map((r) =>
+    isMine(r) ? { ...r, hidden: false } : { ...r, scores: null, total: null, hidden: true });
+}
+
+/** The one number shown in the beer list: combined score, 'hidden', or null. */
+export function listScore(beer, ratings) {
+  if (!isRevealed(beer)) return 'hidden';
+  return combinedScore(ratings);
+}
