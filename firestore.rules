@@ -14,7 +14,7 @@ service cloud.firestore {
     function familyRole() {
       return request.auth == null
         ? null
-        : {'__DEREK_UID__': 'derek', '__DREW_UID__': 'drew'}.get(request.auth.uid, null);
+        : {'vMJXmlQqdLgXO75Ir2F2OIVPy1p2': 'derek', '__DREW_UID__': 'drew'}.get(request.auth.uid, null);
     }
 
     function familyName() {
