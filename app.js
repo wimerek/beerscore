@@ -7,6 +7,7 @@ import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestor
 import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
+import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -19,14 +20,22 @@ const useEmulator = new URLSearchParams(location.search).has('emulator')
 
 const app = initializeApp(useEmulator ? { ...firebaseConfig, projectId: 'demo-beerscore' } : firebaseConfig);
 const auth = getAuth(app);
-const db = fs.getFirestore(app);
+// Keeps the last-loaded data on the phone, so the installed app opens offline (card 03, AC4).
+const db = fs.initializeFirestore(app, {
+  localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }),
+});
 if (useEmulator) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   fs.connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
 const store = makeStore(db, fs);
 
-const state = { user: null, member: null, beers: [], ratings: [], openRate: null };
+const state = { user: null, member: null, beers: [], ratings: [], openRate: null, query: '' };
+Object.assign(state, loadPrefs(safeStorage()));
+
+function safeStorage() {
+  try { return window.localStorage; } catch { return { getItem: () => null, setItem: () => {} }; }
+}
 const $ = (sel) => document.querySelector(sel);
 
 // ---- Guest name, remembered on this phone ----
@@ -102,7 +111,7 @@ $('#beer-form').addEventListener('submit', async (ev) => {
 
 // ---- Live data ----
 store.watchBeers((beers) => {
-  state.beers = beers.sort((a, b) => time(b) - time(a));
+  state.beers = beers;
   $('#status').textContent = beers.length ? '' : 'No beers yet. Add the first one above.';
   renderBeers();
 }, () => { $('#status').textContent = "Couldn't load beers."; });
@@ -138,8 +147,44 @@ function renderBeers() {
     const openForm = state.openRate === beer.id && list.querySelector('.rate-form');
     list.replaceChildren(beerDetail(beer, openForm));
   } else {
-    list.replaceChildren(...state.beers.map(beerRow));
+    renderControls();
+    const shown = sortBeers(
+      filterBeers(state.beers, state.ratings, { query: state.query, chip: state.chip }, ratedByMe),
+      state.ratings, state.sort);
+    list.replaceChildren(...shown.map(beerRow));
+    if (state.beers.length && !shown.length) $('#status').textContent = 'No beers match.';
+    else if (state.beers.length) $('#status').textContent = '';
   }
+}
+
+// ---- Sort and filter controls (card 03) ----
+function ratedByMe(beer, beerRatings) {
+  if (state.member) return beerRatings.some((r) => r.role === state.member.role);
+  const mine = myRatingIds();
+  return beerRatings.some((r) => mine.has(r.id));
+}
+
+function renderControls() {
+  const pills = (container, options, current, key) => {
+    container.replaceChildren(...Object.entries(options).map(([value, label]) => {
+      const b = button(label, value === current ? 'pill on' : 'pill', () => {
+        state[key] = value;
+        savePrefs(safeStorage(), { sort: state.sort, chip: state.chip });
+        renderBeers();
+      });
+      b.setAttribute('aria-pressed', String(value === current));
+      return b;
+    }));
+  };
+  pills($('#sorts'), SORTS, state.sort, 'sort');
+  pills($('#chips'), CHIPS, state.chip, 'chip');
+}
+
+$('#search').addEventListener('input', (ev) => { state.query = ev.target.value; renderBeers(); });
+
+// ---- Install and offline (card 03, AC4) ----
+if ('serviceWorker' in navigator && !useEmulator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* app still works without it */ });
 }
 
 function ratingsFor(beer) {

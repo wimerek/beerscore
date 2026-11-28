@@ -85,3 +85,10 @@ button.reveal { width: 100%; margin-bottom: 10px; }
 body.detail #add-beer { display: none; }
 body:not(.detail) .beers:not(:empty) { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
 body:not(.detail) .beers .beer-row:last-child { border-bottom: 0; }
+
+/* Card 03: sort and filter controls */
+.controls { margin-bottom: 10px; }
+body.detail .controls { display: none; }
+.seg, .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+button.pill { background: var(--panel); color: var(--text); border: 1px solid var(--line); font-weight: 500; padding: 6px 12px; min-height: 36px; border-radius: 999px; font-size: 0.9rem; }
+button.pill.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
