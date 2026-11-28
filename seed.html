@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beerscore: load seed scores</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><h1>Load seed scores</h1><a href="./">Back to app</a></header>
+  <main>
+    <section class="panel">
+      <p>One-time setup. Derek and Drew each sign in here once to load their own scores for Deep Seek and Citra IPA. Running it twice does nothing extra.</p>
+      <p id="msg" class="muted">Loading…</p>
+      <div class="row" id="actions"></div>
+    </section>
+  </main>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+    import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+    import { firebaseConfig } from './firebase-config.js';
+    import { familyMember } from './family.js';
+    import { makeStore } from './data.js';
+    import { seedPlan } from './seed-data.js';
+
+    const useEmulator = new URLSearchParams(location.search).has('emulator') && ['localhost', '127.0.0.1'].includes(location.hostname);
+    const app = initializeApp(useEmulator ? { ...firebaseConfig, projectId: 'demo-beerscore' } : firebaseConfig);
+    const auth = getAuth(app);
+    const db = fs.getFirestore(app);
+    if (useEmulator) { connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); fs.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
+    const store = makeStore(db, fs);
+    const msg = document.getElementById('msg');
+    const actions = document.getElementById('actions');
+
+    function btn(text, onClick) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onClick;
+      actions.replaceChildren(b); return b;
+    }
+
+    async function plan(member) {
+      const beers = await store.listBeers();
+      const ratings = (await Promise.all(beers.map((b) => store.listRatings(b.id)))).flat();
+      return seedPlan(beers, ratings, member.role);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      const member = user && familyMember(user.uid);
+      if (!user) { msg.textContent = 'Sign in first.'; btn('Family sign-in', () => signInWithPopup(auth, new GoogleAuthProvider())); return; }
+      if (!member) { msg.innerHTML = `This account isn't on the family list yet. Your ID: <code>${user.uid}</code>`; actions.replaceChildren(); return; }
+      const steps = await plan(member);
+      if (!steps.length) { msg.textContent = `All done: ${member.name}'s seed scores are loaded.`; actions.replaceChildren(); return; }
+      msg.textContent = `${member.name}, ready to load: ` + steps.map((s) => `${s.seed.name} (${s.total})`).join(', ') + '.';
+      const b = btn('Load my seed scores', async () => {
+        b.disabled = true;
+        try {
+          for (const s of steps) {
+            const beerId = s.beer ? s.beer.id : await store.addBeer({ name: s.seed.name, brewery: s.seed.brewery, style: s.seed.style }, member.name);
+            if (s.needsRating) await store.addSeedRating({ beerId, role: member.role, raterName: member.name, uid: user.uid, total: s.total });
+          }
+          msg.textContent = `Done. ${member.name}'s seed scores are loaded.`;
+          actions.replaceChildren();
+        } catch (e) { msg.textContent = `That didn't work: ${e.message}`; b.disabled = false; }
+      });
+    });
+  </script>
+</body>
+</html>
