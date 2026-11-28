@@ -111,12 +111,20 @@ service cloud.firestore {
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if validNewRating(request.resource.data);
-      // The Counts switch: family only, guest ratings only, and nothing else may change.
-      allow update: if isFamily()
-        && resource.data.role == 'guest'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
-        && request.resource.data.counts is bool;
-      allow delete: if isFamily();
+      allow update: if isFamily() && (
+        // The Counts switch: guest ratings only, and nothing else may change.
+        (resource.data.role == 'guest'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
+          && request.resource.data.counts is bool)
+        // Card 05: Derek or Drew editing their own scores. The total must still match.
+        || (resource.data.role == familyRole()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores', 'total', 'seed', 'editedAt'])
+          && request.resource.data.seed == false
+          && validScores(request.resource.data)
+          && request.resource.data.editedAt == request.time)
+      );
+      // Card 05: Derek or Drew can delete their own ratings and any guest rating.
+      allow delete: if isFamily() && (resource.data.role == 'guest' || resource.data.role == familyRole());
     }
   }
 }

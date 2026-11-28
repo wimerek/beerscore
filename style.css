@@ -101,3 +101,8 @@ button.pill.on { background: var(--accent); color: var(--accent-text); border-co
 button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 32px; width: 32px; padding: 0; border-radius: 999px; background: rgba(0,0,0,0.6); color: #fff; font-size: 1.1rem; }
 .add-photo { display: inline-flex; align-items: center; margin: 0; padding: 8px 14px; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; font-weight: 600; min-height: 44px; }
 .add-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Card 05: Edit and Delete on a rating */
+.ratings li { flex-wrap: wrap; }
+.row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 8px; }
+button.danger { background: transparent; color: var(--error); border: 1px solid var(--error); }

@@ -130,3 +130,17 @@ export function listScore(beer, ratings) {
   if (!isRevealed(beer)) return 'hidden';
   return combinedScore(ratings);
 }
+
+// ---- Card 05: edits ----
+
+/** True for a rating changed after it was first saved. */
+export function isEdited(rating) {
+  return rating?.editedAt != null;
+}
+
+/** Which actions the viewer gets on a rating: edit (own only) and delete (own or guest). */
+export function ratingActions(rating, member) {
+  if (!member) return { edit: false, del: false };
+  const own = rating.role === member.role;
+  return { edit: own, del: own || rating.role === 'guest' };
+}
