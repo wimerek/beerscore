@@ -45,6 +45,17 @@ describe('Card 03 AC4: installable', () => {
     for (const f of files) expect(existsSync(f), f).toBe(true);
   });
 
+  test('the Firebase SDK files the app imports are pre-cached at install, so a fresh install works offline', () => {
+    const sdkImports = [...readFileSync('app.js', 'utf8').matchAll(/from 'https:\/\/www\.gstatic\.com\/firebasejs\/13\.4\.0\/([^']+)'/g)].map((m) => m[1]);
+    expect(sdkImports.length).toBe(3);
+    for (const f of sdkImports) expect(sw).toContain(`'${f}'`);
+    expect(sw).toMatch(/\$\{SDK\}13\.4\.0\//);
+  });
+
+  test('only successful responses are cached', () => {
+    expect(sw).toMatch(/if \(res\.ok\)/);
+  });
+
   test('every local module the app imports is pre-cached for offline', () => {
     const imports = [...readFileSync('app.js', 'utf8').matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
     for (const f of imports) expect(sw).toContain(`'./${f}'`);
