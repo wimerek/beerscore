@@ -16,6 +16,7 @@ A photo of the can makes each beer easy to recognize, and can design is a scored
 ## 3. Decisions this card depends on (2026-11-28)
 - Photos are stored in Firestore (`photos` collection, one document per photo), because Firebase Storage needs the paid plan.
 - Photos stay visible before Reveal; seeing the can doesn't give away anyone's score.
+- Deleting a beer (family only, from the Firebase console for now) leaves its photos behind; cleaning those up is left for a later card.
 - 300 KB cap keeps the free 1 GB plan good for thousands of photos.
 
 ## 4. Git flow

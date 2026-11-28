@@ -213,7 +213,9 @@ function isMine(r) {
 function beerDetail(beer, openForm) {
   if (state.photoWatch?.beerId !== beer.id) {
     stopPhotos();
-    const unsub = store.watchPhotos(beer.id, (photos) => { state.photos = photos; renderBeers(); }, () => {});
+    const unsub = store.watchPhotos(beer.id,
+      (photos) => { state.photos = photos; state.photoError = null; renderBeers(); },
+      () => { state.photoError = "Couldn't load photos."; renderBeers(); });
     state.photoWatch = { beerId: beer.id, unsub };
   }
   const ratings = ratingsFor(beer);
@@ -267,7 +269,22 @@ function beerDetail(beer, openForm) {
 }
 
 // ---- Photos (card 04). Only the open beer's photos are downloaded. ----
+// Reuse each photo's <img> across re-renders, so live updates don't re-decode full-size images.
+const imgCache = new Map();
+function photoImg(ph, beer) {
+  let img = imgCache.get(ph.id);
+  if (!img) {
+    img = document.createElement('img');
+    img.src = ph.data;
+    img.alt = `Photo of ${beer.name}`;
+    img.loading = 'lazy';
+    imgCache.set(ph.id, img);
+  }
+  return img;
+}
+
 function stopPhotos() {
+  imgCache.clear();
   state.photoWatch?.unsub();
   state.photoWatch = null;
   state.photos = [];
@@ -278,11 +295,7 @@ function photoSection(beer) {
   const strip = el('div', 'photo-strip');
   for (const ph of state.photos || []) {
     const fig = el('figure', 'photo');
-    const img = document.createElement('img');
-    img.src = ph.data;
-    img.alt = `Photo of ${beer.name}`;
-    img.loading = 'lazy';
-    fig.append(img);
+    fig.append(photoImg(ph, beer));
     if (state.member) {
       fig.append(button('×', 'photo-del', async () => {
         if (!confirm('Delete this photo? This can\'t be undone.')) return;
@@ -292,18 +305,28 @@ function photoSection(beer) {
     strip.append(fig);
   }
   if (strip.children.length) wrap.append(strip);
+  // Live updates rebuild the view; keep the strip where the user had swiped it.
+  const prevScroll = document.querySelector('.photo-strip')?.scrollLeft || 0;
+  if (prevScroll) requestAnimationFrame(() => { strip.scrollLeft = prevScroll; });
+  if (state.photoError) {
+    const err = el('p', 'error');
+    err.textContent = state.photoError;
+    wrap.append(err);
+  }
 
   const pick = el('label', 'add-photo');
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
+  input.disabled = Boolean(state.photoBusy); // one upload at a time
   const label = el('span');
   label.textContent = state.photoBusy ? 'Adding photo…' : '📷 Add photo';
   pick.append(input, label);
   input.addEventListener('change', async () => {
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file || state.photoBusy) return;
     state.photoBusy = true;
+    input.disabled = true;
     label.textContent = 'Adding photo…';
     try {
       const data = await shrinkPhoto(file);
