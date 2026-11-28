@@ -1,10 +1,10 @@
 // Beerscore service worker (card 03, AC4): makes the app installable and lets it open offline.
 // App files: network first (so updates show right away), falling back to the cached copy offline.
 // The Firebase SDK files are versioned, so they're served from cache once fetched.
-const CACHE = 'beerscore-v4';
+const CACHE = 'beerscore-v6';
 const APP_FILES = [
   './', './index.html', './app.js', './style.css', './scoring.js', './listing.js', './photos.js', './data.js',
-  './family.js', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  './family.js', './firebase-config.js', './geo.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
 ];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 const SDK_FILES = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js']

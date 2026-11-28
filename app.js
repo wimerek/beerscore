@@ -9,6 +9,7 @@ import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
+import { breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -31,7 +32,7 @@ if (useEmulator) {
 }
 const store = makeStore(db, fs);
 
-const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null };
+const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null, breweries: null };
 Object.assign(state, loadPrefs(safeStorage()));
 
 function safeStorage() {
@@ -161,6 +162,169 @@ async function ensureThumb(beerId) {
   }
 }
 
+// ---- Card 07: brewery locations and the map card ----
+store.watchBreweries((breweries) => {
+  state.breweries = breweries;
+  renderBeers();
+}, () => { state.breweriesFailed = true; renderBeers(); });
+
+const breweryTried = new Set(); // brewery keys looked up this session, so we ask the services once
+/** Looks up a brewery's location once, if nobody has saved one yet. */
+async function ensureBrewery(beer) {
+  const key = breweryKey(beer.brewery);
+  if (!key || !state.breweries || state.breweries.has(key) || breweryTried.has(key)) return;
+  breweryTried.add(key);
+  state.locating = key;
+  renderBeers();
+  try {
+    const loc = await lookupBrewery(beer.brewery);
+    if (loc && !state.breweries.has(key)) await store.setBrewery(key, { name: beer.brewery.trim(), ...loc });
+  } catch (e) {
+    console.warn('Brewery lookup failed:', e?.message || e);
+  } finally {
+    if (state.locating === key) state.locating = null;
+    renderBeers();
+  }
+}
+
+const LEAFLET = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+let leafletLoading = null;
+/** Loads the map library the first time a map card is shown. */
+function loadLeaflet() {
+  if (!leafletLoading) {
+    leafletLoading = new Promise((resolve, reject) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = `${LEAFLET}leaflet.css`;
+      document.head.append(css);
+      // Integrity hashes: the browser refuses the files if the CDN ever serves anything else.
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = 'anonymous';
+      const js = document.createElement('script');
+      js.src = `${LEAFLET}leaflet.js`;
+      js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      js.crossOrigin = 'anonymous';
+      js.onload = () => resolve(window.L);
+      js.onerror = () => { leafletLoading = null; reject(new Error("Couldn't load the map.")); };
+      document.head.append(js);
+    });
+  }
+  return leafletLoading;
+}
+
+// One live map, reused across re-renders while the same location is shown.
+let liveMap = null; // { id, box, map }
+function mapBox(loc) {
+  const id = `${loc.key}@${loc.lat},${loc.lng}`;
+  if (liveMap?.id === id) {
+    requestAnimationFrame(() => liveMap?.map?.invalidateSize());
+    return liveMap.box;
+  }
+  liveMap?.map?.remove();
+  const box = el('div', 'map');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', `Map showing ${loc.place || loc.name}`);
+  liveMap = { id, box, map: null };
+  const mine = liveMap;
+  loadLeaflet().then((L) => {
+    if (liveMap !== mine) return;
+    const map = L.map(box, {
+      zoomControl: true, attributionControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile,
+      zoomSnap: 0.25, // lets a country fill the small card more snugly
+    });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+    const view = mapView(loc);
+    if (view.bounds) map.fitBounds(view.bounds, { maxZoom: view.maxZoom });
+    else map.setView(view.center, view.zoom);
+    L.circleMarker([loc.lat, loc.lng], {
+      radius: 9, weight: 2, color: '#ffffff', fillColor: '#b45309', fillOpacity: 1,
+    }).addTo(map);
+    mine.map = map;
+  }).catch((e) => {
+    if (liveMap !== mine) return;
+    box.classList.add('map-failed');
+    box.textContent = e.message;
+    liveMap = null; // try again on the next update (say, back online)
+  });
+  return box;
+}
+
+function mapCard(beer) {
+  const key = breweryKey(beer.brewery);
+  const card = el('section', 'map-card');
+  const h = el('h3');
+  h.textContent = 'Brewery';
+  card.append(h);
+  if (!key) return el('span');
+  const loc = state.breweries?.get(key);
+  if (loc) {
+    const where = el('p', 'muted where');
+    where.textContent = `📍 ${loc.place || loc.name}`;
+    card.append(mapBox(loc), where);
+    // Derek or Drew can replace a wrong match with a typed place, in one step.
+    if (state.member && state.fixingBrewery === key) card.append(locateForm(beer, key, true));
+    else if (state.member) {
+      card.append(button('Wrong place? Fix it', 'small secondary', () => { state.fixingBrewery = key; renderBeers(); }));
+    }
+    return card;
+  }
+  if (state.breweriesFailed) {
+    const p = el('p', 'muted');
+    p.textContent = "Couldn't load brewery locations.";
+    card.append(p);
+    return card;
+  }
+  if (!state.breweries || state.locating === key || !breweryTried.has(key)) {
+    const p = el('p', 'muted');
+    p.textContent = 'Finding the brewery…';
+    card.append(p);
+    return card;
+  }
+  // Not found automatically: let anyone type where it is.
+  card.append(locateForm(beer, key, false));
+  return card;
+}
+
+/** "Where is it?" form. `fixing` replaces a saved location (Derek or Drew only). */
+function locateForm(beer, key, fixing) {
+  // Reuse the form so typing survives live updates.
+  const existing = document.querySelector(`.locate[data-key="${CSS.escape(key)}"][data-fixing="${fixing}"]`);
+  if (existing) return existing;
+  const form = el('form', 'locate');
+  form.dataset.fixing = String(fixing);
+  form.noValidate = true;
+  form.innerHTML = `
+    <label>${fixing ? 'Where is it really?' : `Where is ${esc(beer.brewery)}?`}
+      <input name="place" autocomplete="off" placeholder="City, country (or just a country)"></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="submit" class="small">Find on map</button>
+    ${fixing ? '<button type="button" class="small secondary cancel">Cancel</button>' : ''}</div>`;
+  form.querySelector('.cancel')?.addEventListener('click', () => { state.fixingBrewery = null; renderBeers(); });
+  form.dataset.key = key;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const err = form.querySelector('.error');
+    const btn = form.querySelector('button');
+    err.textContent = '';
+    if (!form.elements.place.value.trim()) { err.textContent = 'Type a city or a country.'; return; }
+    btn.disabled = true;
+    try {
+      const loc = await searchPlace(form.elements.place.value);
+      if (!loc) { err.textContent = "Couldn't find that place. Try a nearby city, or just the country."; return; }
+      await store.setBrewery(key, { name: beer.brewery.trim(), ...loc });
+      if (fixing) { state.fixingBrewery = null; renderBeers(); }
+    } catch (e) {
+      err.textContent = friendly(e);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  return form;
+}
+
 function time(x) {
   return x.createdAt?.toMillis ? x.createdAt.toMillis() : 0;
 }
@@ -175,6 +339,7 @@ window.addEventListener('hashchange', (ev) => {
   state.cameFromList = !/#beer\//.test(new URL(ev.oldURL).hash);
   state.openRate = null;
   state.editing = null;
+  state.fixingBrewery = null;
   renderBeers();
   window.scrollTo(0, 0);
 });
@@ -333,6 +498,8 @@ function beerDetail(beer, openForm) {
   } else {
     li.append(button('Rate this beer', '', () => { state.openRate = beer.id; state.editing = null; renderBeers(); }));
   }
+  li.append(mapCard(beer));
+  setTimeout(() => ensureBrewery(beer)); // after this render, since it re-renders
   return li;
 }
 

@@ -56,6 +56,13 @@ describe('Card 06 AC2: made automatically', () => {
     expect((await thumbs())[0]).toMatchObject({ beerId, photoId });
   });
 
+  test('the photo watcher hears when saved photos are confirmed fresh, so backfill can run', () => {
+    // Bug fix: with only the phone's saved copy, a matching fresh answer fired no update,
+    // so beers opened before card 06 never got a thumbnail.
+    const data = readFileSync('data.js', 'utf8');
+    expect(data).toMatch(/onSnapshot\(photosOf\(beerId\), \{ includeMetadataChanges: true \}/);
+  });
+
   test('the app makes a missing thumbnail when photos load and after adding a photo', () => {
     const app = readFileSync('app.js', 'utf8');
     expect([...app.matchAll(/ensureThumb\(beer\.id\)/g)].length).toBeGreaterThanOrEqual(2);

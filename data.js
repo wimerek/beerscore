@@ -125,7 +125,9 @@ export function makeStore(db, fs) {
     /** Only used by the detail view, so the list never downloads photos (AC4). */
     watchPhotos(beerId, onChange, onError) {
       // The second argument says whether this is only the phone's saved copy (may be out of date).
-      return fs.onSnapshot(photosOf(beerId), (snap) =>
+      // includeMetadataChanges: without it, a fresh answer that matches the saved copy fires no
+      // update, so the app would never learn the list is current (and never make a thumbnail).
+      return fs.onSnapshot(photosOf(beerId), { includeMetadataChanges: true }, (snap) =>
         onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),
           snap.metadata.fromCache),
       onError);
@@ -155,6 +157,28 @@ export function makeStore(db, fs) {
     watchThumbs(onChange, onError) {
       return fs.onSnapshot(thumbsCol, (snap) =>
         onChange(new Map(snap.docs.map((d) => [d.id, { beerId: d.id, ...d.data() }]))),
+      onError);
+    },
+
+    /** Card 07: save a brewery's location (refused if it already has one). */
+    async setBrewery(key, { name, lat, lng, place, precision, bbox, source }) {
+      const doc = { name, lat, lng, place, precision, source, createdAt: fs.serverTimestamp() };
+      if (bbox) doc.bbox = bbox;
+      await fs.setDoc(fs.doc(db, 'breweries', key), doc);
+    },
+
+    async deleteBrewery(key) {
+      await fs.deleteDoc(fs.doc(db, 'breweries', key));
+    },
+
+    async listBreweries() {
+      const snap = await fs.getDocs(fs.collection(db, 'breweries'));
+      return snap.docs.map((d) => ({ key: d.id, ...d.data() }));
+    },
+
+    watchBreweries(onChange, onError) {
+      return fs.onSnapshot(fs.collection(db, 'breweries'), (snap) =>
+        onChange(new Map(snap.docs.map((d) => [d.id, { key: d.id, ...d.data() }]))),
       onError);
     },
 

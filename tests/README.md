@@ -30,3 +30,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c04-photos.test.js` | Card 04 AC1–AC4, photos (AC2 and AC3 hit the security rules) |
 | `c05-edit-delete.test.js` | Card 05 AC1–AC3, edit and delete ratings (AC1 and AC3 hit the security rules) |
 | `c06-thumbnails.test.js` | Card 06 AC1–AC4, list thumbnails (AC4 hits the security rules) |
+| `c07-brewery-map.test.js` | Card 07 AC1–AC4, brewery map card (AC4 hits the security rules) |
