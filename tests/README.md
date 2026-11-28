@@ -1,9 +1,10 @@
 # Tests
 
 One test file per acceptance criterion in `docs/cards/01-add-and-rate.md`.
-The AC files are placeholders (`test.todo`) until card 01 is built.
-`rules-smoke.test.js` proves the tools work: it runs against the real
-`firestore.rules` in the Firebase emulator.
+Every file loads the real `firestore.rules` into the Firebase emulator, with
+test user IDs standing in for Derek's and Drew's (see `helpers.js`). AC4 and
+AC5 attack the rules directly: each "refuses" test expects the database itself
+to say no.
 
 Run everything with `npm test`. It starts the Firestore and Auth emulators,
 runs Vitest, then shuts them down. It needs Node.js and Java installed.
