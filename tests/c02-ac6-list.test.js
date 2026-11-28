@@ -11,7 +11,8 @@ describe('Card 02 AC6: beer list score', () => {
   test('a hidden beer shows "hidden"', () => {
     expect(listScore({ revealed: false }, [r('derek', 61)])).toBe('hidden');
   });
-  test('a revealed beer with no ratings shows nothing', () => {
+  test('a beer with no ratings shows nothing, hidden or not', () => {
     expect(listScore({ revealed: true }, [])).toBeNull();
+    expect(listScore({ revealed: false }, [])).toBeNull();
   });
 });

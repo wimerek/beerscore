@@ -126,6 +126,7 @@ export function visibleRatings(beer, ratings, isMine) {
 
 /** The one number shown in the beer list: combined score, 'hidden', or null. */
 export function listScore(beer, ratings) {
+  if (ratings.length === 0) return null;
   if (!isRevealed(beer)) return 'hidden';
   return combinedScore(ratings);
 }
