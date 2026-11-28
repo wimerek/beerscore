@@ -198,6 +198,7 @@ function beerDetail(beer, openForm) {
 
   if (state.member && canReveal(beer, ratings)) {
     const b = button('Reveal scores', 'reveal', async () => {
+      if (!confirm(`Reveal everyone's scores for ${beer.name}? This can't be undone.`)) return;
       b.disabled = true;
       try { await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
     });
