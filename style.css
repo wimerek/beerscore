@@ -92,3 +92,12 @@ body.detail .controls { display: none; }
 .seg, .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 button.pill { background: var(--panel); color: var(--text); border: 1px solid var(--line); font-weight: 500; padding: 6px 12px; min-height: 36px; border-radius: 999px; font-size: 0.9rem; }
 button.pill.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+/* Card 04: photos */
+.photos { margin: 0 0 12px; }
+.photo-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 8px; }
+.photo { position: relative; margin: 0; flex: 0 0 auto; scroll-snap-align: start; }
+.photo img { display: block; height: 220px; max-width: 85vw; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 32px; width: 32px; padding: 0; border-radius: 999px; background: rgba(0,0,0,0.6); color: #fff; font-size: 1.1rem; }
+.add-photo { display: inline-flex; align-items: center; margin: 0; padding: 8px 14px; border: 1px dashed var(--line); border-radius: 8px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.add-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }

@@ -1,6 +1,6 @@
 # Tests
 
-One test file per acceptance criterion: `ac*` files for card 01, `c02-*` for card 02, `c03-*` for card 03.
+One test file per acceptance criterion: `ac*` files for card 01, `c02-*` for card 02, `c03-*` for card 03, `c04-*` for card 04.
 Every file loads the real `firestore.rules` into the Firebase emulator, with
 test user IDs standing in for Derek's and Drew's (see `helpers.js`). AC4 and
 AC5 attack the rules directly: each "refuses" test expects the database itself
@@ -27,3 +27,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c03-ac2-filter.test.js` | Card 03 AC2, search and filter chips |
 | `c03-ac3-prefs.test.js` | Card 03 AC3, choices stick |
 | `c03-ac4-install.test.js` | Card 03 AC4, installable (manifest, icons, service worker) |
+| `c04-photos.test.js` | Card 04 AC1–AC4, photos (AC2 and AC3 hit the security rules) |
