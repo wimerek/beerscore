@@ -1,6 +1,6 @@
 # Tests
 
-One test file per acceptance criterion in `docs/cards/01-add-and-rate.md`.
+One test file per acceptance criterion: `ac*` files for card 01, `c02-*` files for card 02.
 Every file loads the real `firestore.rules` into the Firebase emulator, with
 test user IDs standing in for Derek's and Drew's (see `helpers.js`). AC4 and
 AC5 attack the rules directly: each "refuses" test expects the database itself
@@ -16,3 +16,10 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `ac3-scores.test.js` | AC3, family and combined scores |
 | `ac4-counts-switch.test.js` | AC4, Counts switch (hits the security rules) |
 | `ac5-guests-signin.test.js` | AC5, guests and sign-in (hits the security rules) |
+| `c02-ac1-blind.test.js` | Card 02 AC1, blind entry (hidden in the app) |
+| `c02-ac2-reveal.test.js` | Card 02 AC2, Reveal button (hits the security rules) |
+| `c02-ac3-after-reveal.test.js` | Card 02 AC3, scores after Reveal |
+| `c02-ac4-late.test.js` | Card 02 AC4, late ratings |
+| `c02-ac5-old-beers.test.js` | Card 02 AC5, beers from before card 02 |
+| `c02-ac6-list.test.js` | Card 02 AC6, list score |
+| `seed.test.js` | Setup step 7, seed loading |

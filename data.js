@@ -16,12 +16,18 @@ export function makeStore(db, fs) {
         name: name.trim(),
         brewery: brewery.trim(),
         addedBy: (addedBy || 'Someone').trim(),
+        revealed: false,
         createdAt: fs.serverTimestamp(),
       };
       if (style && style.trim()) beer.style = style.trim();
       if (abv != null && abv !== '') beer.abv = Number(abv);
       const ref = await fs.addDoc(beersCol, beer);
       return ref.id;
+    },
+
+    /** Card 02: Derek or Drew reveals a beer (the rules refuse anyone else). */
+    async reveal(beerId) {
+      await fs.updateDoc(fs.doc(db, 'beers', beerId), { revealed: true, revealedAt: fs.serverTimestamp() });
     },
 
     async listBeers() {

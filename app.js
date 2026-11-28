@@ -10,6 +10,7 @@ import { makeStore } from './data.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
+  canReveal, isRevealed, listScore, ratedAfterReveal, visibleRatings,
 } from './scoring.js';
 
 // Local testing only: add ?emulator to the address to use the Firebase emulator.
@@ -34,6 +35,12 @@ function savedGuestName() {
 }
 function rememberGuestName(name) {
   try { localStorage.setItem('guestName', name); } catch { /* private mode: fine */ }
+}
+function myRatingIds() {
+  try { return new Set(JSON.parse(localStorage.getItem('myRatings') || '[]')); } catch { return new Set(); }
+}
+function rememberMyRating(id) {
+  try { localStorage.setItem('myRatings', JSON.stringify([...myRatingIds(), id])); } catch { /* fine */ }
 }
 function currentName() {
   return state.member ? state.member.name : savedGuestName();
@@ -84,9 +91,10 @@ $('#beer-form').addEventListener('submit', async (ev) => {
   err.textContent = '';
   const data = Object.fromEntries(new FormData(form));
   try {
-    await store.addBeer(data, currentName() || 'Guest');
+    const id = await store.addBeer(data, currentName() || 'Guest');
     form.reset();
     $('#add-beer').open = false;
+    location.hash = `#beer/${encodeURIComponent(id)}`;
   } catch (e) {
     err.textContent = friendly(e);
   }
@@ -107,30 +115,83 @@ function time(x) {
   return x.createdAt?.toMillis ? x.createdAt.toMillis() : 0;
 }
 
-// ---- Beer list ----
+// ---- Views: a compact list, and one beer's detail (card 02, AC6) ----
+// The address ends in #beer/<id> on the detail view, so the phone's Back button returns to the list.
+function currentBeerId() {
+  const m = location.hash.match(/^#beer\/(.+)$/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+window.addEventListener('hashchange', () => { state.openRate = null; renderBeers(); window.scrollTo(0, 0); });
+
 function renderBeers() {
+  const id = currentBeerId();
+  const beer = id && state.beers.find((b) => b.id === id);
+  document.body.classList.toggle('detail', Boolean(beer));
   const list = $('#beers');
-  // Keep an open rating form (and what's typed in it) across live updates.
-  const openForm = state.openRate && list.querySelector(`[data-beer="${CSS.escape(state.openRate)}"] .rate-form`);
-  list.replaceChildren(...state.beers.map((beer) => beerCard(beer, openForm)));
+  if (beer) {
+    // Keep an open rating form (and what's typed in it) across live updates.
+    const openForm = state.openRate === beer.id && list.querySelector('.rate-form');
+    list.replaceChildren(beerDetail(beer, openForm));
+  } else {
+    list.replaceChildren(...state.beers.map(beerRow));
+  }
 }
 
-function beerCard(beer, openForm) {
-  const ratings = state.ratings.filter((r) => r.beerId === beer.id).sort((a, b) => time(a) - time(b));
+function ratingsFor(beer) {
+  return state.ratings.filter((r) => r.beerId === beer.id).sort((a, b) => time(a) - time(b));
+}
+
+function beerRow(beer) {
+  const li = el('li', 'beer-row');
+  const score = listScore(beer, ratingsFor(beer));
+  const a = el('a');
+  a.href = `#beer/${encodeURIComponent(beer.id)}`;
+  a.innerHTML = `
+    <span class="row-text"><strong>${esc(beer.name)}</strong><span class="muted">${esc(beer.brewery)}</span></span>
+    <span class="row-score ${score === 'hidden' ? 'hidden-score' : ''}">${score === 'hidden' ? 'hidden' : formatScore(score)}</span>`;
+  li.append(a);
+  return li;
+}
+
+function isMine(r) {
+  if (state.member) return r.role === state.member.role && r.uid === state.user?.uid;
+  return myRatingIds().has(r.id);
+}
+
+function beerDetail(beer, openForm) {
+  const ratings = ratingsFor(beer);
+  const shown = visibleRatings(beer, ratings, isMine);
+  const revealed = isRevealed(beer);
   const li = el('li', 'panel beer');
   li.dataset.beer = beer.id;
   const meta = [beer.brewery, beer.style, beer.abv != null ? `${beer.abv}% ABV` : null].filter(Boolean).join(' · ');
+  const fam = revealed ? formatScore(familyScore(ratings)) : '?';
+  const comb = revealed ? formatScore(combinedScore(ratings)) : '?';
   li.innerHTML = `
+    <a href="#" class="back">← All beers</a>
     <h2>${esc(beer.name)}</h2>
     <p class="meta">${esc(meta)}</p>
     <div class="scores">
-      <div class="score"><span class="n">${formatScore(familyScore(ratings))}</span><span class="l">Family</span></div>
-      <div class="score"><span class="n">${formatScore(combinedScore(ratings))}</span><span class="l">Combined</span></div>
+      <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
+      <div class="score"><span class="n">${comb}</span><span class="l">Combined</span></div>
     </div>`;
+  if (!revealed) {
+    const note = el('p', 'muted blind-note');
+    note.textContent = 'Blind: scores stay hidden until Derek or Drew presses Reveal.';
+    li.append(note);
+  }
 
   const ul = el('ul', 'ratings');
-  for (const r of ratings) ul.append(ratingRow(r));
-  if (ratings.length) li.append(ul);
+  for (const r of shown) ul.append(ratingRow(r, beer));
+  if (shown.length) li.append(ul);
+
+  if (state.member && canReveal(beer, ratings)) {
+    const b = button('Reveal scores', 'reveal', async () => {
+      b.disabled = true;
+      try { await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
+    });
+    li.append(b);
+  }
 
   if (state.openRate === beer.id) {
     li.append(openForm || rateForm(beer));
@@ -140,17 +201,18 @@ function beerCard(beer, openForm) {
   return li;
 }
 
-function ratingRow(r) {
+function ratingRow(r, beer) {
   const row = el('li');
   const off = r.role === 'guest' && r.counts === false;
-  const detail = r.scores
-    ? CATEGORIES.map((c) => `${CATEGORY_LABELS[c]} ${r.scores[c]}`).join(', ')
+  const detail = r.hidden ? 'rated, score hidden'
+    : r.scores ? CATEGORIES.map((c) => `${CATEGORY_LABELS[c]} ${r.scores[c]}`).join(', ')
     : 'total only';
+  const late = ratedAfterReveal(beer, r) ? '<span class="tag">rated after reveal</span>' : '';
   row.innerHTML = `
     <span class="name ${off ? 'off' : ''}">${esc(r.raterName)} ${r.role === 'guest' ? '<span class="tag">guest</span>' : ''}
-      ${r.seed ? '<span class="tag">seed</span>' : ''}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
-    <span class="t ${off ? 'off' : ''}">${formatScore(r.total)}</span>`;
-  if (r.role === 'guest' && state.member) {
+      ${r.seed ? '<span class="tag">seed</span>' : ''} ${late}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
+    <span class="t ${off ? 'off' : ''}">${r.hidden ? '✓' : formatScore(r.total)}</span>`;
+  if (r.role === 'guest' && state.member && isRevealed(beer)) {
     const lab = el('label', 'counts');
     const box = document.createElement('input');
     box.type = 'checkbox';
@@ -202,14 +264,14 @@ function rateForm(beer) {
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
-      await store.addRating({
+      const ratingId = await store.addRating({
         beerId: beer.id,
         role: state.member ? state.member.role : 'guest',
         raterName,
         uid: state.member ? state.user.uid : null,
         scores,
       });
-      if (!state.member) rememberGuestName(raterName.trim());
+      if (!state.member) { rememberGuestName(raterName.trim()); rememberMyRating(ratingId); }
       state.openRate = null;
       renderBeers();
     } catch (e) {
