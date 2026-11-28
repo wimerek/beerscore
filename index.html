@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#b45309">
+  <meta name="theme-color" content="#F4ECDD">
   <title>Beerscore</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
-    <h1>Beerscore</h1>
-    <div id="auth"></div>
+    <div class="brand-row">
+      <h1 class="wordmark"><a href="#">Beerscore</a></h1>
+      <span class="est">EST. 2026</span>
+      <div id="auth"></div>
+    </div>
+    <div class="rule" aria-hidden="true"><i></i><span><b></b><b></b></span></div>
   </header>
 
   <main>
@@ -32,14 +39,51 @@
     </details>
 
     <section id="list-controls" class="controls">
-      <input id="search" type="search" placeholder="Search name or brewery" aria-label="Search beers" autocomplete="off">
-      <div class="seg" id="sorts" role="group" aria-label="Sort"></div>
-      <div class="chips" id="chips" role="group" aria-label="Filter"></div>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+        <input id="search" type="search" placeholder="Search beers or breweries" aria-label="Search beers or breweries" autocomplete="off">
+      </label>
+      <div class="list-bar">
+        <span id="count" class="count"></span>
+        <div class="list-buttons">
+          <button type="button" class="text-btn" id="sort-btn" aria-haspopup="dialog"></button>
+          <button type="button" class="text-btn" id="filter-btn" aria-haspopup="dialog"></button>
+        </div>
+      </div>
+      <div id="active-filter"></div>
     </section>
 
     <p id="status" class="muted">Loading…</p>
     <ul id="beers" class="beers"></ul>
   </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <a href="#" class="tab on" id="tab-beers">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"></path></svg>Beers</a>
+    <div class="tab cap-slot"><span>Rate</span></div>
+    <button type="button" class="tab" id="tab-map" disabled title="The map page comes next">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Map</button>
+  </nav>
+  <button type="button" class="cap" id="cap" aria-label="Rate a beer: add a new one">
+    <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+      <path class="cap-shadow" fill="#1E2A22"></path>
+      <path class="cap-crown" fill="#E2621B" stroke="#1E2A22" stroke-width="2.5" stroke-linejoin="round"></path>
+      <circle cx="40" cy="40" r="27" fill="none" stroke="#1E2A22" stroke-width="2"></circle>
+      <circle cx="40" cy="40" r="23" fill="#F4ECDD" stroke="#1E2A22" stroke-width="2"></circle>
+      <path d="M40 30v20M30 40h20" stroke="#2F6B3E" stroke-width="5" stroke-linecap="square"></path>
+    </svg>
+  </button>
+
+  <div id="sheet" class="sheet" hidden>
+    <button type="button" class="sheet-backdrop" aria-label="Close"></button>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Sort by</h2>
+      <div class="pills" id="sorts" role="group" aria-label="Sort"></div>
+      <h2>Show</h2>
+      <div class="pills" id="chips" role="group" aria-label="Filter"></div>
+      <button type="button" class="done">Done</button>
+    </div>
+  </div>
 
   <template id="rate-template">
     <form class="rate-form" novalidate>
