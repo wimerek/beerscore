@@ -28,3 +28,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c03-ac3-prefs.test.js` | Card 03 AC3, choices stick |
 | `c03-ac4-install.test.js` | Card 03 AC4, installable (manifest, icons, service worker) |
 | `c04-photos.test.js` | Card 04 AC1–AC4, photos (AC2 and AC3 hit the security rules) |
+| `c05-edit-delete.test.js` | Card 05 AC1–AC3, edit and delete ratings (AC1 and AC3 hit the security rules) |

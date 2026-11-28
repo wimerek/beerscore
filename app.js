@@ -12,7 +12,7 @@ import { shrinkPhoto } from './photos.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
-  canReveal, isRevealed, listScore, ratedAfterReveal, visibleRatings,
+  canReveal, isEdited, isRevealed, listScore, ratedAfterReveal, ratingActions, visibleRatings,
 } from './scoring.js';
 
 // Local testing only: add ?emulator to the address to use the Firebase emulator.
@@ -31,7 +31,7 @@ if (useEmulator) {
 }
 const store = makeStore(db, fs);
 
-const state = { user: null, member: null, beers: [], ratings: [], openRate: null, query: '' };
+const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '' };
 Object.assign(state, loadPrefs(safeStorage()));
 
 function safeStorage() {
@@ -134,6 +134,7 @@ function currentBeerId() {
 window.addEventListener('hashchange', (ev) => {
   state.cameFromList = !/#beer\//.test(new URL(ev.oldURL).hash);
   state.openRate = null;
+  state.editing = null;
   renderBeers();
   window.scrollTo(0, 0);
 });
@@ -145,7 +146,8 @@ function renderBeers() {
   const list = $('#beers');
   if (beer) {
     // Keep an open rating form (and what's typed in it) across live updates.
-    const openForm = state.openRate === beer.id && list.querySelector('.rate-form');
+    const open = list.querySelector('.rate-form');
+    const openForm = state.openRate === beer.id && open && (open.dataset.editing || null) === state.editing && open;
     list.replaceChildren(beerDetail(beer, openForm));
   } else {
     stopPhotos();
@@ -263,7 +265,7 @@ function beerDetail(beer, openForm) {
   if (state.openRate === beer.id) {
     li.append(openForm || rateForm(beer));
   } else {
-    li.append(button('Rate this beer', '', () => { state.openRate = beer.id; renderBeers(); }));
+    li.append(button('Rate this beer', '', () => { state.openRate = beer.id; state.editing = null; renderBeers(); }));
   }
   return li;
 }
@@ -349,9 +351,10 @@ function ratingRow(r, beer) {
     : r.scores ? CATEGORIES.map((c) => `${CATEGORY_LABELS[c]} ${r.scores[c]}`).join(', ')
     : 'total only';
   const late = ratedAfterReveal(beer, r) ? '<span class="tag">rated after reveal</span>' : '';
+  const edited = isEdited(r) ? '<span class="tag">edited</span>' : '';
   row.innerHTML = `
     <span class="name ${off ? 'off' : ''}">${esc(r.raterName)} ${r.role === 'guest' ? '<span class="tag">guest</span>' : ''}
-      ${r.seed ? '<span class="tag">seed</span>' : ''} ${late}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
+      ${r.seed ? '<span class="tag">seed</span>' : ''} ${late} ${edited}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
     <span class="t ${off ? 'off' : ''}">${r.hidden ? '✓' : formatScore(r.total)}</span>`;
   if (r.role === 'guest' && state.member && isRevealed(beer)) {
     const lab = el('label', 'counts');
@@ -366,12 +369,41 @@ function ratingRow(r, beer) {
     lab.append(box, 'Counts');
     row.append(lab);
   }
+  // Card 05: Edit (own rating) and Delete (own or guest rating), family only.
+  const can = ratingActions(r, state.member);
+  if (can.edit || can.del) {
+    const acts = el('span', 'row-actions');
+    if (can.edit) {
+      acts.append(button('Edit', 'small secondary', () => {
+        state.openRate = beer.id;
+        state.editing = r.id;
+        renderBeers();
+      }));
+    }
+    if (can.del) {
+      const del = button('Delete', 'small danger', async () => {
+        if (!confirm(`Delete ${r.raterName}'s rating of ${beer.name}? This can't be undone.`)) return;
+        del.disabled = true;
+        try {
+          await store.deleteRating(r.id);
+          if (state.editing === r.id) { state.editing = null; state.openRate = null; renderBeers(); }
+        } catch (e) { alert(friendly(e)); del.disabled = false; }
+      });
+      acts.append(del);
+    }
+    row.append(acts);
+  }
   return row;
 }
 
 // ---- Rating form ----
 function rateForm(beer) {
   const form = $('#rate-template').content.firstElementChild.cloneNode(true);
+  // Card 05: editing one of your own ratings reuses this form, filled with the saved scores.
+  const editing = state.editing && state.ratings.find((r) => r.id === state.editing && r.beerId === beer.id);
+  // The rating may have vanished (say, deleted on another phone): fall back to a fresh form.
+  if (!editing) state.editing = null;
+  if (editing) form.dataset.editing = editing.id;
   const nameBox = form.querySelector('.guest-name');
   if (state.member) nameBox.remove();
   else form.querySelector('[name=raterName]').value = savedGuestName();
@@ -384,17 +416,30 @@ function rateForm(beer) {
     sel.name = cat;
     sel.append(new Option('Pick 1–10', ''));
     for (const s of SCORE_STEPS) sel.append(new Option(String(s), String(s)));
+    if (editing?.scores) sel.value = String(editing.scores[cat]);
     lab.append(sel);
     sliders.append(lab);
   }
 
   const totalEl = form.querySelector('.total-value');
   const readScores = () => Object.fromEntries(CATEGORIES.map((c) => [c, form.elements[c].value === '' ? null : Number(form.elements[c].value)]));
-  form.addEventListener('change', () => {
+  const showTotal = () => {
     try { totalEl.textContent = formatScore(computeTotal(readScores())); } catch { totalEl.textContent = '–'; }
-  });
+  };
+  form.addEventListener('change', showTotal);
+  if (editing) {
+    showTotal();
+    form.querySelector('[type=submit]').textContent = 'Save changes';
+  }
 
-  form.querySelector('.cancel').addEventListener('click', () => { state.openRate = null; renderBeers(); });
+  // Close this form, unless another one (say, Edit on a different rating) has opened since.
+  const closeForm = () => {
+    if (state.openRate !== beer.id || state.editing !== (editing ? editing.id : null)) return;
+    state.openRate = null;
+    state.editing = null;
+    renderBeers();
+  };
+  form.querySelector('.cancel').addEventListener('click', closeForm);
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const err = form.querySelector('.error');
@@ -405,6 +450,11 @@ function rateForm(beer) {
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
     try {
+      if (editing) {
+        await store.editRating(editing.id, scores);
+        closeForm();
+        return;
+      }
       const ratingId = await store.addRating({
         beerId: beer.id,
         role: state.member ? state.member.role : 'guest',
@@ -413,8 +463,7 @@ function rateForm(beer) {
         scores,
       });
       if (!state.member) { rememberGuestName(raterName.trim()); rememberMyRating(ratingId); }
-      state.openRate = null;
-      renderBeers();
+      closeForm();
     } catch (e) {
       err.textContent = friendly(e);
       submit.disabled = false;

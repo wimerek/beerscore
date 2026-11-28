@@ -88,6 +88,19 @@ export function makeStore(db, fs) {
       await fs.updateDoc(fs.doc(db, 'ratings', ratingId), { counts });
     },
 
+    /** Card 05: Derek or Drew edits the scores on their own rating (the rules enforce "own"). */
+    async editRating(ratingId, scores) {
+      const clean = { taste: scores.taste, can: scores.can, after: scores.after, smell: scores.smell };
+      const total = computeTotal(clean);
+      await fs.updateDoc(fs.doc(db, 'ratings', ratingId), {
+        scores: clean, total, seed: false, editedAt: fs.serverTimestamp(),
+      });
+    },
+
+    async deleteRating(ratingId) {
+      await fs.deleteDoc(fs.doc(db, 'ratings', ratingId));
+    },
+
     async listRatings(beerId) {
       const snap = await fs.getDocs(fs.query(ratingsCol, fs.where('beerId', '==', beerId)));
       return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
