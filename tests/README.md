@@ -32,3 +32,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c06-thumbnails.test.js` | Card 06 AC1–AC4, list thumbnails (AC4 hits the security rules) |
 | `c07-brewery-map.test.js` | Card 07 AC1–AC4, brewery map card (AC4 hits the security rules) |
 | `c08-screen-print.test.js` | Card 08 AC1–AC6, Screen Print look (helpers plus file guards; the look is checked in the browser) |
+| `c09-map-page.test.js` | Card 09 AC1–AC5, map page with all the pins (helpers plus file guards; no rules change) |

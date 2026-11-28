@@ -96,7 +96,7 @@ describe('Card 08 AC4: bottom bar and bottle cap', () => {
   test('Beers, the raised bottle-cap Rate button, and Map (wired up in card 09)', () => {
     expect(html).toMatch(/id="tab-beers"/);
     expect(html).toMatch(/id="cap" aria-label="Rate a beer/);
-    expect(html).toMatch(/id="tab-map" disabled/);
+    expect(html).toMatch(/<a href="#map" class="tab" id="tab-map">/); // wired up in card 09
   });
 
   test('the cap twists and opens Add a beer', () => {

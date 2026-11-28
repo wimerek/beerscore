@@ -1,4 +1,5 @@
 // Card 08: small pure helpers for the Screen Print look, shared by the app and tests.
+import { breweryKey } from './geo.js';
 import { formatScore, isRevealed, latestFamilyTotals } from './scoring.js';
 
 /** How full a score glass is, as a CSS percentage: 10 (the lowest total) is empty, 100 is full. */
@@ -47,4 +48,36 @@ export function sliderText(value, touched) {
   if (!touched) return '–';
   const n = Number(value);
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+/**
+ * Card 09: the map page's pins. One pin per located brewery (its beers A to Z, each with
+ * the row glasses), and the unlocated breweries with one beer to open for each.
+ * `ratingsFor(beer)` returns that beer's ratings; `breweries` is the Map of saved locations.
+ */
+export function mapPins(beers, ratingsFor, breweries) {
+  const byKey = new Map();
+  for (const beer of beers) {
+    const key = breweryKey(beer.brewery);
+    if (!key) continue;
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(beer);
+  }
+  const pins = [];
+  const missing = [];
+  const az = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' });
+  for (const [key, list] of byKey) {
+    const loc = breweries?.get(key);
+    const name = loc?.name || list[0].brewery.trim(); // spelled as on the first beer added
+    list.sort((a, b) => az(a.name, b.name));
+    if (loc) {
+      pins.push({
+        key, name, place: loc.place || '', lat: loc.lat, lng: loc.lng,
+        beers: list.map((b) => ({ id: b.id, name: b.name, glasses: rowGlasses(b, ratingsFor(b)) })),
+      });
+    } else missing.push({ key, name, beerId: list[0].id });
+  }
+  pins.sort((a, b) => az(a.name, b.name));
+  missing.sort((a, b) => az(a.name, b.name));
+  return { pins, missing };
 }
