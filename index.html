@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b45309">
+  <title>Beerscore</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Beerscore</h1>
+    <div id="auth"></div>
+  </header>
+
+  <main>
+    <section id="who" class="panel"></section>
+
+    <details id="add-beer" class="panel">
+      <summary>Add a beer</summary>
+      <form id="beer-form" novalidate>
+        <label>Name <input name="name" autocomplete="off" required></label>
+        <label>Brewery <input name="brewery" autocomplete="off" required></label>
+        <label>Style <span class="opt">(optional)</span> <input name="style" autocomplete="off"></label>
+        <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+        <p class="error" id="beer-error" role="alert"></p>
+        <button type="submit">Add beer</button>
+      </form>
+    </details>
+
+    <p id="status" class="muted">Loading…</p>
+    <ul id="beers" class="beers"></ul>
+  </main>
+
+  <template id="rate-template">
+    <form class="rate-form" novalidate>
+      <div class="guest-name"><label>Your name <input name="raterName" autocomplete="name"></label></div>
+      <div class="sliders"></div>
+      <p class="total">Total: <strong class="total-value">–</strong> / 100</p>
+      <p class="error" role="alert"></p>
+      <div class="row">
+        <button type="submit">Save rating</button>
+        <button type="button" class="secondary cancel">Cancel</button>
+      </div>
+    </form>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

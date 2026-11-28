@@ -1,12 +1,93 @@
 rules_version = '2';
 
 // Beerscore security rules. These rules, not the public config, protect the data.
-// Skeleton: everything is locked. Card 01 replaces this with the real rules,
-// and the AC4/AC5 tests run against this file in the Firebase emulator.
+//
+// Who's who:
+//   - Guests don't sign in. They can add beers and add ratings, nothing else.
+//   - Derek and Drew sign in with Google. Their user IDs are listed in
+//     familyRole() below (setup step 3; keep family.js in sync).
+//   - Only Derek and Drew can flip a guest rating's Counts switch or delete things.
+//   - Nobody can edit a beer or change someone's scores after the fact.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function familyRole() {
+      return request.auth == null
+        ? null
+        : {'__DEREK_UID__': 'derek', '__DREW_UID__': 'drew'}.get(request.auth.uid, null);
+    }
+
+    function isFamily() {
+      return familyRole() != null;
+    }
+
+    function nonEmptyText(s) {
+      return s is string && s.trim().size() > 0 && s.size() <= 80;
+    }
+
+    // 1 to 10 in half steps.
+    function validScore(s) {
+      return s is number && s >= 1 && s <= 10 && math.floor(s * 2) == s * 2;
+    }
+
+    function validScores(d) {
+      return d.scores is map
+        && d.scores.keys().hasOnly(['taste', 'can', 'after', 'smell'])
+        && d.scores.keys().hasAll(['taste', 'can', 'after', 'smell'])
+        && validScore(d.scores.taste)
+        && validScore(d.scores.can)
+        && validScore(d.scores.after)
+        && validScore(d.scores.smell)
+        && d.total == d.scores.taste * 4 + d.scores.can * 3 + d.scores.after * 2 + d.scores.smell;
+    }
+
+    function validNewBeer(d) {
+      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'addedBy', 'createdAt'])
+        && d.keys().hasAll(['name', 'brewery', 'addedBy', 'createdAt'])
+        && nonEmptyText(d.name)
+        && nonEmptyText(d.brewery)
+        && nonEmptyText(d.addedBy)
+        && (!('style' in d) || (d.style is string && d.style.size() <= 80))
+        && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
+        && d.createdAt == request.time;
+    }
+
+    function validNewRating(d) {
+      return d.keys().hasOnly(['beerId', 'role', 'raterName', 'uid', 'scores', 'total', 'counts', 'seed', 'createdAt'])
+        && d.keys().hasAll(['beerId', 'role', 'raterName', 'uid', 'scores', 'total', 'counts', 'seed', 'createdAt'])
+        && d.beerId is string
+        && exists(/databases/$(database)/documents/beers/$(d.beerId))
+        && nonEmptyText(d.raterName)
+        && d.counts == true
+        && d.createdAt == request.time
+        && (
+          // A guest: no sign-in needed, full scores.
+          (d.role == 'guest' && d.uid == null && d.seed == false && validScores(d))
+          // Derek or Drew rating as themselves.
+          || (d.role == familyRole() && d.uid == request.auth.uid && d.seed == false && validScores(d))
+          // A total-only seed rating, loaded by either family member.
+          || (isFamily() && d.role in ['derek', 'drew'] && d.uid == request.auth.uid
+              && d.seed == true && d.scores == null
+              && d.total is number && d.total >= 10 && d.total <= 100)
+        );
+    }
+
+    match /beers/{beerId} {
+      allow read: if true;
+      allow create: if validNewBeer(request.resource.data);
+      allow update: if false;
+      allow delete: if isFamily();
+    }
+
+    match /ratings/{ratingId} {
+      allow read: if true;
+      allow create: if validNewRating(request.resource.data);
+      // The Counts switch: family only, guest ratings only, and nothing else may change.
+      allow update: if isFamily()
+        && resource.data.role == 'guest'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
+        && request.resource.data.counts is bool;
+      allow delete: if isFamily();
     }
   }
 }
