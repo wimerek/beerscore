@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { combinedScore } from '../scoring.js';
-import { DEREK_UID, fs, people, scores, setupEnv } from './helpers.js';
+import { DEREK_UID, DREW_UID, fs, people, scores, setupEnv } from './helpers.js';
 
 let env, p, beerId, guestRatingId;
 beforeAll(async () => { env = await setupEnv(); });
@@ -12,7 +12,7 @@ beforeEach(async () => {
   // Deep Seek: Derek 61, Drew 58, guest 70 → combined 63.
   beerId = await p.derek.addBeer({ name: 'Deep Seek', brewery: 'Block 15' }, 'Derek');
   await p.derek.addSeedRating({ beerId, role: 'derek', raterName: 'Derek', uid: DEREK_UID, total: 61 });
-  await p.derek.addSeedRating({ beerId, role: 'drew', raterName: 'Drew', uid: DEREK_UID, total: 58 });
+  await p.drew.addSeedRating({ beerId, role: 'drew', raterName: 'Drew', uid: DREW_UID, total: 58 });
   guestRatingId = await p.guest.addRating({ beerId, role: 'guest', raterName: 'Sam', scores: scores(7.5, 7, 7, 5) });
 });
 afterAll(async () => { await env?.cleanup(); });
@@ -56,6 +56,15 @@ describe('AC4: the Counts switch', () => {
 
   test('family can only flip Counts, not sneak in other changes', async () => {
     await assertFails(fs.updateDoc(guestRatingRef(p.derekDb), { counts: false, total: 10 }));
+  });
+
+  test('Counts only exists on guest ratings: family ratings cannot be switched off', async () => {
+    const drewRating = (await p.guest.listRatings(beerId)).find((r) => r.role === 'drew');
+    await assertFails(fs.updateDoc(fs.doc(p.derekDb, 'ratings', drewRating.id), { counts: false }));
+  });
+
+  test('Counts must be on or off, nothing else', async () => {
+    await assertFails(fs.updateDoc(guestRatingRef(p.derekDb), { counts: 'no' }));
   });
 
   test('switching Counts off and back on gives the original combined score', async () => {

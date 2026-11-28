@@ -17,6 +17,10 @@ service cloud.firestore {
         : {'__DEREK_UID__': 'derek', '__DREW_UID__': 'drew'}.get(request.auth.uid, null);
     }
 
+    function familyName() {
+      return {'derek': 'Derek', 'drew': 'Drew'}.get(familyRole(), null);
+    }
+
     function isFamily() {
       return familyRole() != null;
     }
@@ -63,10 +67,11 @@ service cloud.firestore {
         && (
           // A guest: no sign-in needed, full scores.
           (d.role == 'guest' && d.uid == null && d.seed == false && validScores(d))
-          // Derek or Drew rating as themselves.
-          || (d.role == familyRole() && d.uid == request.auth.uid && d.seed == false && validScores(d))
-          // A total-only seed rating, loaded by either family member.
-          || (isFamily() && d.role in ['derek', 'drew'] && d.uid == request.auth.uid
+          // Derek or Drew rating as themselves, full scores.
+          || (isFamily() && d.role == familyRole() && d.raterName == familyName() && d.uid == request.auth.uid
+              && d.seed == false && validScores(d))
+          // Derek or Drew loading their own total-only seed rating.
+          || (isFamily() && d.role == familyRole() && d.raterName == familyName() && d.uid == request.auth.uid
               && d.seed == true && d.scores == null
               && d.total is number && d.total >= 10 && d.total <= 100)
         );

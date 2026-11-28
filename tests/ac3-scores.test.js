@@ -39,7 +39,7 @@ describe('AC3: scores from the database', () => {
   test('Deep Seek seed ratings give 59.5, and a guest 70 gives 63', async () => {
     const beerId = await p.derek.addBeer({ name: 'Deep Seek', brewery: 'Block 15', style: 'West Coast IPA' }, 'Derek');
     await p.derek.addSeedRating({ beerId, role: 'derek', raterName: 'Derek', uid: DEREK_UID, total: 61 });
-    await p.derek.addSeedRating({ beerId, role: 'drew', raterName: 'Drew', uid: DEREK_UID, total: 58 });
+    await p.drew.addSeedRating({ beerId, role: 'drew', raterName: 'Drew', uid: DREW_UID, total: 58 });
     let ratings = await p.guest.listRatings(beerId);
     expect(familyScore(ratings)).toBe(59.5);
 

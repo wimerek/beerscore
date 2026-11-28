@@ -72,9 +72,17 @@ describe('AC5: guests and sign-in', () => {
     expect(await p.guest.listRatings(beerId)).toHaveLength(2);
   });
 
-  test('the database refuses seed ratings from anyone but Derek or Drew', async () => {
+  test('the database refuses seed ratings from anyone but that family member', async () => {
     const seed = { role: 'derek', raterName: 'Derek', scores: null, total: 61, seed: true };
     await assertFails(fs.addDoc(fs.collection(p.guestDb, 'ratings'), rawRating({ ...seed, uid: null })));
     await assertFails(fs.addDoc(fs.collection(p.strangerDb, 'ratings'), rawRating({ ...seed, uid: 'test-stranger-uid' })));
+    // Drew can't load a seed (or any rating) in Derek's name.
+    await assertFails(fs.addDoc(fs.collection(p.drewDb, 'ratings'), rawRating({ ...seed, uid: DREW_UID })));
+    await assertSucceeds(fs.addDoc(fs.collection(p.derekDb, 'ratings'), rawRating({ ...seed, uid: DEREK_UID })));
+  });
+
+  test('Derek and Drew must rate under their own names', async () => {
+    await assertFails(fs.addDoc(fs.collection(p.derekDb, 'ratings'),
+      rawRating({ role: 'derek', raterName: 'Drew', uid: DEREK_UID })));
   });
 });

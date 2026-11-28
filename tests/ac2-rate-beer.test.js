@@ -21,8 +21,10 @@ describe('AC2: rate a beer', () => {
     expect(saved.total).toBe(71);
   });
 
-  test('all 10s total 100', () => {
+  test('all 10s total 100', async () => {
     expect(computeTotal(scores(10, 10, 10, 10))).toBe(100);
+    const id = await p.guest.addRating({ beerId, role: 'guest', raterName: 'Sam', scores: scores(10, 10, 10, 10) });
+    expect((await p.guest.listRatings(beerId)).find((r) => r.id === id).total).toBe(100);
   });
 
   test('7.25, 0 and 11 are refused', async () => {

@@ -101,7 +101,7 @@ store.watchBeers((beers) => {
 store.watchRatings((ratings) => {
   state.ratings = ratings;
   renderBeers();
-});
+}, () => { $('#status').textContent = "Couldn't load ratings."; });
 
 function time(x) {
   return x.createdAt?.toMillis ? x.createdAt.toMillis() : 0;
