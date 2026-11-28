@@ -66,6 +66,9 @@ describe('Card 05 AC1: edit your own rating', () => {
     await assertFails(rawUpdate(p.derekDb, id, { beerId: 'other' }));
     await assertFails(rawUpdate(p.derekDb, id, { counts: false }));
     await assertFails(rawUpdate(p.derekDb, id, { scores: scores(8, 7, 7, 7), total: 74, role: 'drew' }));
+    await assertFails(rawUpdate(p.derekDb, id, { scores: scores(8, 7, 7, 7), total: 74, counts: false }));
+    await assertFails(rawUpdate(p.derekDb, id, { scores: scores(8, 7, 7, 7), total: 74, raterName: 'Drew' }));
+    await assertFails(rawUpdate(p.derekDb, id, { scores: scores(8, 7, 7, 7), total: 74, uid: 'someone-else' }));
   });
 
   test("the database refuses a total that doesn't match, or scores off the half steps", async () => {

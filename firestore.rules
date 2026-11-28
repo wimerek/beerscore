@@ -7,9 +7,11 @@ rules_version = '2';
 //   - Derek and Drew sign in with Google. Their user IDs are listed in
 //     familyRole() below (setup step 3; keep family.js in sync).
 //   - Only Derek and Drew can flip a guest rating's Counts switch or delete things.
+//     Ratings: they can delete their own and any guest rating, not each other's (card 05).
 //   - Only Derek and Drew can reveal a beer (card 02). Blind entry itself is
 //     hidden in the app only, by Derek's choice (honor system).
-//   - Nobody can edit a beer or change someone's scores after the fact.
+//   - Nobody can edit a beer. Derek and Drew can edit the scores on their own
+//     ratings only (card 05); nobody can change anyone else's scores.
 service cloud.firestore {
   match /databases/{database}/documents {
 

@@ -401,6 +401,8 @@ function rateForm(beer) {
   const form = $('#rate-template').content.firstElementChild.cloneNode(true);
   // Card 05: editing one of your own ratings reuses this form, filled with the saved scores.
   const editing = state.editing && state.ratings.find((r) => r.id === state.editing && r.beerId === beer.id);
+  // The rating may have vanished (say, deleted on another phone): fall back to a fresh form.
+  if (!editing) state.editing = null;
   if (editing) form.dataset.editing = editing.id;
   const nameBox = form.querySelector('.guest-name');
   if (state.member) nameBox.remove();

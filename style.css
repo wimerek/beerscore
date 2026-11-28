@@ -106,3 +106,5 @@ button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 32px; w
 .ratings li { flex-wrap: wrap; }
 .row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 8px; }
 button.danger { background: transparent; color: var(--error); border: 1px solid var(--error); }
+.row-actions { gap: 12px; }
+.row-actions button { min-height: 44px; }
