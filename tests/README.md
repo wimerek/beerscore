@@ -1,8 +1,12 @@
 # Tests
 
 One test file per acceptance criterion in `docs/cards/01-add-and-rate.md`.
-The files are placeholders until the test tools (Vitest and the Firebase
-emulator) are approved and added in setup step 5.
+The AC files are placeholders (`test.todo`) until card 01 is built.
+`rules-smoke.test.js` proves the tools work: it runs against the real
+`firestore.rules` in the Firebase emulator.
+
+Run everything with `npm test`. It starts the Firestore and Auth emulators,
+runs Vitest, then shuts them down. It needs Node.js and Java installed.
 
 | File | Criterion |
 |---|---|

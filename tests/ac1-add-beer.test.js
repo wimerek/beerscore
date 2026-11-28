@@ -1,5 +1,5 @@
 // AC1, add a beer
-// Placeholder: real tests land with card 01 once Vitest is added (setup step 5).
+// Placeholder: real tests land with card 01.
 import { test } from 'vitest';
 
 test.todo('a beer with a name and brewery appears in the list');

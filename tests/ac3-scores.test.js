@@ -1,5 +1,5 @@
 // AC3, family and combined scores
-// Placeholder: real tests land with card 01 once Vitest is added (setup step 5).
+// Placeholder: real tests land with card 01.
 import { test } from 'vitest';
 
 test.todo('Deep Seek family score is 59.5');

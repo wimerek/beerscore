@@ -1,5 +1,5 @@
 // AC2, rate a beer
-// Placeholder: real tests land with card 01 once Vitest is added (setup step 5).
+// Placeholder: real tests land with card 01.
 import { test } from 'vitest';
 
 test.todo('7.5 / 8 / 6 / 5 totals 71');

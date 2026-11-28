@@ -1,5 +1,5 @@
 // AC4, the Counts switch (against the security rules)
-// Placeholder: real tests land with card 01 once Vitest is added (setup step 5).
+// Placeholder: real tests land with card 01.
 import { test } from 'vitest';
 
 test.todo('a new guest rating starts with Counts on');
