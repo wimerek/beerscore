@@ -41,3 +41,37 @@ export async function shrinkPhoto(file) {
   }
   throw new Error('That photo is too big, even after shrinking.');
 }
+
+// ---- Card 06: list thumbnails ----
+export const THUMB_SIDE = 120;
+export const THUMB_MAX_CHARS = 20000;
+
+/** The largest centered square inside a width × height image: { sx, sy, side }. */
+export function centerSquare(width, height) {
+  const side = Math.min(width, height);
+  return { sx: Math.floor((width - side) / 2), sy: Math.floor((height - side) / 2), side };
+}
+
+/** Error message for a thumbnail that can't be saved, or null if it's fine. */
+export function thumbError(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith(JPEG_PREFIX)) return 'That thumbnail is not a JPEG.';
+  if (dataUrl.length > THUMB_MAX_CHARS) return 'That thumbnail is too big.';
+  return null;
+}
+
+/** Browser only: a 120 × 120 JPEG data URL cropped from the middle of a saved photo. */
+export async function makeThumb(photoDataUrl) {
+  const img = new Image();
+  img.src = photoDataUrl;
+  await img.decode();
+  const { sx, sy, side } = centerSquare(img.naturalWidth, img.naturalHeight);
+  const canvas = document.createElement('canvas');
+  canvas.width = THUMB_SIDE;
+  canvas.height = THUMB_SIDE;
+  canvas.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, THUMB_SIDE, THUMB_SIDE);
+  for (const quality of [0.75, 0.6, 0.45]) {
+    const url = canvas.toDataURL('image/jpeg', quality);
+    if (!thumbError(url)) return url;
+  }
+  throw new Error('That thumbnail is too big.');
+}

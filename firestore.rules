@@ -110,6 +110,24 @@ service cloud.firestore {
       allow delete: if isFamily();
     }
 
+    // Card 06: one tiny list thumbnail per beer, made from one of that beer's photos.
+    // Anyone can add the first one; nobody can overwrite it; only Derek or Drew can delete it.
+    match /thumbs/{beerId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['photoId', 'data', 'createdAt'])
+        && request.resource.data.keys().hasAll(['photoId', 'data', 'createdAt'])
+        && exists(/databases/$(database)/documents/beers/$(beerId))
+        && request.resource.data.photoId is string
+        && exists(/databases/$(database)/documents/photos/$(request.resource.data.photoId))
+        && get(/databases/$(database)/documents/photos/$(request.resource.data.photoId)).data.beerId == beerId
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 20000
+        && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isFamily();
+    }
+
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if validNewRating(request.resource.data);
