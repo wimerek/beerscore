@@ -10,6 +10,7 @@ import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
+import { countLabel, rollDigits, rowGlasses, sliderText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -32,7 +33,7 @@ if (useEmulator) {
 }
 const store = makeStore(db, fs);
 
-const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null, breweries: null };
+const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null, breweries: null, seenRevealed: new Map(), rollFor: null };
 Object.assign(state, loadPrefs(safeStorage()));
 
 function safeStorage() {
@@ -361,6 +362,7 @@ function renderBeers() {
       filterBeers(state.beers, state.ratings, { query: state.query, chip: state.chip }, ratedByMe),
       state.ratings, state.sort);
     list.replaceChildren(...shown.map(beerRow));
+    $('#count').textContent = countLabel(shown.length);
     if (state.beers.length && !shown.length) $('#status').textContent = 'No beers match.';
     else if (state.beers.length) $('#status').textContent = '';
   }
@@ -373,21 +375,77 @@ function ratedByMe(beer, beerRatings) {
   return beerRatings.some((r) => mine.has(r.id));
 }
 
+// Card 08: one quiet line (count, Sort, Filter) that opens a bottom sheet; an active filter shows as a chip.
+const CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+const FILTER_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>';
+function setPref(key, value) {
+  state[key] = value;
+  savePrefs(safeStorage(), { sort: state.sort, chip: state.chip });
+  renderBeers();
+}
 function renderControls() {
   const pills = (container, options, current, key) => {
     container.replaceChildren(...Object.entries(options).map(([value, label]) => {
-      const b = button(label, value === current ? 'pill on' : 'pill', () => {
-        state[key] = value;
-        savePrefs(safeStorage(), { sort: state.sort, chip: state.chip });
-        renderBeers();
-      });
+      const b = button(label, value === current ? 'pill on' : 'pill', () => setPref(key, value));
       b.setAttribute('aria-pressed', String(value === current));
       return b;
     }));
   };
   pills($('#sorts'), SORTS, state.sort, 'sort');
   pills($('#chips'), CHIPS, state.chip, 'chip');
+  $('#sort-btn').innerHTML = `Sort: ${esc(SORTS[state.sort] || SORTS.score)} ${CHEVRON}`;
+  const filtered = state.chip && state.chip !== 'all';
+  $('#filter-btn').innerHTML = `${FILTER_ICON}Filter${filtered ? ' (1)' : ''}`;
+  const active = $('#active-filter');
+  active.replaceChildren();
+  if (filtered) {
+    const chip = button(CHIPS[state.chip], 'chip', () => setPref('chip', 'all'));
+    chip.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="img" aria-label="Clear filter"><path d="M6 6l12 12M18 6L6 18"></path></svg>');
+    active.append(chip);
+  }
 }
+
+function openSheet() {
+  $('#sheet').hidden = false;
+  $('#sheet .done').focus();
+}
+function closeSheet() {
+  if ($('#sheet').hidden) return;
+  $('#sheet').hidden = true;
+  $('#sort-btn').focus();
+}
+$('#sort-btn').addEventListener('click', openSheet);
+$('#filter-btn').addEventListener('click', openSheet);
+$('#sheet .done').addEventListener('click', closeSheet);
+$('#sheet .sheet-backdrop').addEventListener('click', closeSheet);
+$('#sheet').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeSheet(); });
+
+// ---- The bottle-cap Rate button: twists, then opens Add a beer ----
+function crown(cx, cy) {
+  const pts = [];
+  for (let i = 0; i <= 252; i++) {
+    const t = (i / 252) * Math.PI * 2;
+    const r = 36.5 + 2.6 * Math.cos(21 * t);
+    pts.push(`${(cx + r * Math.cos(t)).toFixed(2)} ${(cy + r * Math.sin(t)).toFixed(2)}`);
+  }
+  return `M${pts.join(' L')} Z`;
+}
+$('#cap .cap-crown').setAttribute('d', crown(40, 40));
+$('#cap .cap-shadow').setAttribute('d', crown(43, 43));
+$('#cap').addEventListener('click', () => {
+  // A little twist that springs back, so the plus always ends upright.
+  const cap = $('#cap');
+  cap.classList.remove('twist');
+  void cap.offsetWidth; // restart the animation on every tap
+  cap.classList.add('twist');
+  if (currentBeerId()) location.hash = '#';
+  const add = $('#add-beer');
+  add.open = true;
+  requestAnimationFrame(() => {
+    add.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    add.querySelector('[name=name]').focus({ preventScroll: true });
+  });
+});
 
 $('#search').addEventListener('input', (ev) => { state.query = ev.target.value; renderBeers(); });
 
@@ -402,13 +460,19 @@ function ratingsFor(beer) {
 
 function beerRow(beer) {
   const li = el('li', 'beer-row');
-  const score = listScore(beer, ratingsFor(beer));
   const a = el('a');
   a.href = `#beer/${encodeURIComponent(beer.id)}`;
   a.append(thumbFor(beer));
+  const meta = [beer.brewery, beer.style].filter(Boolean).join(' · ');
+  // Card 08: Derek's glass (green) then Drew's (orange), filling 10 to 100.
+  const glasses = rowGlasses(beer, ratingsFor(beer)).map((g) => `
+      <span class="glass ${g.role}" role="img" aria-label="${esc(g.label)}">
+        <span class="cup"><span class="fill" style="height:${g.fill}"></span><i></i><i></i><i></i></span>
+        <span class="n" aria-hidden="true">${esc(g.text)}</span>
+      </span>`).join('');
   a.insertAdjacentHTML('beforeend', `
-    <span class="row-text"><strong>${esc(beer.name)}</strong><span class="muted">${esc(beer.brewery)}</span></span>
-    <span class="row-score ${score === 'hidden' ? 'hidden-score' : ''}">${score === 'hidden' ? 'hidden' : formatScore(score)}</span>`);
+    <span class="row-text"><strong>${esc(beer.name)}</strong><span class="muted">${esc(meta)}</span></span>
+    <span class="glasses">${glasses}</span>`);
   li.append(a);
   return li;
 }
@@ -417,18 +481,52 @@ function beerRow(beer) {
 const thumbCache = new Map();
 function thumbFor(beer) {
   const t = state.thumbs?.get(beer.id);
-  if (!t) return el('span', 'thumb empty');
+  if (!t) {
+    const empty = el('span', 'thumb empty');
+    empty.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M7 7h10"></path></svg>';
+    return empty;
+  }
   const key = `${beer.id}/${t.photoId}`;
   let img = thumbCache.get(key);
   if (!img) {
     img = el('img', 'thumb');
     img.src = t.data;
     img.alt = '';
-    img.width = 48;
-    img.height = 48;
+    img.width = 44;
+    img.height = 56;
     thumbCache.set(key, img);
   }
   return img;
+}
+
+// Rolled numbers are kept across live re-renders so the roll isn't restarted mid-way.
+const rollCache = new Map();
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function bigScore(beer, g) {
+  const big = el('span', 'big');
+  big.setAttribute('role', 'img');
+  big.setAttribute('aria-label', g.label);
+  if (state.rollFor !== beer.id || g.text === '?' || reduceMotion()) {
+    big.textContent = g.text;
+    return big;
+  }
+  const key = `${beer.id}:${g.role}:${g.text}`;
+  if (rollCache.has(key)) return rollCache.get(key);
+  const cols = rollDigits(g.text, g.role === 'drew' ? 350 : 0); // Drew's lands a beat after Derek's
+  for (const c of cols) {
+    if (!c.digit) { const s = el('span'); s.textContent = c.ch; big.append(s); continue; }
+    const odo = el('span', 'odo');
+    const col = el('span', 'col');
+    col.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 20; i++) { const n = el('span'); n.textContent = String(i % 10); col.append(n); }
+    col.style.transitionDelay = `${c.delayMs}ms`;
+    odo.append(col);
+    big.append(odo);
+    // Start at 0, then roll to the digit on the next frame.
+    requestAnimationFrame(() => requestAnimationFrame(() => { col.style.transform = `translateY(${-c.stop * 64}px)`; }));
+  }
+  rollCache.set(key, big);
+  return big;
 }
 
 function isMine(r) {
@@ -463,10 +561,22 @@ function beerDetail(beer, openForm) {
     <a href="#" class="back">← All beers</a>
     <h2>${esc(beer.name)}</h2>
     <p class="meta">${esc(meta)}</p>
+    <div class="duo"></div>
     <div class="scores">
       <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
       <div class="score"><span class="n">${comb}</span><span class="l">Combined</span></div>
     </div>`;
+  // Card 08: Derek's and Drew's scores, big. They roll like an odometer when Reveal happens while you watch.
+  const prev = state.seenRevealed.get(beer.id);
+  if (prev === false && revealed) state.rollFor = beer.id;
+  state.seenRevealed.set(beer.id, revealed);
+  const duo = li.querySelector('.duo');
+  for (const g of rowGlasses(beer, ratings)) {
+    const box = el('div', `who ${g.role}`);
+    box.innerHTML = `<span class="l">${esc(g.name)}</span>`;
+    box.append(bigScore(beer, g));
+    duo.append(box);
+  }
   // Back to the list without leaving an extra history entry, so the phone's Back button stays sensible.
   li.querySelector('.back').addEventListener('click', (ev) => {
     ev.preventDefault();
@@ -488,7 +598,7 @@ function beerDetail(beer, openForm) {
     const b = button('Reveal scores', 'reveal', async () => {
       if (!confirm(`Reveal everyone's scores for ${beer.name}? This can't be undone.`)) return;
       b.disabled = true;
-      try { await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
+      try { state.rollFor = beer.id; await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
     });
     li.append(b);
   }
@@ -643,25 +753,43 @@ function rateForm(beer) {
   if (state.member) nameBox.remove();
   else form.querySelector('[name=raterName]').value = savedGuestName();
 
+  // Card 08: a snap slider per category (1 to 10 in half steps). It counts only once it's been moved.
   const sliders = form.querySelector('.sliders');
   for (const cat of CATEGORIES) {
-    const lab = el('label');
-    lab.textContent = `${CATEGORY_LABELS[cat]} (×${WEIGHTS[cat]})`;
-    const sel = document.createElement('select');
-    sel.name = cat;
-    sel.append(new Option('Pick 1–10', ''));
-    for (const s of SCORE_STEPS) sel.append(new Option(String(s), String(s)));
-    if (editing?.scores) sel.value = String(editing.scores[cat]);
-    lab.append(sel);
-    sliders.append(lab);
+    const box = el('label', 'slider untouched');
+    box.innerHTML = `
+      <span class="head"><span class="lab">${esc(CATEGORY_LABELS[cat])}<small>×${WEIGHTS[cat]}</small></span>
+      <span class="val" aria-hidden="true">–</span></span>`;
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.name = cat;
+    range.min = String(SCORE_STEPS[0]);
+    range.max = String(SCORE_STEPS[SCORE_STEPS.length - 1]);
+    range.step = '0.5';
+    range.value = '5.5';
+    range.dataset.touched = '';
+    const show = () => {
+      const touched = range.dataset.touched === '1';
+      box.classList.toggle('untouched', !touched);
+      box.querySelector('.val').textContent = sliderText(range.value, touched);
+      range.setAttribute('aria-valuetext', touched ? sliderText(range.value, true) : 'not set');
+    };
+    range.addEventListener('input', () => { range.dataset.touched = '1'; show(); });
+    if (editing?.scores) { range.value = String(editing.scores[cat]); range.dataset.touched = '1'; }
+    show();
+    const ticks = el('span', 'ticks');
+    ticks.setAttribute('aria-hidden', 'true');
+    ticks.innerHTML = '<span>1</span><span>5</span><span>10</span>';
+    box.append(range, ticks);
+    sliders.append(box);
   }
 
   const totalEl = form.querySelector('.total-value');
-  const readScores = () => Object.fromEntries(CATEGORIES.map((c) => [c, form.elements[c].value === '' ? null : Number(form.elements[c].value)]));
+  const readScores = () => Object.fromEntries(CATEGORIES.map((c) => [c, form.elements[c].dataset.touched === '1' ? Number(form.elements[c].value) : null]));
   const showTotal = () => {
     try { totalEl.textContent = formatScore(computeTotal(readScores())); } catch { totalEl.textContent = '–'; }
   };
-  form.addEventListener('change', showTotal);
+  form.addEventListener('input', showTotal);
   if (editing) {
     showTotal();
     form.querySelector('[type=submit]').textContent = 'Save changes';
@@ -680,7 +808,7 @@ function rateForm(beer) {
     const err = form.querySelector('.error');
     err.textContent = '';
     const scores = readScores();
-    if (CATEGORIES.some((c) => scores[c] == null)) { err.textContent = 'Please pick all four scores.'; return; }
+    if (CATEGORIES.some((c) => scores[c] == null)) { err.textContent = 'Please slide all four scores.'; return; }
     const raterName = state.member ? state.member.name : form.elements.raterName.value;
     const submit = form.querySelector('[type=submit]');
     submit.disabled = true;
