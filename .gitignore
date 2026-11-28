@@ -1,0 +1,15 @@
+# Secrets: never commit these
+.env
+.env.*
+*service-account*.json
+
+# Dependencies and local tool output
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# OS clutter
+.DS_Store
+Thumbs.db
