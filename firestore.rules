@@ -92,6 +92,22 @@ service cloud.firestore {
       allow delete: if isFamily();
     }
 
+    // Card 04: photos. Anyone can add a small JPEG to a beer; only Derek or Drew can delete.
+    match /photos/{photoId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['beerId', 'data', 'addedBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['beerId', 'data', 'addedBy', 'createdAt'])
+        && request.resource.data.beerId is string
+        && exists(/databases/$(database)/documents/beers/$(request.resource.data.beerId))
+        && nonEmptyText(request.resource.data.addedBy)
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 300000
+        && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isFamily();
+    }
+
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if validNewRating(request.resource.data);

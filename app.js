@@ -8,6 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
+import { shrinkPhoto } from './photos.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -147,6 +148,7 @@ function renderBeers() {
     const openForm = state.openRate === beer.id && list.querySelector('.rate-form');
     list.replaceChildren(beerDetail(beer, openForm));
   } else {
+    stopPhotos();
     renderControls();
     const shown = sortBeers(
       filterBeers(state.beers, state.ratings, { query: state.query, chip: state.chip }, ratedByMe),
@@ -209,6 +211,13 @@ function isMine(r) {
 }
 
 function beerDetail(beer, openForm) {
+  if (state.photoWatch?.beerId !== beer.id) {
+    stopPhotos();
+    const unsub = store.watchPhotos(beer.id,
+      (photos) => { state.photos = photos; state.photoError = null; renderBeers(); },
+      () => { state.photoError = "Couldn't load photos."; renderBeers(); });
+    state.photoWatch = { beerId: beer.id, unsub };
+  }
   const ratings = ratingsFor(beer);
   const shown = visibleRatings(beer, ratings, isMine);
   const revealed = isRevealed(beer);
@@ -231,6 +240,7 @@ function beerDetail(beer, openForm) {
     if (state.cameFromList) history.back();
     else location.replace('#');
   });
+  li.append(photoSection(beer));
   if (!revealed) {
     const note = el('p', 'muted blind-note');
     note.textContent = 'Blind: scores stay hidden until Derek or Drew presses Reveal.';
@@ -256,6 +266,80 @@ function beerDetail(beer, openForm) {
     li.append(button('Rate this beer', '', () => { state.openRate = beer.id; renderBeers(); }));
   }
   return li;
+}
+
+// ---- Photos (card 04). Only the open beer's photos are downloaded. ----
+// Reuse each photo's <img> across re-renders, so live updates don't re-decode full-size images.
+const imgCache = new Map();
+function photoImg(ph, beer) {
+  let img = imgCache.get(ph.id);
+  if (!img) {
+    img = document.createElement('img');
+    img.src = ph.data;
+    img.alt = `Photo of ${beer.name}`;
+    img.loading = 'lazy';
+    imgCache.set(ph.id, img);
+  }
+  return img;
+}
+
+function stopPhotos() {
+  imgCache.clear();
+  state.photoWatch?.unsub();
+  state.photoWatch = null;
+  state.photos = [];
+}
+
+function photoSection(beer) {
+  const wrap = el('div', 'photos');
+  const strip = el('div', 'photo-strip');
+  for (const ph of state.photos || []) {
+    const fig = el('figure', 'photo');
+    fig.append(photoImg(ph, beer));
+    if (state.member) {
+      fig.append(button('×', 'photo-del', async () => {
+        if (!confirm('Delete this photo? This can\'t be undone.')) return;
+        try { await store.deletePhoto(ph.id); } catch (e) { alert(friendly(e)); }
+      }));
+    }
+    strip.append(fig);
+  }
+  if (strip.children.length) wrap.append(strip);
+  // Live updates rebuild the view; keep the strip where the user had swiped it.
+  const prevScroll = document.querySelector('.photo-strip')?.scrollLeft || 0;
+  if (prevScroll) requestAnimationFrame(() => { strip.scrollLeft = prevScroll; });
+  if (state.photoError) {
+    const err = el('p', 'error');
+    err.textContent = state.photoError;
+    wrap.append(err);
+  }
+
+  const pick = el('label', 'add-photo');
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.disabled = Boolean(state.photoBusy); // one upload at a time
+  const label = el('span');
+  label.textContent = state.photoBusy ? 'Adding photo…' : '📷 Add photo';
+  pick.append(input, label);
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file || state.photoBusy) return;
+    state.photoBusy = true;
+    input.disabled = true;
+    label.textContent = 'Adding photo…';
+    try {
+      const data = await shrinkPhoto(file);
+      await store.addPhoto({ beerId: beer.id, data, addedBy: currentName() || 'Guest' });
+    } catch (e) {
+      alert(friendly(e));
+    } finally {
+      state.photoBusy = false;
+      renderBeers();
+    }
+  });
+  wrap.append(pick);
+  return wrap;
 }
 
 function ratingRow(r, beer) {

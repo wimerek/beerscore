@@ -2,10 +2,14 @@
 // The Firestore functions are passed in (`fs`), so the app can use Google's
 // CDN copy of the SDK and the tests can use the npm copy against the emulator.
 import { beerErrors, computeTotal, FAMILY_ROLES } from './scoring.js';
+import { photoError } from './photos.js';
 
 export function makeStore(db, fs) {
   const beersCol = fs.collection(db, 'beers');
   const ratingsCol = fs.collection(db, 'ratings');
+  const photosCol = fs.collection(db, 'photos');
+  const photosOf = (beerId) => fs.query(photosCol, fs.where('beerId', '==', beerId));
+  const newestFirst = (list) => list.sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
 
   return {
     /** AC1: add a beer. Throws with the user-facing messages if it's missing a name or brewery. */
@@ -87,6 +91,32 @@ export function makeStore(db, fs) {
     async listRatings(beerId) {
       const snap = await fs.getDocs(fs.query(ratingsCol, fs.where('beerId', '==', beerId)));
       return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    },
+
+    /** Card 04: save an already-shrunk JPEG data URL for a beer. */
+    async addPhoto({ beerId, data, addedBy }) {
+      const err = photoError(data);
+      if (err) throw new Error(err);
+      const ref = await fs.addDoc(photosCol, {
+        beerId, data, addedBy: (addedBy || 'Guest').trim(), createdAt: fs.serverTimestamp(),
+      });
+      return ref.id;
+    },
+
+    async listPhotos(beerId) {
+      const snap = await fs.getDocs(photosOf(beerId));
+      return newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    },
+
+    /** Only used by the detail view, so the list never downloads photos (AC4). */
+    watchPhotos(beerId, onChange, onError) {
+      return fs.onSnapshot(photosOf(beerId), (snap) =>
+        onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })))),
+      onError);
+    },
+
+    async deletePhoto(photoId) {
+      await fs.deleteDoc(fs.doc(db, 'photos', photoId));
     },
 
     watchBeers(onChange, onError) {
