@@ -18,7 +18,8 @@ Everyone rates a beer without seeing anyone else's scores. When Derek and Drew h
 ## 3. Decisions this card depends on (2026-11-28)
 - **Blind is hidden in the app only (honor system).** Derek chose this: it's a fun family app, so someone determined could peek with developer tools, and that's fine. Revealing *is* still protected by the database: only Derek and Drew can reveal.
 - Who has rated stays visible before Reveal (names only), so you know when to reveal.
-- Only Derek and Drew can reveal, and only after both have rated.
+- Only Derek and Drew can reveal (enforced by the database). "Only after both have rated" is enforced by the app showing the button, not by the database, in keeping with the honor system.
+- A new beer with no ratings shows "–" in the list; once someone rates it, it shows "hidden" until Reveal.
 - Phase 1 beers are treated as revealed.
 
 ## 4. Git flow

@@ -121,7 +121,12 @@ function currentBeerId() {
   const m = location.hash.match(/^#beer\/(.+)$/);
   return m ? decodeURIComponent(m[1]) : null;
 }
-window.addEventListener('hashchange', () => { state.openRate = null; renderBeers(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', (ev) => {
+  state.cameFromList = !/#beer\//.test(new URL(ev.oldURL).hash);
+  state.openRate = null;
+  renderBeers();
+  window.scrollTo(0, 0);
+});
 
 function renderBeers() {
   const id = currentBeerId();
@@ -175,6 +180,12 @@ function beerDetail(beer, openForm) {
       <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
       <div class="score"><span class="n">${comb}</span><span class="l">Combined</span></div>
     </div>`;
+  // Back to the list without leaving an extra history entry, so the phone's Back button stays sensible.
+  li.querySelector('.back').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    if (state.cameFromList) history.back();
+    else location.replace('#');
+  });
   if (!revealed) {
     const note = el('p', 'muted blind-note');
     note.textContent = 'Blind: scores stay hidden until Derek or Drew presses Reveal.';
