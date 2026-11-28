@@ -128,6 +128,32 @@ service cloud.firestore {
       allow delete: if isFamily();
     }
 
+    // Card 07: one saved location per brewery, keyed by a tidied-up brewery name.
+    // Anyone can add the first one; nobody can overwrite it; Derek or Drew can delete a wrong one.
+    function validBbox(b) {
+      return b is list && b.size() == 4
+        && b[0] is number && b[0] >= -90 && b[0] <= 90
+        && b[1] is number && b[1] >= -180 && b[1] <= 180
+        && b[2] is number && b[2] >= -90 && b[2] <= 90
+        && b[3] is number && b[3] >= -180 && b[3] <= 180;
+    }
+    match /breweries/{key} {
+      allow read: if true;
+      allow create: if key.size() <= 100
+        && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'place', 'precision', 'bbox', 'source', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'lat', 'lng', 'place', 'precision', 'source', 'createdAt'])
+        && nonEmptyText(request.resource.data.name)
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.place is string && request.resource.data.place.size() <= 120
+        && request.resource.data.precision in ['point', 'city', 'region', 'country']
+        && request.resource.data.source in ['openbrewerydb', 'search']
+        && (!('bbox' in request.resource.data) || validBbox(request.resource.data.bbox))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isFamily();
+    }
+
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if validNewRating(request.resource.data);

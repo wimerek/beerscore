@@ -160,6 +160,28 @@ export function makeStore(db, fs) {
       onError);
     },
 
+    /** Card 07: save a brewery's location (refused if it already has one). */
+    async setBrewery(key, { name, lat, lng, place, precision, bbox, source }) {
+      const doc = { name, lat, lng, place, precision, source, createdAt: fs.serverTimestamp() };
+      if (bbox) doc.bbox = bbox;
+      await fs.setDoc(fs.doc(db, 'breweries', key), doc);
+    },
+
+    async deleteBrewery(key) {
+      await fs.deleteDoc(fs.doc(db, 'breweries', key));
+    },
+
+    async listBreweries() {
+      const snap = await fs.getDocs(fs.collection(db, 'breweries'));
+      return snap.docs.map((d) => ({ key: d.id, ...d.data() }));
+    },
+
+    watchBreweries(onChange, onError) {
+      return fs.onSnapshot(fs.collection(db, 'breweries'), (snap) =>
+        onChange(new Map(snap.docs.map((d) => [d.id, { key: d.id, ...d.data() }]))),
+      onError);
+    },
+
     watchBeers(onChange, onError) {
       return fs.onSnapshot(beersCol, (snap) =>
         onChange(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),

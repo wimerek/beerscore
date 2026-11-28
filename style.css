@@ -112,3 +112,11 @@ button.danger { background: transparent; color: var(--error); border: 1px solid 
 /* Card 06: list thumbnails */
 .thumb { width: 48px; height: 48px; flex: none; border-radius: 8px; object-fit: cover; background: var(--line); }
 .thumb.empty { display: block; }
+
+/* Card 07: brewery map card */
+.map-card { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.map-card h3 { font-size: 1rem; margin: 0 0 8px; }
+.map-card .map { height: 220px; border-radius: 10px; overflow: hidden; background: var(--line); z-index: 0; }
+.map-card .map-failed { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; }
+.map-card .where { margin: 6px 0 8px; font-size: 0.9rem; }
+.map-card .locate input { margin-top: 4px; }
