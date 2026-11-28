@@ -45,7 +45,7 @@ Merging to `main` **is** deploying. There's no separate deploy step, so the merg
 1. Add a beer and rate it (card 01)
 2. Blind entry and the Reveal button
 3. Beer photos
-4. Barcode scan and lookup
+4. ~~Barcode scan and lookup~~ (dropped by Derek 2026-11-28; out of scope)
 5. *Nice-to-have, last:* wrap the PWA as an Android app (Capacitor or a Trusted Web Activity) to learn the Android build, sign, and install process. A full native app stays out of scope.
 
 ## Deliberately skipped until something hurts
