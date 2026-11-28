@@ -215,8 +215,9 @@ body.on-map .controls, body.on-map #add-beer, body.on-map #status { display: non
 .all-map { height: max(300px, calc(100svh - 420px)); background: var(--empty); border: var(--line); box-shadow: var(--shadow); z-index: 0; }
 .all-map.map-failed { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; }
 .map-page #map-note { margin: 12px 0 4px; font-size: 0.9rem; }
-.map-page .missing { margin: 4px 0; font-size: 0.95rem; line-height: 1.9; }
-.map-page .missing a { font-weight: 700; padding: 10px 0; }
+.map-page .missing-title { margin: 8px 0 0; font-size: 0.95rem; }
+.map-page .missing { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.map-page .missing a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 700; }
 /* 44px tap target around a 22px ink-outlined orange dot. */
 .leaflet-marker-icon.pin { display: flex; align-items: center; justify-content: center; background: transparent; border: 0; }
 .pin span { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--drew); border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); box-sizing: border-box; }
@@ -234,4 +235,4 @@ body.on-map .controls, body.on-map #add-beer, body.on-map #status { display: non
 .all-map .leaflet-popup-content-wrapper { border-radius: 0; border: var(--line); box-shadow: var(--shadow); background: var(--card); }
 .all-map .leaflet-popup-tip { background: var(--card); border: var(--line); }
 .all-map .leaflet-bar, .all-map.leaflet-touch .leaflet-bar { border: var(--line); border-radius: 0; }
-.all-map .leaflet-bar a { border-radius: 0; color: var(--ink); width: 36px; height: 36px; line-height: 36px; }
+.all-map .leaflet-bar a, .all-map.leaflet-touch .leaflet-bar a { border-radius: 0; color: var(--ink); width: 44px; height: 44px; line-height: 44px; }

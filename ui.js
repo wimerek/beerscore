@@ -81,3 +81,15 @@ export function mapPins(beers, ratingsFor, breweries) {
   missing.sort((a, b) => az(a.name, b.name));
   return { pins, missing };
 }
+
+/** Card 09: which page an address shows: 'detail' (#beer/<id>), 'map' (#map) or 'list'. */
+export function pageFor(hash) {
+  if (/^#beer\/.+/.test(hash || '')) return 'detail';
+  if (hash === '#map') return 'map';
+  return 'list';
+}
+
+/** Card 09: the detail view's back link names the page it returns to. */
+export function backLabel(fromHash) {
+  return pageFor(fromHash) === 'map' ? '← Map' : '← All beers';
+}

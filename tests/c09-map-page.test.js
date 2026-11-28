@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { allPinsView, breweryKey, MAP_ZOOM, mapView } from '../geo.js';
-import { mapPins } from '../ui.js';
+import { backLabel, mapPins, pageFor } from '../ui.js';
 
 const css = readFileSync('style.css', 'utf8');
 const html = readFileSync('index.html', 'utf8');
@@ -19,7 +19,12 @@ describe('Card 09 AC1: the Map tab', () => {
   test('the Map tab links to #map and is highlighted there; Beers goes back to the list', () => {
     expect(html).toMatch(/<a href="#map" class="tab" id="tab-map">/);
     expect(html).toMatch(/<a href="#" class="tab on" id="tab-beers">/);
-    expect(app).toContain("const onMap = !beer && location.hash === '#map'");
+    expect(pageFor('#map')).toBe('map');
+    expect(pageFor('#beer/abc')).toBe('detail');
+    expect(pageFor('')).toBe('list');
+    expect(pageFor('#')).toBe('list');
+    expect(pageFor('#beer/')).toBe('list');
+    expect(app).toContain("const onMap = !beer && pageFor(location.hash) === 'map'");
     expect(app).toContain("$('#tab-map').classList.toggle('on', onMap)");
     expect(app).toContain("$('#map-page').hidden = !onMap");
   });
@@ -68,10 +73,12 @@ describe('Card 09 AC3: tap a pin', () => {
 
   test('the popup links each beer to its detail view, and that view links back to the map', () => {
     expect(app).toContain('<a href="#beer/${encodeURIComponent(b.id)}">${esc(b.name)}</a>');
-    expect(app).toContain("state.cameFromMap = from === '#map'");
-    expect(app).toContain("${state.cameFromMap ? '← Map' : '← All beers'}");
+    expect(backLabel('#map')).toBe('← Map');
+    expect(backLabel('')).toBe('← All beers');
+    expect(backLabel('#beer/x')).toBe('← All beers');
+    expect(app).toContain('state.backLabel = backLabel(from)');
     // The back link uses history.back() when it came from another page, so it returns to #map.
-    expect(app).toContain('state.cameFromList = !/#beer\\//.test(from)');
+    expect(app).toContain("state.cameFromList = pageFor(from) !== 'detail'");
   });
 
   test('names from the database are escaped in the popup', () => {
@@ -86,7 +93,8 @@ describe('Card 09 AC4: not on the map yet', () => {
     const { pins, missing } = mapPins(beers, () => [], new Map([[breweryKey('Block 15'), block15]]));
     expect(pins).toHaveLength(1);
     expect(missing).toEqual([{ key: breweryKey('Kirin'), name: 'Kirin', beerId: '3' }]); // Ichiban comes first A to Z
-    expect(app).toContain("p.append('Not on the map yet: ')");
+    expect(app).toContain("h.textContent = 'Not on the map yet:'");
+    expect(css).toMatch(/\.map-page \.missing a \{[^}]*min-height: 44px/);
   });
 
   test('before locations load there are no pins and nothing listed as missing', () => {
@@ -101,6 +109,11 @@ describe('Card 09 AC5: the look', () => {
     expect(app).toContain("iconSize: [44, 44]");
     expect(app).toContain('keyboard: true');
     expect(css).toMatch(/\.leaflet-marker-icon\.pin:focus-visible/);
+    expect(app).toContain("map.on('popupopen'");
+  });
+
+  test('the zoom buttons are 44px too', () => {
+    expect(css).toMatch(/\.all-map\.leaflet-touch \.leaflet-bar a \{[^}]*width: 44px; height: 44px/);
   });
 });
 
