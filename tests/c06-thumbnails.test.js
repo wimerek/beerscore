@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { JPEG_PREFIX, THUMB_MAX_CHARS, THUMB_SIDE, centerSquare, thumbError } from '../photos.js';
+import { JPEG_PREFIX, THUMB_MAX_CHARS, THUMB_SIDE, centerSquare, thumbError, thumbPlan } from '../photos.js';
 import { fs, people, setupEnv } from './helpers.js';
 
 const jpeg = (chars = 1000) => JPEG_PREFIX + 'A'.repeat(chars - JPEG_PREFIX.length);
@@ -77,6 +77,34 @@ describe('Card 06 AC3: stays in sync', () => {
     await p.drew.deletePhoto(photoId);
     await assertSucceeds(p.drew.deleteThumb(beerId));
     expect(await thumbs()).toHaveLength(0);
+  });
+});
+
+describe('Card 06 AC2/AC3: when the app makes, keeps or remakes a thumbnail', () => {
+  const ph = (id) => ({ id });
+  const plan = (o) => thumbPlan({ isFamily: false, fromCache: false, ...o });
+
+  test('no thumbnail yet: make one from the newest photo, for anyone', () => {
+    expect(plan({ thumb: undefined, photos: [ph('new'), ph('old')] })).toEqual({ del: false, make: 'new' });
+  });
+  test('no photos and no thumbnail: nothing to do', () => {
+    expect(plan({ thumb: undefined, photos: [] })).toEqual({ del: false, make: null });
+  });
+  test('thumbnail matches a photo: keep it, even when newer photos arrive', () => {
+    expect(plan({ thumb: { photoId: 'old' }, photos: [ph('new'), ph('old')] })).toEqual({ del: false, make: null });
+  });
+  test("thumbnail's photo deleted: family deletes it and remakes from the next photo", () => {
+    expect(plan({ thumb: { photoId: 'gone' }, photos: [ph('next')], isFamily: true })).toEqual({ del: true, make: 'next' });
+  });
+  test('last photo deleted: family deletes the thumbnail', () => {
+    expect(plan({ thumb: { photoId: 'gone' }, photos: [], isFamily: true })).toEqual({ del: true, make: null });
+  });
+  test("guests leave a stale thumbnail alone (they can't delete)", () => {
+    expect(plan({ thumb: { photoId: 'gone' }, photos: [ph('next')] })).toEqual({ del: false, make: null });
+  });
+  test("does nothing from the phone's saved copy, which may be out of date", () => {
+    expect(plan({ thumb: { photoId: 'p' }, photos: [], isFamily: true, fromCache: true })).toEqual({ del: false, make: null });
+    expect(plan({ thumb: undefined, photos: [ph('p')], fromCache: true })).toEqual({ del: false, make: null });
   });
 });
 

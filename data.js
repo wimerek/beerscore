@@ -124,8 +124,10 @@ export function makeStore(db, fs) {
 
     /** Only used by the detail view, so the list never downloads photos (AC4). */
     watchPhotos(beerId, onChange, onError) {
+      // The second argument says whether this is only the phone's saved copy (may be out of date).
       return fs.onSnapshot(photosOf(beerId), (snap) =>
-        onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })))),
+        onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),
+          snap.metadata.fromCache),
       onError);
     },
 

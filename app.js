@@ -8,7 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
-import { makeThumb, shrinkPhoto } from './photos.js';
+import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -124,6 +124,10 @@ store.watchRatings((ratings) => {
 // Card 06: list thumbnails, one tiny JPEG per beer.
 store.watchThumbs((thumbs) => {
   state.thumbs = thumbs;
+  for (const key of thumbCache.keys()) {
+    const [beerId, photoId] = key.split('/');
+    if (thumbs.get(beerId)?.photoId !== photoId) thumbCache.delete(key);
+  }
   renderBeers();
   if (state.photosFor) ensureThumb(state.photosFor);
 }, () => { /* the list still works without thumbnails */ });
@@ -132,21 +136,23 @@ store.watchThumbs((thumbs) => {
  * Makes sure the open beer's thumbnail matches one of its photos: makes one if it's missing,
  * and (Derek or Drew only, since only they can delete) remakes it if its photo was deleted.
  */
+const thumbTries = new Map(); // beer ID -> attempts this session, so a refused write can't loop
 async function ensureThumb(beerId) {
   if (!state.thumbs || state.photosFor !== beerId) return;
   if (state.thumbBusy) { state.thumbAgain = true; return; }
   const photos = state.photos;
-  const thumb = state.thumbs.get(beerId);
-  if (thumb && photos.some((ph) => ph.id === thumb.photoId)) return;
-  if (thumb && !state.member) return;
-  if (!thumb && !photos.length) return;
+  const plan = thumbPlan({
+    thumb: state.thumbs.get(beerId), photos, isFamily: Boolean(state.member), fromCache: state.photosFromCache,
+  });
+  if (!plan.del && !plan.make) return;
+  const tries = thumbTries.get(beerId) || 0;
+  if (tries >= 3) return;
+  thumbTries.set(beerId, tries + 1);
   state.thumbBusy = true;
   try {
-    if (thumb) await store.deleteThumb(beerId);
-    if (photos.length) {
-      const newest = photos[0];
-      await store.setThumb({ beerId, photoId: newest.id, data: await makeThumb(newest.data) });
-    }
+    if (plan.del) await store.deleteThumb(beerId);
+    const photo = plan.make && photos.find((ph) => ph.id === plan.make);
+    if (photo) await store.setThumb({ beerId, photoId: photo.id, data: await makeThumb(photo.data) });
   } catch (e) {
     console.warn('Thumbnail not saved:', e?.message || e); // someone else may have just made it
   } finally {
@@ -269,8 +275,9 @@ function beerDetail(beer, openForm) {
   if (state.photoWatch?.beerId !== beer.id) {
     stopPhotos();
     const unsub = store.watchPhotos(beer.id,
-      (photos) => {
+      (photos, fromCache) => {
         state.photos = photos;
+        state.photosFromCache = fromCache;
         state.photosFor = beer.id;
         state.photoError = null;
         renderBeers();

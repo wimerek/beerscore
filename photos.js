@@ -59,6 +59,20 @@ export function thumbError(dataUrl) {
   return null;
 }
 
+/**
+ * What to do about a beer's thumbnail, given its photos (newest first).
+ * Returns { del, make }: delete the current thumbnail first, and/or make one from photo `make` (an ID).
+ * Does nothing when the photo list is only the phone's saved copy (`fromCache`), which may be out of date.
+ */
+export function thumbPlan({ thumb, photos, isFamily, fromCache }) {
+  const none = { del: false, make: null };
+  if (fromCache) return none;
+  if (thumb && photos.some((ph) => ph.id === thumb.photoId)) return none;
+  if (thumb && !isFamily) return none; // only Derek or Drew can delete a stale thumbnail
+  if (!thumb && !photos.length) return none;
+  return { del: Boolean(thumb), make: photos.length ? photos[0].id : null };
+}
+
 /** Browser only: a 120 × 120 JPEG data URL cropped from the middle of a saved photo. */
 export async function makeThumb(photoDataUrl) {
   const img = new Image();
