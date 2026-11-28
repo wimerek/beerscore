@@ -14,7 +14,7 @@ import { countLabel, rollDigits, rowGlasses, sliderText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
-  canReveal, isEdited, isRevealed, listScore, ratedAfterReveal, ratingActions, visibleRatings,
+  canReveal, isEdited, isRevealed, ratedAfterReveal, ratingActions, visibleRatings,
 } from './scoring.js';
 
 // Local testing only: add ?emulator to the address to use the Firebase emulator.
@@ -381,7 +381,10 @@ const FILTER_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 function setPref(key, value) {
   state[key] = value;
   savePrefs(safeStorage(), { sort: state.sort, chip: state.chip });
+  // Re-rendering replaces the pills; keep keyboard focus on the one just picked.
+  const inSheet = !$('#sheet').hidden;
   renderBeers();
+  if (inSheet) $(`#${key === 'sort' ? 'sorts' : 'chips'} .pill.on`)?.focus();
 }
 function renderControls() {
   const pills = (container, options, current, key) => {
@@ -405,20 +408,33 @@ function renderControls() {
   }
 }
 
-function openSheet() {
+let sheetOpener = null;
+function openSheet(ev) {
+  sheetOpener = ev?.currentTarget || $('#sort-btn');
   $('#sheet').hidden = false;
-  $('#sheet .done').focus();
+  $('#sheet .pill.on')?.focus();
 }
 function closeSheet() {
   if ($('#sheet').hidden) return;
   $('#sheet').hidden = true;
-  $('#sort-btn').focus();
+  (sheetOpener || $('#sort-btn')).focus();
 }
 $('#sort-btn').addEventListener('click', openSheet);
 $('#filter-btn').addEventListener('click', openSheet);
 $('#sheet .done').addEventListener('click', closeSheet);
 $('#sheet .sheet-backdrop').addEventListener('click', closeSheet);
-$('#sheet').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeSheet(); });
+// While the sheet is open: Escape closes it, and Tab stays inside it.
+document.addEventListener('keydown', (ev) => {
+  if ($('#sheet').hidden) return;
+  if (ev.key === 'Escape') { closeSheet(); return; }
+  if (ev.key !== 'Tab') return;
+  const items = [...$('#sheet .sheet-panel').querySelectorAll('button')];
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!$('#sheet .sheet-panel').contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+  else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+});
 
 // ---- The bottle-cap Rate button: twists, then opens Add a beer ----
 function crown(cx, cy) {
@@ -774,7 +790,11 @@ function rateForm(beer) {
       box.querySelector('.val').textContent = sliderText(range.value, touched);
       range.setAttribute('aria-valuetext', touched ? sliderText(range.value, true) : 'not set');
     };
+    const touch = () => { if (range.dataset.touched !== '1') { range.dataset.touched = '1'; show(); showTotal(); } };
     range.addEventListener('input', () => { range.dataset.touched = '1'; show(); });
+    // Tapping the thumb where it already sits (5.5) fires no input event; count it as a choice too.
+    range.addEventListener('pointerup', touch);
+    range.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') touch(); });
     if (editing?.scores) { range.value = String(editing.scores[cat]); range.dataset.touched = '1'; }
     show();
     const ticks = el('span', 'ticks');

@@ -18,6 +18,19 @@ describe('Card 08 AC1: the look', () => {
     expect(css).toMatch(/--line: 2\.5px solid var\(--ink\)/);
   });
 
+  test('ink text on orange buttons passes 4.5:1, and the orange numbers pass for large text', () => {
+    const lum = (hex) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const button = css.match(/--button: (#[0-9A-Fa-f]{6})/)[1];
+    expect(ratio('#1E2A22', button)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio('#B9480F', '#F4ECDD')).toBeGreaterThanOrEqual(3);
+    expect(ratio('#4A5248', '#F4ECDD')).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('one light theme (no dark-mode switch yet)', () => {
     expect(css).not.toMatch(/prefers-color-scheme/);
   });
@@ -94,8 +107,8 @@ describe('Card 08 AC4: bottom bar and bottle cap', () => {
 
   test('touch targets are at least 44px', () => {
     const mins = [...css.matchAll(/min-height: (\d+)px/g)].map((m) => Number(m[1]));
-    // 36px chips sit inside a 44px-tall row; everything else is 44 or more.
-    expect(mins.filter((n) => n < 44)).toEqual([36]);
+    expect(mins.filter((n) => n < 44)).toEqual([]);
+    expect(css).toMatch(/button\.photo-del \{[^}]*width: 44px; height: 44px/);
   });
 });
 
