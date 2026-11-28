@@ -108,3 +108,7 @@ button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 32px; w
 button.danger { background: transparent; color: var(--error); border: 1px solid var(--error); }
 .row-actions { gap: 12px; }
 .row-actions button { min-height: 44px; }
+
+/* Card 06: list thumbnails */
+.thumb { width: 48px; height: 48px; flex: none; border-radius: 8px; object-fit: cover; background: var(--line); }
+.thumb.empty { display: block; }

@@ -2,12 +2,13 @@
 // The Firestore functions are passed in (`fs`), so the app can use Google's
 // CDN copy of the SDK and the tests can use the npm copy against the emulator.
 import { beerErrors, computeTotal, FAMILY_ROLES } from './scoring.js';
-import { photoError } from './photos.js';
+import { photoError, thumbError } from './photos.js';
 
 export function makeStore(db, fs) {
   const beersCol = fs.collection(db, 'beers');
   const ratingsCol = fs.collection(db, 'ratings');
   const photosCol = fs.collection(db, 'photos');
+  const thumbsCol = fs.collection(db, 'thumbs');
   const photosOf = (beerId) => fs.query(photosCol, fs.where('beerId', '==', beerId));
   const newestFirst = (list) => list.sort((a, b) => (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
 
@@ -123,13 +124,38 @@ export function makeStore(db, fs) {
 
     /** Only used by the detail view, so the list never downloads photos (AC4). */
     watchPhotos(beerId, onChange, onError) {
+      // The second argument says whether this is only the phone's saved copy (may be out of date).
       return fs.onSnapshot(photosOf(beerId), (snap) =>
-        onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })))),
+        onChange(newestFirst(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),
+          snap.metadata.fromCache),
       onError);
     },
 
     async deletePhoto(photoId) {
       await fs.deleteDoc(fs.doc(db, 'photos', photoId));
+    },
+
+    /** Card 06: save a beer's list thumbnail. Refused if the beer already has one. */
+    async setThumb({ beerId, photoId, data }) {
+      const err = thumbError(data);
+      if (err) throw new Error(err);
+      await fs.setDoc(fs.doc(db, 'thumbs', beerId), { photoId, data, createdAt: fs.serverTimestamp() });
+    },
+
+    async deleteThumb(beerId) {
+      await fs.deleteDoc(fs.doc(db, 'thumbs', beerId));
+    },
+
+    async listThumbs() {
+      const snap = await fs.getDocs(thumbsCol);
+      return snap.docs.map((d) => ({ beerId: d.id, ...d.data() }));
+    },
+
+    /** All thumbnails, keyed by beer ID. Small enough for the list to load all of them. */
+    watchThumbs(onChange, onError) {
+      return fs.onSnapshot(thumbsCol, (snap) =>
+        onChange(new Map(snap.docs.map((d) => [d.id, { beerId: d.id, ...d.data() }]))),
+      onError);
     },
 
     watchBeers(onChange, onError) {
