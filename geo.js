@@ -70,9 +70,13 @@ export function placeFromSearch(result) {
 }
 
 /** How the map card frames a location: a country or region fits its outline, anything else zooms to MAP_ZOOM. */
+export const WIDE_ZOOM = 3;
 export function mapView(loc) {
   if (Array.isArray(loc.bbox) && loc.bbox.length === 4) {
     const [s, w, n, e] = loc.bbox;
+    // Countries that cross the 180° line (the US, Russia, Fiji) have outlines spanning the whole
+    // world; show a wide view around the pin instead of the entire globe.
+    if (e - w > 180 || w > e) return { center: [loc.lat, loc.lng], zoom: WIDE_ZOOM };
     return { bounds: [[s, w], [n, e]], maxZoom: MAP_ZOOM };
   }
   return { center: [loc.lat, loc.lng], zoom: MAP_ZOOM };
@@ -83,7 +87,12 @@ export async function searchPlace(text, fetchFn = fetch) {
   const q = String(text ?? '').trim();
   if (!q) return null;
   const url = `${NOMINATIM}?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`;
-  const res = await fetchFn(url, { headers: { Accept: 'application/json' } });
+  let res;
+  try {
+    res = await fetchFn(url, { headers: { Accept: 'application/json' } });
+  } catch {
+    throw new Error("Couldn't reach the place search. Are you online?");
+  }
   if (!res.ok) throw new Error("The place search didn't answer. Try again in a minute.");
   const list = await res.json();
   const loc = placeFromSearch(list?.[0]);
@@ -98,7 +107,9 @@ export async function lookupBrewery(name, fetchFn = fetch) {
   if (!match) return null;
   if (match.query) {
     const loc = await searchPlace(match.query, fetchFn);
-    return loc && { ...loc, precision: 'city', source: 'openbrewerydb' };
+    if (!loc) return null;
+    const { bbox, ...city } = loc; // it's the brewery's city, so zoom like a city
+    return { ...city, precision: 'city', source: 'openbrewerydb' };
   }
   return { ...match, source: 'openbrewerydb' };
 }

@@ -166,7 +166,7 @@ async function ensureThumb(beerId) {
 store.watchBreweries((breweries) => {
   state.breweries = breweries;
   renderBeers();
-}, () => { /* the app still works without locations */ });
+}, () => { state.breweriesFailed = true; renderBeers(); });
 
 const breweryTried = new Set(); // brewery keys looked up this session, so we ask the services once
 /** Looks up a brewery's location once, if nobody has saved one yet. */
@@ -197,8 +197,13 @@ function loadLeaflet() {
       css.rel = 'stylesheet';
       css.href = `${LEAFLET}leaflet.css`;
       document.head.append(css);
+      // Integrity hashes: the browser refuses the files if the CDN ever serves anything else.
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = 'anonymous';
       const js = document.createElement('script');
       js.src = `${LEAFLET}leaflet.js`;
+      js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      js.crossOrigin = 'anonymous';
       js.onload = () => resolve(window.L);
       js.onerror = () => { leafletLoading = null; reject(new Error("Couldn't load the map.")); };
       document.head.append(js);
@@ -242,6 +247,7 @@ function mapBox(loc) {
     if (liveMap !== mine) return;
     box.classList.add('map-failed');
     box.textContent = e.message;
+    liveMap = null; // try again on the next update (say, back online)
   });
   return box;
 }
@@ -252,19 +258,23 @@ function mapCard(beer) {
   const h = el('h3');
   h.textContent = 'Brewery';
   card.append(h);
-  if (!key) return card;
+  if (!key) return el('span');
   const loc = state.breweries?.get(key);
   if (loc) {
     const where = el('p', 'muted where');
     where.textContent = `📍 ${loc.place || loc.name}`;
     card.append(mapBox(loc), where);
-    if (state.member) {
-      card.append(button('Wrong place? Clear it', 'small secondary', async () => {
-        if (!confirm(`Clear the saved location for ${loc.name}? You can then type the right place.`)) return;
-        breweryTried.add(key); // don't auto-fill the same wrong match again
-        try { await store.deleteBrewery(key); } catch (e) { alert(friendly(e)); }
-      }));
+    // Derek or Drew can replace a wrong match with a typed place, in one step.
+    if (state.member && state.fixingBrewery === key) card.append(locateForm(beer, key, true));
+    else if (state.member) {
+      card.append(button('Wrong place? Fix it', 'small secondary', () => { state.fixingBrewery = key; renderBeers(); }));
     }
+    return card;
+  }
+  if (state.breweriesFailed) {
+    const p = el('p', 'muted');
+    p.textContent = "Couldn't load brewery locations.";
+    card.append(p);
     return card;
   }
   if (!state.breweries || state.locating === key || !breweryTried.has(key)) {
@@ -273,16 +283,26 @@ function mapCard(beer) {
     card.append(p);
     return card;
   }
-  // Not found automatically: let anyone type where it is. Reuse the form so typing survives live updates.
-  const existing = document.querySelector(`.locate[data-key="${CSS.escape(key)}"]`);
-  if (existing) { card.append(existing); return card; }
+  // Not found automatically: let anyone type where it is.
+  card.append(locateForm(beer, key, false));
+  return card;
+}
+
+/** "Where is it?" form. `fixing` replaces a saved location (Derek or Drew only). */
+function locateForm(beer, key, fixing) {
+  // Reuse the form so typing survives live updates.
+  const existing = document.querySelector(`.locate[data-key="${CSS.escape(key)}"][data-fixing="${fixing}"]`);
+  if (existing) return existing;
   const form = el('form', 'locate');
+  form.dataset.fixing = String(fixing);
   form.noValidate = true;
   form.innerHTML = `
-    <label>Where is ${esc(beer.brewery)}?
+    <label>${fixing ? 'Where is it really?' : `Where is ${esc(beer.brewery)}?`}
       <input name="place" autocomplete="off" placeholder="City, country (or just a country)"></label>
     <p class="error" role="alert"></p>
-    <button type="submit" class="small">Find on map</button>`;
+    <div class="row"><button type="submit" class="small">Find on map</button>
+    ${fixing ? '<button type="button" class="small secondary cancel">Cancel</button>' : ''}</div>`;
+  form.querySelector('.cancel')?.addEventListener('click', () => { state.fixingBrewery = null; renderBeers(); });
   form.dataset.key = key;
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -295,14 +315,14 @@ function mapCard(beer) {
       const loc = await searchPlace(form.elements.place.value);
       if (!loc) { err.textContent = "Couldn't find that place. Try a nearby city, or just the country."; return; }
       await store.setBrewery(key, { name: beer.brewery.trim(), ...loc });
+      if (fixing) { state.fixingBrewery = null; renderBeers(); }
     } catch (e) {
       err.textContent = friendly(e);
     } finally {
       btn.disabled = false;
     }
   });
-  card.append(form);
-  return card;
+  return form;
 }
 
 function time(x) {
@@ -319,6 +339,7 @@ window.addEventListener('hashchange', (ev) => {
   state.cameFromList = !/#beer\//.test(new URL(ev.oldURL).hash);
   state.openRate = null;
   state.editing = null;
+  state.fixingBrewery = null;
   renderBeers();
   window.scrollTo(0, 0);
 });

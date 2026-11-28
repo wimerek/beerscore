@@ -137,20 +137,25 @@ service cloud.firestore {
         && b[2] is number && b[2] >= -90 && b[2] <= 90
         && b[3] is number && b[3] >= -180 && b[3] <= 180;
     }
+    function validBrewery(key, d) {
+      return key.size() <= 100
+        && d.keys().hasOnly(['name', 'lat', 'lng', 'place', 'precision', 'bbox', 'source', 'createdAt'])
+        && d.keys().hasAll(['name', 'lat', 'lng', 'place', 'precision', 'source', 'createdAt'])
+        && nonEmptyText(d.name)
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180
+        && d.place is string && d.place.size() <= 120
+        && d.precision in ['point', 'city', 'region', 'country']
+        && d.source in ['openbrewerydb', 'search']
+        && (!('bbox' in d) || validBbox(d.bbox))
+        && d.createdAt == request.time;
+    }
     match /breweries/{key} {
       allow read: if true;
-      allow create: if key.size() <= 100
-        && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'place', 'precision', 'bbox', 'source', 'createdAt'])
-        && request.resource.data.keys().hasAll(['name', 'lat', 'lng', 'place', 'precision', 'source', 'createdAt'])
-        && nonEmptyText(request.resource.data.name)
-        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
-        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
-        && request.resource.data.place is string && request.resource.data.place.size() <= 120
-        && request.resource.data.precision in ['point', 'city', 'region', 'country']
-        && request.resource.data.source in ['openbrewerydb', 'search']
-        && (!('bbox' in request.resource.data) || validBbox(request.resource.data.bbox))
-        && request.resource.data.createdAt == request.time;
-      allow update: if false;
+      allow create: if validBrewery(key, request.resource.data);
+      // Derek or Drew can replace a wrong location with a typed place (never with another automatic match).
+      allow update: if isFamily() && validBrewery(key, request.resource.data)
+        && request.resource.data.source == 'search';
       allow delete: if isFamily();
     }
 

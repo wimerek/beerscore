@@ -76,6 +76,18 @@ describe('Card 07 AC2: type it when it isn\'t found', () => {
     expect(loc.bbox).toBeUndefined();
   });
 
+  test('a brewery found by its city zooms like a city, even if the search returned an outline', async () => {
+    const g = fakeFetch([[OBDB, OBDB_NO_COORDS], [NOMINATIM, [{ ...NOM_BELLINGHAM, addresstype: 'county' }]]]);
+    const loc = await lookupBrewery('Stoup', g);
+    expect(loc.precision).toBe('city');
+    expect(loc.bbox).toBeUndefined();
+  });
+
+  test('offline: a friendly message', async () => {
+    const offline = async () => { throw new TypeError('Failed to fetch'); };
+    await expect(searchPlace('Japan', offline)).rejects.toThrow(/Are you online/);
+  });
+
   test('nothing found, or nothing typed: no location', async () => {
     expect(await searchPlace('zzzz', fakeFetch([[NOMINATIM, []]]))).toBeNull();
     expect(await searchPlace('  ', fakeFetch([]))).toBeNull();
@@ -87,6 +99,11 @@ describe('Card 07 AC3: map card zoom', () => {
   test('a brewery or city shows about state/region level', () => {
     expect(MAP_ZOOM).toBe(8);
     expect(mapView({ lat: 48.75, lng: -122.48, precision: 'city' })).toEqual({ center: [48.75, -122.48], zoom: 8 });
+  });
+
+  test('a country across the 180° line gets a wide view, not the whole globe', () => {
+    expect(mapView({ lat: 39.8, lng: -98.6, precision: 'country', bbox: [-14.8, -180, 71.6, 180] }))
+      .toEqual({ center: [39.8, -98.6], zoom: 3 });
   });
 
   test('a country fits the whole country, never closer than state level', () => {
@@ -137,10 +154,15 @@ describe('Card 07 AC4: kept clean (database rules)', () => {
     await assertFails(raw(p.guestDb, 'c', { bbox: [100, 2, 3, 4] }));
   });
 
-  test('refuses overwriting a saved location, even by family', async () => {
+  test('refuses overwriting a saved location, except Derek or Drew typing the right place', async () => {
     await p.guest.setBrewery('block-15', good);
-    await assertFails(p.guest.setBrewery('block-15', { ...good, lat: 0 }));
+    await assertFails(p.guest.setBrewery('block-15', { ...good, lat: 0, source: 'search' }));
+    await assertFails(p.stranger.setBrewery('block-15', { ...good, lat: 0, source: 'search' }));
+    // An automatic match can never replace a saved location, so a fixed place stays fixed.
     await assertFails(p.derek.setBrewery('block-15', { ...good, lat: 0 }));
+    await assertFails(p.derek.setBrewery('block-15', { ...good, lat: 999, source: 'search' }));
+    await assertSucceeds(p.derek.setBrewery('block-15', { ...good, lat: 45.5, lng: -122.6, place: 'Portland, Oregon', precision: 'city', source: 'search' }));
+    expect((await p.guest.listBreweries())[0]).toMatchObject({ lat: 45.5, source: 'search' });
   });
 
   test('only Derek or Drew can clear a location, and then it can be saved again', async () => {
