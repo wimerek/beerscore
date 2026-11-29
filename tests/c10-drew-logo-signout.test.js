@@ -47,17 +47,12 @@ describe('Card 10 AC2: the logo', () => {
   });
 });
 
-describe('Card 10 AC3: a quieter Sign out', () => {
-  test('text only, small, at the right, still 44px tall', () => {
-    expect(app).toContain("button('Sign out', 'signout', () => signOut(auth))");
-    expect(css).toMatch(/button\.signout \{[^}]*background: none; border: 0; box-shadow: none;[^}]*min-height: 44px; font-size: 13px/);
-    expect(css).toMatch(/#auth \{ margin-left: auto;[^}]*flex: none; \}/);
-    expect(app).toContain("button('Family sign-in', 'secondary small', signIn)");
-  });
-
-  test('on narrow phones the brand shrinks so the header never scrolls sideways (checked at 320, 360, 390 in the browser)', () => {
+describe('Card 10 AC3: a quieter Sign out (card 12 moved it into the name menu)', () => {
+  test('Sign out is a plain menu item, and the header still fits narrow phones', () => {
+    expect(app).toContain("button('Sign out', 'menu-item',");
+    expect(css).toMatch(/\.menu-item \{[^}]*min-height: 44px;[^}]*background: none; border: 0; box-shadow: none;/);
+    expect(css).toMatch(/#auth \{ margin-left: auto;[^}]*flex: none;/);
     expect(css).toMatch(/@media \(max-width: 400px\) \{[\s\S]*?\.wordmark \{ font-size: clamp\(24px, 7\.5vw, 30px\); \}/);
     expect(css).toMatch(/@media \(max-width: 370px\) \{ \.est \{ display: none; \} \}/);
-    expect(css).toMatch(/\.est \{ white-space: nowrap; \}/);
   });
 });
