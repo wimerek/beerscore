@@ -66,4 +66,9 @@ describe('Card 03 AC4: installable', () => {
     expect(sw).toContain("fetch(req, { cache: 'no-cache' })");
     expect(sw).toContain("new Request(f, { cache: 'reload' })");
   });
+
+  test('the app shows its version, matching the service worker cache, so stale phones are easy to spot', () => {
+    const v = readFileSync('app.js', 'utf8').match(/const APP_VERSION = '(v\d+)'/)[1];
+    expect(sw).toContain(`const CACHE = 'beerscore-${v}'`);
+  });
 });

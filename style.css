@@ -62,6 +62,7 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 16px 24px; }
 .panel { background: var(--card); border: var(--line); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 16px; }
 #who { box-shadow: none; border-width: 0 0 0 0; background: transparent; padding: 0; font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
 #who strong { color: var(--ink); }
+#who .app-version { display: block; font-size: 11px; letter-spacing: 1px; margin-top: 2px; }
 summary { font-family: var(--head); font-weight: 900; font-size: 1.2rem; cursor: pointer; padding: 4px 0; }
 label { display: block; margin: 10px 0; font-size: 0.95rem; font-weight: 600; }
 .opt, .muted { color: var(--muted); font-weight: 400; }
@@ -195,7 +196,8 @@ button.reveal { width: 100%; margin-bottom: 12px; font-size: 1.05rem; }
 .slider .lab { font-family: var(--head); font-weight: 800; font-size: 20px; }
 .slider .lab small { font-family: var(--body); font-weight: 600; font-size: 13px; color: var(--muted); margin-left: 4px; }
 .slider .val { font-family: var(--head); font-weight: 900; font-size: 34px; line-height: 1; min-width: 2.2ch; text-align: right; }
-.slider input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; min-height: 0; }
+/* touch-action: none keeps a slider drag from also scrolling the page (which pops Chrome's bottom bar on Android). */
+.slider input[type=range] { touch-action: none; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; min-height: 0; }
 .slider input[type=range]::-webkit-slider-runnable-track { height: 8px; background: var(--card); border: 2px solid var(--ink); }
 .slider input[type=range]::-moz-range-track { height: 8px; background: var(--card); border: 2px solid var(--ink); }
 .slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; background: var(--drew); border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: 2px 2px 0 var(--ink); }
