@@ -3,7 +3,7 @@
 // They're always checked with the server (cache: 'no-cache'), so the browser's own 10-minute
 // cache can't hand back an old app.js or family.js right after a deploy.
 // The Firebase SDK files are versioned, so they're served from cache once fetched.
-const CACHE = 'beerscore-v10';
+const CACHE = 'beerscore-v11';
 const APP_FILES = [
   './', './index.html', './app.js', './style.css', './scoring.js', './listing.js', './photos.js', './data.js',
   './family.js', './firebase-config.js', './geo.js', './ui.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-96.png',

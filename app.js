@@ -1,7 +1,7 @@
 // Beerscore app (card 01): add a beer, rate it, see family and combined scores.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, connectAuthEmulator,
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, onAuthStateChanged, connectAuthEmulator,
 } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
@@ -10,7 +10,7 @@ import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
-import { backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, sliderText } from './ui.js';
+import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, sliderText, signInErrorText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -59,6 +59,19 @@ function currentName() {
 }
 
 // ---- Sign-in ----
+// Card 12: arriving from an emailed sign-in link finishes signing in, then tidies the address.
+if (isSignInWithEmailLink(auth, location.href)) {
+  let email = null;
+  try { email = localStorage.getItem('emailForSignIn'); } catch { /* fine */ }
+  if (!email) email = window.prompt('Which email did you use for the sign-in link?');
+  const link = location.href;
+  history.replaceState(null, '', location.pathname); // never leave the one-time code in the address bar
+  if (email && email.trim()) {
+    signInWithEmailLink(auth, email.trim(), link)
+      .then(() => { try { localStorage.removeItem('emailForSignIn'); } catch { /* fine */ } })
+      .catch((e) => alert(linkErrorText(e?.code)));
+  }
+}
 onAuthStateChanged(auth, (user) => {
   state.user = user;
   state.member = user ? familyMember(user.uid) : null;
@@ -66,30 +79,126 @@ onAuthStateChanged(auth, (user) => {
   renderBeers();
 });
 
-// Shown under the sign-in line, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v10';
+// Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
+const APP_VERSION = 'v11';
+
+// ---- Card 12: the name menu (top right) and "Sign in another way" ----
+const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
+state.menuOpen = false;
+state.otherSignIn = false;
+state.showId = false;
 
 function renderAuth() {
   const box = $('#auth');
-  const who = $('#who');
+  const view = accountView({ member: state.member, user: state.user, guestName: savedGuestName() });
+  // Keep a half-typed email and password across re-renders.
+  const typed = box.querySelector('.other-signin') ? Object.fromEntries(new FormData(box.querySelector('.other-signin'))) : null;
   box.replaceChildren();
-  if (state.user) {
-    const out = button('Sign out', 'signout', () => signOut(auth));
-    box.append(out);
-  } else {
-    box.append(button('Family sign-in', 'secondary small', signIn));
-  }
+  const btn = el('button', 'account');
+  btn.type = 'button';
+  btn.id = 'account-btn';
+  btn.setAttribute('aria-expanded', String(state.menuOpen));
+  btn.setAttribute('aria-controls', 'account-menu');
+  btn.innerHTML = `<span class="who-name">${esc(view.label)}</span>${CARET}`;
+  btn.addEventListener('click', () => { state.menuOpen ? closeMenu(true) : openMenu(); });
+  box.append(btn);
+  if (!state.menuOpen) return;
 
-  if (state.member) {
-    who.innerHTML = `Signed in as <strong>${esc(state.member.name)}</strong>. You can turn guest ratings' Counts on or off.`;
-  } else if (state.user) {
-    who.innerHTML = `Signed in as ${esc(state.user.displayName || state.user.email || 'someone')}, but this account isn't on the family list yet, so you'll rate as a guest.<br>
-      <span class="muted">Your user ID (send this to set up family access):</span><br><code>${esc(state.user.uid)}</code>`;
-  } else {
-    who.innerHTML = `Rating as a guest. Derek and Drew: tap <strong>Family sign-in</strong>.`;
+  const menu = el('div', 'account-menu');
+  menu.id = 'account-menu';
+  for (const item of view.items) {
+    if (item === 'sign-out') menu.append(button('Sign out', 'menu-item', () => { closeMenu(); signOut(auth); }));
+    if (item === 'family-sign-in') menu.append(button('Family sign-in (Google)', 'menu-item', () => { closeMenu(); signIn(); }));
+    if (item === 'show-id') {
+      menu.append(button(state.showId ? 'Hide my ID' : 'Show my ID', 'menu-item show-id', () => { state.showId = !state.showId; renderAuth(); $('#account-menu .show-id')?.focus(); }));
+      if (state.showId) {
+        const p = el('p', 'menu-note');
+        p.innerHTML = `Not on the family list yet. Send this ID to Derek:<br><code>${esc(state.user.uid)}</code>`;
+        menu.append(p);
+      }
+    }
+    if (item === 'other-sign-in') {
+      if (!state.otherSignIn) {
+        menu.append(button('Sign in another way', 'menu-item', () => { state.otherSignIn = true; renderAuth(); box.querySelector('[name=email]')?.focus(); }));
+      } else menu.append(otherSignInForm(typed));
+    }
   }
-  who.insertAdjacentHTML('beforeend', `<span class="app-version">App ${APP_VERSION}</span>`);
+  const v = el('p', 'app-version');
+  v.textContent = `App ${APP_VERSION}`;
+  menu.append(v);
+  box.append(menu);
 }
+
+function otherSignInForm(typed) {
+  const form = el('form', 'other-signin');
+  form.noValidate = true;
+  form.innerHTML = `
+    <label>Email <input name="email" type="email" autocomplete="username" inputmode="email"></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password"></label>
+    <p class="error" role="alert"></p>
+    <button type="submit" class="small">Sign in</button>
+    <button type="button" class="menu-link email-link">No password? Email me a sign-in link</button>`;
+  if (typed) { form.elements.email.value = typed.email || ''; form.elements.password.value = typed.password || ''; }
+  form.querySelector('.email-link').addEventListener('click', async (ev) => {
+    const err = form.querySelector('.error');
+    const email = form.elements.email.value.trim();
+    err.textContent = '';
+    if (!email) { err.textContent = 'Type your email first.'; return; }
+    ev.currentTarget.disabled = true;
+    try {
+      await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
+      try { localStorage.setItem('emailForSignIn', email); } catch { /* fine */ }
+      form.replaceChildren(Object.assign(el('p', 'menu-note'), { textContent: `Check ${email} for a sign-in link. It opens in your browser, so you'll be signed in there. In the home-screen app, use the password instead.` }));
+    } catch (e) {
+      err.textContent = linkErrorText(e?.code);
+      ev.currentTarget.disabled = false;
+    }
+  });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const err = form.querySelector('.error');
+    const go = form.querySelector('button');
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+    err.textContent = '';
+    if (!email || !password) { err.textContent = 'Type your email and password.'; return; }
+    go.disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      closeMenu();
+    } catch (e) {
+      err.textContent = signInErrorText(e?.code);
+      go.disabled = false;
+    }
+  });
+  return form;
+}
+
+function openMenu() {
+  state.menuOpen = true;
+  renderAuth();
+  $('#account-menu .menu-item')?.focus();
+}
+function closeMenu(refocus = false) {
+  if (!state.menuOpen) return;
+  state.menuOpen = false;
+  state.otherSignIn = false;
+  state.showId = false;
+  renderAuth();
+  if (refocus) $('#account-btn')?.focus();
+}
+// Tap outside or press Escape to close the menu. (The event path, not the target: menu taps
+// re-render the menu, so the tapped element may already be gone from the page.)
+document.addEventListener('click', (ev) => {
+  if (state.menuOpen && !ev.composedPath().includes($('#auth'))) closeMenu();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && state.menuOpen) closeMenu(true);
+});
+// Tabbing out of the menu closes it.
+$('#auth').addEventListener('focusout', (ev) => {
+  if (state.menuOpen && ev.relatedTarget && !$('#auth').contains(ev.relatedTarget)) closeMenu();
+});
 
 async function signIn() {
   try {
@@ -954,7 +1063,7 @@ function rateForm(beer) {
         uid: state.member ? state.user.uid : null,
         scores,
       });
-      if (!state.member) { rememberGuestName(raterName.trim()); rememberMyRating(ratingId); }
+      if (!state.member) { rememberGuestName(raterName.trim()); rememberMyRating(ratingId); renderAuth(); }
       closeForm();
     } catch (e) {
       err.textContent = friendly(e);

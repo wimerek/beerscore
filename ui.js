@@ -93,3 +93,31 @@ export function pageFor(hash) {
 export function backLabel(fromHash) {
   return pageFor(fromHash) === 'map' ? '← Map' : '← All beers';
 }
+
+/**
+ * Card 12: the name menu in the header. What its button says, and what's inside.
+ * Family shows their name; someone signed in but not on the list shows their account name;
+ * a guest shows the name they rate under, or "Sign in" before they've rated.
+ */
+export function accountView({ member, user, guestName }) {
+  if (member) return { label: member.name, items: ['sign-out'] };
+  if (user) return { label: user.displayName || user.email || 'Signed in', items: ['show-id', 'sign-out'] };
+  const name = String(guestName || '').trim();
+  return { label: name || 'Sign in', items: ['family-sign-in', 'other-sign-in'] };
+}
+
+/** Card 12: one plain message for a failed email sign-in, without saying whether the email exists. */
+export function signInErrorText(code) {
+  if (code === 'auth/too-many-requests') return 'Too many tries. Wait a minute and try again.';
+  if (code === 'auth/network-request-failed') return "Couldn't reach the sign-in service. Are you online?";
+  return "That didn't match. Check the email and password.";
+}
+
+/** Card 12: messages for the emailed sign-in link (sending it, or opening it). */
+export function linkErrorText(code) {
+  if (code === 'auth/operation-not-allowed') return "Email links aren't turned on yet. Ask Derek.";
+  if (code === 'auth/too-many-requests') return 'Too many tries. Wait a minute and try again.';
+  if (code === 'auth/network-request-failed') return "Couldn't reach the sign-in service. Are you online?";
+  if (code === 'auth/invalid-email') return "That email doesn't look right.";
+  return "That sign-in link didn't work. It may be old or already used; ask for a new one.";
+}
