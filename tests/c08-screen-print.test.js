@@ -113,6 +113,10 @@ describe('Card 08 AC4: bottom bar and bottle cap', () => {
 });
 
 describe('Card 08 AC5: snap sliders', () => {
+  test('dragging a slider never scrolls the page (card 11)', () => {
+    expect(css).toMatch(/\.slider input\[type=range\] \{ touch-action: none;/);
+  });
+
   test('1 to 10 in half steps, value shown big, "–" until moved', () => {
     expect(app).toContain("range.step = '0.5'");
     expect(sliderText('7', true)).toBe('7');
