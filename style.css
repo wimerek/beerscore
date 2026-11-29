@@ -257,7 +257,7 @@ button.account:active { transform: none; }
 .account-menu .menu-note { margin: 4px 14px 8px; font-size: 13px; color: var(--muted); }
 .account-menu .other-signin { padding: 4px 14px 8px; display: flex; flex-direction: column; gap: 8px; }
 .account-menu .other-signin label { font-size: 13px; font-weight: 700; }
-.account-menu .other-signin input { margin-top: 4px; }
+.account-menu .other-signin input { margin-top: 4px; font-size: 16px; } /* 16px stops phones zooming in */
 .account-menu .app-version { margin: 6px 14px 2px; font-size: 11px; letter-spacing: 1px; color: var(--muted); }
 .account-menu .menu-link { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .account-menu .menu-link:active { transform: none; }

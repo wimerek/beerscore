@@ -10,7 +10,7 @@ import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
-import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, sliderText, signInErrorText } from './ui.js';
+import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, sliderText, signInErrorText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -64,11 +64,12 @@ if (isSignInWithEmailLink(auth, location.href)) {
   let email = null;
   try { email = localStorage.getItem('emailForSignIn'); } catch { /* fine */ }
   if (!email) email = window.prompt('Which email did you use for the sign-in link?');
-  if (email) {
-    signInWithEmailLink(auth, email.trim(), location.href)
+  const link = location.href;
+  history.replaceState(null, '', location.pathname); // never leave the one-time code in the address bar
+  if (email && email.trim()) {
+    signInWithEmailLink(auth, email.trim(), link)
       .then(() => { try { localStorage.removeItem('emailForSignIn'); } catch { /* fine */ } })
-      .catch((e) => alert(`That sign-in link didn't work (${signInErrorText(e?.code)}). Ask for a new one.`))
-      .finally(() => history.replaceState(null, '', location.pathname));
+      .catch((e) => alert(linkErrorText(e?.code)));
   }
 }
 onAuthStateChanged(auth, (user) => {
@@ -96,11 +97,10 @@ function renderAuth() {
   const btn = el('button', 'account');
   btn.type = 'button';
   btn.id = 'account-btn';
-  btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', String(state.menuOpen));
   btn.setAttribute('aria-controls', 'account-menu');
   btn.innerHTML = `<span class="who-name">${esc(view.label)}</span>${CARET}`;
-  btn.addEventListener('click', () => { state.menuOpen ? closeMenu() : openMenu(); });
+  btn.addEventListener('click', () => { state.menuOpen ? closeMenu(true) : openMenu(); });
   box.append(btn);
   if (!state.menuOpen) return;
 
@@ -110,7 +110,7 @@ function renderAuth() {
     if (item === 'sign-out') menu.append(button('Sign out', 'menu-item', () => { closeMenu(); signOut(auth); }));
     if (item === 'family-sign-in') menu.append(button('Family sign-in (Google)', 'menu-item', () => { closeMenu(); signIn(); }));
     if (item === 'show-id') {
-      menu.append(button(state.showId ? 'Hide my ID' : 'Show my ID', 'menu-item', () => { state.showId = !state.showId; renderAuth(); }));
+      menu.append(button(state.showId ? 'Hide my ID' : 'Show my ID', 'menu-item show-id', () => { state.showId = !state.showId; renderAuth(); $('#account-menu .show-id')?.focus(); }));
       if (state.showId) {
         const p = el('p', 'menu-note');
         p.innerHTML = `Not on the family list yet. Send this ID to Derek:<br><code>${esc(state.user.uid)}</code>`;
@@ -148,9 +148,9 @@ function otherSignInForm(typed) {
     try {
       await sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
       try { localStorage.setItem('emailForSignIn', email); } catch { /* fine */ }
-      form.replaceChildren(Object.assign(el('p', 'menu-note'), { textContent: `Check ${email} for a sign-in link and open it on this phone.` }));
+      form.replaceChildren(Object.assign(el('p', 'menu-note'), { textContent: `Check ${email} for a sign-in link. It opens in your browser, so you'll be signed in there. In the home-screen app, use the password instead.` }));
     } catch (e) {
-      err.textContent = signInErrorText(e?.code);
+      err.textContent = linkErrorText(e?.code);
       ev.currentTarget.disabled = false;
     }
   });
@@ -194,6 +194,10 @@ document.addEventListener('click', (ev) => {
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && state.menuOpen) closeMenu(true);
+});
+// Tabbing out of the menu closes it.
+$('#auth').addEventListener('focusout', (ev) => {
+  if (state.menuOpen && ev.relatedTarget && !$('#auth').contains(ev.relatedTarget)) closeMenu();
 });
 
 async function signIn() {

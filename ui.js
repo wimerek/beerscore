@@ -112,3 +112,12 @@ export function signInErrorText(code) {
   if (code === 'auth/network-request-failed') return "Couldn't reach the sign-in service. Are you online?";
   return "That didn't match. Check the email and password.";
 }
+
+/** Card 12: messages for the emailed sign-in link (sending it, or opening it). */
+export function linkErrorText(code) {
+  if (code === 'auth/operation-not-allowed') return "Email links aren't turned on yet. Ask Derek.";
+  if (code === 'auth/too-many-requests') return 'Too many tries. Wait a minute and try again.';
+  if (code === 'auth/network-request-failed') return "Couldn't reach the sign-in service. Are you online?";
+  if (code === 'auth/invalid-email') return "That email doesn't look right.";
+  return "That sign-in link didn't work. It may be old or already used; ask for a new one.";
+}

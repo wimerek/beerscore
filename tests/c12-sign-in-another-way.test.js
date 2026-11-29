@@ -1,7 +1,7 @@
 // Card 12: the name menu (top right) and "Sign in another way" (email and password).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { accountView, signInErrorText } from '../ui.js';
+import { accountView, linkErrorText, signInErrorText } from '../ui.js';
 
 const html = readFileSync('index.html', 'utf8');
 const app = readFileSync('app.js', 'utf8');
@@ -62,7 +62,15 @@ describe('Card 12 AC2b: or an emailed sign-in link', () => {
     expect(app).toContain("sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true })");
     expect(app).toContain("localStorage.setItem('emailForSignIn', email)");
     expect(app).toContain('if (isSignInWithEmailLink(auth, location.href))');
-    expect(app).toContain("signInWithEmailLink(auth, email.trim(), location.href)");
-    expect(app).toContain("history.replaceState(null, '', location.pathname)");
+    expect(app).toContain("signInWithEmailLink(auth, email.trim(), link)");
+    expect(app).toContain("history.replaceState(null, '', location.pathname); // never leave");
+    expect(app.indexOf("history.replaceState(null, '', location.pathname)")).toBeLessThan(app.indexOf('signInWithEmailLink(auth, email.trim(), link)'));
+  });
+
+  test('link problems get their own messages, not the password one', () => {
+    expect(linkErrorText('auth/operation-not-allowed')).toMatch(/aren't turned on/);
+    expect(linkErrorText('auth/invalid-action-code')).toMatch(/link didn't work/);
+    expect(linkErrorText('auth/invalid-action-code')).not.toMatch(/password/);
+    expect(css).toMatch(/\.other-signin input \{[^}]*font-size: 16px/);
   });
 });
