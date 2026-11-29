@@ -61,6 +61,15 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
+    function validBeerDetails(d, before) {
+      return d.diff(before).affectedKeys().hasOnly(['name', 'brewery', 'style', 'abv', 'editedAt'])
+        && nonEmptyText(d.name)
+        && nonEmptyText(d.brewery)
+        && (!('style' in d) || (d.style is string && d.style.size() <= 80))
+        && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
+        && d.editedAt == request.time;
+    }
+
     function validNewRating(d) {
       return d.keys().hasOnly(['beerId', 'role', 'raterName', 'uid', 'scores', 'total', 'counts', 'seed', 'createdAt'])
         && d.keys().hasAll(['beerId', 'role', 'raterName', 'uid', 'scores', 'total', 'counts', 'seed', 'createdAt'])
@@ -86,11 +95,14 @@ service cloud.firestore {
       allow read: if true;
       allow create: if validNewBeer(request.resource.data);
       // Card 02: only Derek or Drew can reveal a hidden beer, once, and change nothing else.
-      allow update: if isFamily()
-        && resource.data.get('revealed', true) == false
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed', 'revealedAt'])
-        && request.resource.data.revealed == true
-        && request.resource.data.revealedAt == request.time;
+      // Card 13: Derek or Drew can fix a beer's name, brewery, style and ABV, and nothing else.
+      allow update: if isFamily() && (
+        (resource.data.get('revealed', true) == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed', 'revealedAt'])
+          && request.resource.data.revealed == true
+          && request.resource.data.revealedAt == request.time)
+        || validBeerDetails(request.resource.data, resource.data)
+      );
       allow delete: if isFamily();
     }
 

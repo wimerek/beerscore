@@ -30,6 +30,21 @@ export function makeStore(db, fs) {
       return ref.id;
     },
 
+    /** Card 13: Derek or Drew fixes a beer's details. Empty style or ABV removes it. */
+    async editBeer(beerId, { name, brewery, style, abv }) {
+      const errors = beerErrors({ name, brewery, abv });
+      if (errors.length) throw new Error(errors.join(' '));
+      const s = (style || '').trim();
+      const hasAbv = abv != null && String(abv).trim() !== '';
+      await fs.updateDoc(fs.doc(db, 'beers', beerId), {
+        name: name.trim(),
+        brewery: brewery.trim(),
+        style: s ? s : fs.deleteField(),
+        abv: hasAbv ? Number(abv) : fs.deleteField(),
+        editedAt: fs.serverTimestamp(),
+      });
+    },
+
     /** Card 02: Derek or Drew reveals a beer (the rules refuse anyone else). */
     async reveal(beerId) {
       await fs.updateDoc(fs.doc(db, 'beers', beerId), { revealed: true, revealedAt: fs.serverTimestamp() });
