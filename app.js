@@ -9,8 +9,8 @@ import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
-import { breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
-import { countLabel, rollDigits, rowGlasses, sliderText } from './ui.js';
+import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
+import { backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, sliderText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
@@ -326,6 +326,97 @@ function locateForm(beer, key, fixing) {
   return form;
 }
 
+// ---- Card 09: the map page, one pin per brewery ----
+let allMap = null; // { map, markers: Map(key -> { marker, sig }), fitted }
+let allMapFailed = false; // after a failed load, wait until the map page is opened again
+function renderMapPage() {
+  const { pins, missing } = mapPins(state.beers, ratingsFor, state.breweries);
+  const note = $('#map-note');
+  if (state.breweriesFailed) note.textContent = "Couldn't load brewery locations.";
+  else if (!state.breweries) note.textContent = 'Loading the map…';
+  else if (!pins.length) note.textContent = 'No breweries on the map yet. Open a beer to find its brewery.';
+  else note.textContent = `${pins.length} ${pins.length === 1 ? 'brewery' : 'breweries'} on the map.`;
+  const miss = $('#map-missing');
+  miss.replaceChildren();
+  if (missing.length && state.breweries) {
+    const h = el('p', 'missing-title');
+    h.textContent = 'Not on the map yet:';
+    const ul = el('ul', 'missing');
+    for (const m of missing) {
+      const li = el('li');
+      const a = el('a');
+      a.href = `#beer/${encodeURIComponent(m.beerId)}`;
+      a.textContent = m.name;
+      li.append(a);
+      ul.append(li);
+    }
+    miss.append(h, ul);
+  }
+  if (allMapFailed) return;
+  const box = $('#all-map');
+  loadLeaflet().then((L) => {
+    if (pageFor(location.hash) !== 'map') return;
+    box.classList.remove('map-failed');
+    if (!allMap) {
+      box.textContent = '';
+      const map = L.map(box, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, zoomSnap: 0.25 });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      // Opening a pin with the keyboard moves focus to its first beer.
+      map.on('popupopen', (e) => e.popup.getElement()?.querySelector('.pin-pop a')?.focus({ preventScroll: true }));
+      allMap = { map, markers: new Map(), fitted: null };
+    }
+    // The page may have been hidden or the phone rotated: measure before framing.
+    allMap.map.invalidateSize();
+    // Only rebuild a pin when something on it changed, so other open popups stay open.
+    const icon = L.divIcon({ className: 'pin', html: '<span></span>', iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -14] });
+    const seen = new Set();
+    for (const pin of pins) {
+      seen.add(pin.key);
+      const sig = JSON.stringify(pin);
+      const old = allMap.markers.get(pin.key);
+      if (old?.sig === sig) continue;
+      const wasOpen = old?.marker.isPopupOpen();
+      old?.marker.remove();
+      const label = `${pin.name}, ${pin.beers.length} ${pin.beers.length === 1 ? 'beer' : 'beers'}`;
+      const marker = L.marker([pin.lat, pin.lng], { icon, title: label, keyboard: true })
+        .bindPopup(() => pinPopup(pin), { maxWidth: 260, minWidth: 200 })
+        .addTo(allMap.map);
+      marker.getElement()?.setAttribute('aria-label', label);
+      allMap.markers.set(pin.key, { marker, sig });
+      if (wasOpen) marker.openPopup();
+    }
+    for (const [key, { marker }] of allMap.markers) {
+      if (!seen.has(key)) { marker.remove(); allMap.markers.delete(key); }
+    }
+    // Frame the pins when the set of places changes (not on every score update).
+    const where = JSON.stringify(pins.map((p) => [p.lat, p.lng]));
+    if (where !== allMap.fitted) {
+      allMap.fitted = where;
+      const view = allPinsView(pins);
+      if (!view) allMap.map.setView([30, 0], 1.5);
+      else if (view.bounds) allMap.map.fitBounds(view.bounds, { maxZoom: view.maxZoom, padding: [36, 36] });
+      else allMap.map.setView(view.center, view.zoom);
+    }
+  }).catch((e) => {
+    if (allMap) return;
+    allMapFailed = true;
+    box.classList.add('map-failed');
+    box.textContent = `${e.message} Open the Map tab again to retry.`;
+  });
+}
+
+function pinPopup(pin) {
+  const div = el('div', 'pin-pop');
+  div.innerHTML = `<strong class="pop-name">${esc(pin.name)}</strong>
+    ${pin.place ? `<span class="muted pop-place">${esc(pin.place)}</span>` : ''}
+    <ul>${pin.beers.map((b) => `<li><a href="#beer/${encodeURIComponent(b.id)}">${esc(b.name)}</a>
+      <span class="pop-scores">${b.glasses.map((g) => `<span class="${g.role}" aria-label="${esc(g.label)}">${esc(g.name)} ${esc(g.text)}</span>`).join(' ')}</span></li>`).join('')}</ul>`;
+  return div;
+}
+
 function time(x) {
   return x.createdAt?.toMillis ? x.createdAt.toMillis() : 0;
 }
@@ -337,7 +428,10 @@ function currentBeerId() {
   return m ? decodeURIComponent(m[1]) : null;
 }
 window.addEventListener('hashchange', (ev) => {
-  state.cameFromList = !/#beer\//.test(new URL(ev.oldURL).hash);
+  const from = new URL(ev.oldURL).hash;
+  state.cameFromList = pageFor(from) !== 'detail';
+  state.backLabel = backLabel(from);
+  if (pageFor(location.hash) === 'map') allMapFailed = false; // coming to the map tries loading it again
   state.openRate = null;
   state.editing = null;
   state.fixingBrewery = null;
@@ -348,9 +442,20 @@ window.addEventListener('hashchange', (ev) => {
 function renderBeers() {
   const id = currentBeerId();
   const beer = id && state.beers.find((b) => b.id === id);
+  const onMap = !beer && pageFor(location.hash) === 'map';
   document.body.classList.toggle('detail', Boolean(beer));
+  document.body.classList.toggle('on-map', onMap);
+  $('#tab-beers').classList.toggle('on', !onMap);
+  $('#tab-map').classList.toggle('on', onMap);
+  if (onMap) $('#tab-map').setAttribute('aria-current', 'page'); else $('#tab-map').removeAttribute('aria-current');
+  if (!onMap) $('#tab-beers').setAttribute('aria-current', 'page'); else $('#tab-beers').removeAttribute('aria-current');
+  $('#map-page').hidden = !onMap;
   const list = $('#beers');
-  if (beer) {
+  if (onMap) {
+    stopPhotos();
+    list.replaceChildren();
+    renderMapPage();
+  } else if (beer) {
     // Keep an open rating form (and what's typed in it) across live updates.
     const open = list.querySelector('.rate-form');
     const openForm = state.openRate === beer.id && open && (open.dataset.editing || null) === state.editing && open;
@@ -454,7 +559,7 @@ $('#cap').addEventListener('click', () => {
   cap.classList.remove('twist');
   void cap.offsetWidth; // restart the animation on every tap
   cap.classList.add('twist');
-  if (currentBeerId()) location.hash = '#';
+  if (pageFor(location.hash) !== 'list') location.hash = '#';
   const add = $('#add-beer');
   add.open = true;
   requestAnimationFrame(() => {
@@ -574,7 +679,7 @@ function beerDetail(beer, openForm) {
   const fam = revealed ? formatScore(familyScore(ratings)) : '?';
   const comb = revealed ? formatScore(combinedScore(ratings)) : '?';
   li.innerHTML = `
-    <a href="#" class="back">← All beers</a>
+    <a href="#" class="back">${esc(state.backLabel || backLabel(''))}</a>
     <h2>${esc(beer.name)}</h2>
     <p class="meta">${esc(meta)}</p>
     <div class="duo"></div>

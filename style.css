@@ -128,7 +128,7 @@ body:not(.detail) .beers { display: flex; flex-direction: column; gap: 14px; }
 /* ---- Bottom bar and the bottle-cap Rate button ---- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: calc(var(--tabbar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--card); border-top: var(--line); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 800; color: var(--ink); text-decoration: none; background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 44px; }
-button.tab:disabled { opacity: 1; color: var(--muted); font-weight: 600; }
+a.tab:not(.on) { color: var(--muted); font-weight: 600; }
 button.tab:active { transform: none; }
 .cap-slot { justify-content: flex-end; padding-bottom: 6px; }
 button.cap { position: fixed; z-index: 11; left: 50%; margin-left: -42px; bottom: calc(26px + env(safe-area-inset-bottom)); width: 84px; height: 84px; padding: 0; border: 0; background: transparent; box-shadow: none; min-height: 0; }
@@ -208,3 +208,31 @@ button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 44px; w
 .map-card .map-failed { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; }
 .map-card .where { margin: 8px 0; font-size: 0.9rem; }
 .map-card .locate input { margin-top: 4px; }
+
+/* ---- Map page (card 09) ---- */
+body.on-map .controls, body.on-map #add-beer, body.on-map #status { display: none; }
+.map-page h2 { font-size: 24px; margin: 4px 0 10px; }
+.all-map { height: max(300px, calc(100svh - 420px)); background: var(--empty); border: var(--line); box-shadow: var(--shadow); z-index: 0; }
+.all-map.map-failed { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; }
+.map-page #map-note { margin: 12px 0 4px; font-size: 0.9rem; }
+.map-page .missing-title { margin: 8px 0 0; font-size: 0.95rem; }
+.map-page .missing { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.map-page .missing a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-weight: 700; }
+/* 44px tap target around a 22px ink-outlined orange dot. */
+.leaflet-marker-icon.pin { display: flex; align-items: center; justify-content: center; background: transparent; border: 0; }
+.pin span { display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--drew); border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); box-sizing: border-box; }
+.leaflet-marker-icon.pin:focus-visible { outline: 3px solid var(--derek); outline-offset: -6px; border-radius: 50%; }
+.pin-pop { font-family: 'DM Sans', system-ui, sans-serif; color: var(--ink); }
+.pin-pop .pop-name { display: block; font-family: 'Fraunces', Georgia, serif; font-weight: 900; font-size: 18px; line-height: 1.15; }
+.pin-pop .pop-place { display: block; font-size: 13px; margin-top: 2px; }
+.pin-pop ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.pin-pop li { border-top: 1.5px solid var(--empty); padding: 4px 0; }
+.pin-pop li a { display: flex; align-items: center; font-weight: 800; font-size: 15px; min-height: 44px; color: var(--ink); }
+.pin-pop .pop-scores { display: flex; gap: 12px; font-size: 13px; font-weight: 700; }
+.pin-pop .pop-scores .derek { color: var(--derek); }
+.pin-pop .pop-scores .drew { color: var(--drew-text); }
+/* Prefixed so they win over leaflet.css, which loads later. */
+.all-map .leaflet-popup-content-wrapper { border-radius: 0; border: var(--line); box-shadow: var(--shadow); background: var(--card); }
+.all-map .leaflet-popup-tip { background: var(--card); border: var(--line); }
+.all-map .leaflet-bar, .all-map.leaflet-touch .leaflet-bar { border: var(--line); border-radius: 0; }
+.all-map .leaflet-bar a, .all-map.leaflet-touch .leaflet-bar a { border-radius: 0; color: var(--ink); width: 44px; height: 44px; line-height: 44px; }

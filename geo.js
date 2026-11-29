@@ -113,3 +113,18 @@ export async function lookupBrewery(name, fetchFn = fetch) {
   }
   return { ...match, source: 'openbrewerydb' };
 }
+
+/**
+ * Card 09: how the map page frames all the pins. One pin frames like the map card;
+ * several fit their box, never closer than MAP_ZOOM. Null when there are none.
+ */
+export function allPinsView(pins) {
+  if (!pins.length) return null;
+  if (pins.length === 1) return mapView(pins[0]);
+  const lats = pins.map((p) => p.lat);
+  const lngs = pins.map((p) => p.lng);
+  return {
+    bounds: [[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]],
+    maxZoom: MAP_ZOOM,
+  };
+}
