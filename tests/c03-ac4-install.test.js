@@ -60,4 +60,10 @@ describe('Card 03 AC4: installable', () => {
     const imports = [...readFileSync('app.js', 'utf8').matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
     for (const f of imports) expect(sw).toContain(`'./${f}'`);
   });
+
+  test("updates show right away: app files skip the browser's own cache", () => {
+    // Without this, a phone could mix a new index.html with an old app.js or family.js for ~10 minutes after a deploy.
+    expect(sw).toContain("fetch(req, { cache: 'no-cache' })");
+    expect(sw).toContain("new Request(f, { cache: 'reload' })");
+  });
 });
