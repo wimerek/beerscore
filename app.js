@@ -80,7 +80,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
