@@ -71,7 +71,7 @@ function renderAuth() {
   const who = $('#who');
   box.replaceChildren();
   if (state.user) {
-    const out = button('Sign out', 'secondary small', () => signOut(auth));
+    const out = button('Sign out', 'signout', () => signOut(auth));
     box.append(out);
   } else {
     box.append(button('Family sign-in', 'secondary small', signIn));

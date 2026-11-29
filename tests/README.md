@@ -33,3 +33,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c07-brewery-map.test.js` | Card 07 AC1–AC4, brewery map card (AC4 hits the security rules) |
 | `c08-screen-print.test.js` | Card 08 AC1–AC6, Screen Print look (helpers plus file guards; the look is checked in the browser) |
 | `c09-map-page.test.js` | Card 09 AC1–AC5, map page with all the pins (helpers plus file guards; no rules change) |
+| `c10-drew-logo-signout.test.js` | Card 10 AC1–AC3, Drew is family, the logo, a quieter Sign out (the family rules tests cover the rules) |
