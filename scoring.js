@@ -38,6 +38,9 @@ export function beerErrors(beer) {
   const errors = [];
   if (!isNonEmpty(beer?.name)) errors.push('Please enter the beer name.');
   if (!isNonEmpty(beer?.brewery)) errors.push('Please enter the brewery.');
+  for (const [k, label] of [['name', 'Name'], ['brewery', 'Brewery'], ['style', 'Style']]) {
+    if (typeof beer?.[k] === 'string' && beer[k].trim().length > 80) errors.push(`${label} must be 80 characters or fewer.`);
+  }
   if (beer?.abv != null && beer.abv !== '') {
     const abv = Number(beer.abv);
     if (!Number.isFinite(abv) || abv < 0 || abv > 100) errors.push('ABV must be between 0 and 100.');

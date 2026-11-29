@@ -80,7 +80,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -381,7 +381,7 @@ function mapCard(beer) {
     // Derek or Drew can replace a wrong match with a typed place, in one step.
     if (state.member && state.fixingBrewery === key) card.append(locateForm(beer, key, true));
     else if (state.member) {
-      card.append(button('Wrong place? Fix it', 'small secondary', () => { state.fixingBrewery = key; renderBeers(); }));
+      card.append(button('edit location', 'text-link', () => { state.fixingBrewery = key; renderBeers(); }));
     }
     return card;
   }
@@ -548,6 +548,7 @@ window.addEventListener('hashchange', (ev) => {
   state.openRate = null;
   state.editing = null;
   state.fixingBrewery = null;
+  state.editingBeer = null;
   renderBeers();
   window.scrollTo(0, 0);
 });
@@ -572,7 +573,14 @@ function renderBeers() {
     // Keep an open rating form (and what's typed in it) across live updates.
     const open = list.querySelector('.rate-form');
     const openForm = state.openRate === beer.id && open && (open.dataset.editing || null) === state.editing && open;
+    // Typing in a form shouldn't lose focus (and close the phone keyboard) when a live update re-renders.
+    const focused = list.contains(document.activeElement) && document.activeElement.matches('input[name]') ? document.activeElement : null;
+    const caret = focused && typeof focused.selectionStart === 'number' ? [focused.selectionStart, focused.selectionEnd] : null;
     list.replaceChildren(beerDetail(beer, openForm));
+    if (focused && focused.isConnected && document.activeElement !== focused) {
+      focused.focus({ preventScroll: true });
+      if (caret) try { focused.setSelectionRange(...caret); } catch { /* not a text field */ }
+    }
   } else {
     stopPhotos();
     renderControls();
@@ -793,13 +801,22 @@ function beerDetail(beer, openForm) {
   const comb = revealed ? formatScore(combinedScore(ratings)) : '?';
   li.innerHTML = `
     <a href="#" class="back">${esc(state.backLabel || backLabel(''))}</a>
-    <h2>${esc(beer.name)}</h2>
+    <div class="title-row"><h2>${esc(beer.name)}</h2></div>
     <p class="meta">${esc(meta)}</p>
     <div class="duo"></div>
     <div class="scores">
       <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
       <div class="score"><span class="n">${comb}</span><span class="l">Combined</span></div>
     </div>`;
+  // Card 13: Derek or Drew can fix the name, brewery, style and ABV.
+  if (state.member && state.editingBeer === beer.id) {
+    li.querySelector('.title-row').replaceWith(beerEditForm(beer));
+    li.querySelector('.meta').remove();
+  } else if (state.member) {
+    const edit = button('edit', 'text-link beer-edit-link', () => { state.editingBeer = beer.id; renderBeers(); document.querySelector('.beer-edit [name=name]')?.focus(); });
+    edit.setAttribute('aria-label', 'Edit beer details');
+    li.querySelector('.title-row').append(edit);
+  }
   // Card 08: Derek's and Drew's scores, big. They roll like an odometer when Reveal happens while you watch.
   const prev = state.seenRevealed.get(beer.id);
   if (prev === false && revealed) state.rollFor = beer.id;
@@ -877,7 +894,7 @@ function photoSection(beer) {
     const fig = el('figure', 'photo');
     fig.append(photoImg(ph, beer));
     if (state.member) {
-      fig.append(button('×', 'photo-del', async () => {
+      fig.append(button('delete', 'photo-del', async () => {
         if (!confirm('Delete this photo? This can\'t be undone.')) return;
         try { await store.deletePhoto(ph.id); } catch (e) { alert(friendly(e)); }
       }));
@@ -923,6 +940,44 @@ function photoSection(beer) {
   return wrap;
 }
 
+function beerEditForm(beer) {
+  // Reuse the open form so typing survives live updates.
+  const existing = document.querySelector(`.beer-edit[data-beer="${CSS.escape(beer.id)}"]`);
+  if (existing) return existing;
+  const form = el('form', 'beer-edit');
+  form.dataset.beer = beer.id;
+  form.noValidate = true;
+  form.innerHTML = `
+    <label>Name <input name="name" autocomplete="off"></label>
+    <label>Brewery <input name="brewery" autocomplete="off"></label>
+    <label>Style <span class="opt">(optional)</span> <input name="style" autocomplete="off"></label>
+    <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button type="submit" class="small">Save</button><button type="button" class="text-link cancel">cancel</button></div>`;
+  form.elements.name.value = beer.name || '';
+  form.elements.brewery.value = beer.brewery || '';
+  form.elements.style.value = beer.style || '';
+  form.elements.abv.value = beer.abv ?? '';
+  form.querySelector('.cancel').addEventListener('click', () => { state.editingBeer = null; renderBeers(); $('.beer-edit-link')?.focus(); });
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const err = form.querySelector('.error');
+    const save = form.querySelector('[type=submit]');
+    err.textContent = '';
+    save.disabled = true;
+    try {
+      await store.editBeer(beer.id, Object.fromEntries(new FormData(form)));
+      state.editingBeer = null;
+      renderBeers();
+      $('.beer-edit-link')?.focus();
+    } catch (e) {
+      err.textContent = friendly(e);
+      save.disabled = false;
+    }
+  });
+  return form;
+}
+
 function ratingRow(r, beer) {
   const row = el('li');
   const off = r.role === 'guest' && r.counts === false;
@@ -936,31 +991,29 @@ function ratingRow(r, beer) {
       ${r.seed ? '<span class="tag">seed</span>' : ''} ${late} ${edited}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
     <span class="t ${off ? 'off' : ''}">${r.hidden ? '✓' : formatScore(r.total)}</span>`;
   if (r.role === 'guest' && state.member && isRevealed(beer)) {
-    const lab = el('label', 'counts');
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = r.counts !== false;
-    box.addEventListener('change', async () => {
-      box.disabled = true;
-      try { await store.setCounts(r.id, box.checked); } catch (e) { alert(friendly(e)); box.checked = !box.checked; }
-      box.disabled = false;
+    // Card 13: a text toggle, "counts" / "doesn't count".
+    const counts = r.counts !== false;
+    const t = button(counts ? 'counts' : "doesn't count", `text-link counts ${counts ? '' : 'off'}`, async () => {
+      t.disabled = true;
+      try { await store.setCounts(r.id, !counts); } catch (e) { alert(friendly(e)); } finally { t.disabled = false; }
     });
-    lab.append(box, 'Counts');
-    row.append(lab);
+    t.setAttribute('aria-pressed', String(counts));
+    t.setAttribute('aria-label', `${r.raterName}'s rating ${counts ? 'counts' : "doesn't count"} in the Combined score. Tap to change.`);
+    row.append(t);
   }
   // Card 05: Edit (own rating) and Delete (own or guest rating), family only.
   const can = ratingActions(r, state.member);
   if (can.edit || can.del) {
     const acts = el('span', 'row-actions');
     if (can.edit) {
-      acts.append(button('Edit', 'small secondary', () => {
+      acts.append(button('edit', 'text-link', () => {
         state.openRate = beer.id;
         state.editing = r.id;
         renderBeers();
       }));
     }
     if (can.del) {
-      const del = button('Delete', 'small danger', async () => {
+      const del = button('delete', 'text-link danger', async () => {
         if (!confirm(`Delete ${r.raterName}'s rating of ${beer.name}? This can't be undone.`)) return;
         del.disabled = true;
         try {

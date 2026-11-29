@@ -177,9 +177,7 @@ button.reveal { width: 100%; margin-bottom: 12px; font-size: 1.05rem; }
 .ratings .name .muted { font-weight: 400; }
 .ratings .t { font-family: var(--head); font-weight: 900; font-size: 1.3rem; }
 .ratings .off { color: var(--muted); text-decoration: line-through; }
-.counts { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; white-space: nowrap; min-height: 44px; }
-.counts input { width: 20px; height: 20px; min-height: 0; margin: 0; display: inline; accent-color: var(--derek); }
-.row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 12px; }
+.row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 4px; }
 
 /* Rating form: a snap slider per category, value shown big beside the label */
 .rate-form { border-top: var(--line); padding-top: 12px; margin-top: 4px; }
@@ -206,7 +204,7 @@ button.reveal { width: 100%; margin-bottom: 12px; font-size: 1.05rem; }
 .photo-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 8px; padding: 0 4px 4px 0; }
 .photo { position: relative; margin: 0; flex: 0 0 auto; scroll-snap-align: start; }
 .photo img { display: block; height: 220px; max-width: 85vw; object-fit: cover; border: var(--line); box-shadow: var(--shadow); }
-button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 44px; width: 44px; height: 44px; padding: 0; background: var(--card); color: var(--ink); font-size: 1.2rem; line-height: 1; box-shadow: none; border-width: 2px; }
+button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 44px; min-width: 44px; height: 44px; padding: 0 10px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; line-height: 1; box-shadow: none; border-width: 2px; }
 .add-photo { display: inline-flex; align-items: center; margin: 0; padding: 8px 14px; border: 2px dashed var(--ink); cursor: pointer; font-weight: 800; min-height: 44px; background: var(--card); }
 .add-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
@@ -261,3 +259,14 @@ button.account:active { transform: none; }
 .account-menu .app-version { margin: 6px 14px 2px; font-size: 11px; letter-spacing: 1px; color: var(--muted); }
 .account-menu .menu-link { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
 .account-menu .menu-link:active { transform: none; }
+
+/* ---- Card 13: quiet text "edit" links ---- */
+button.text-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; background: none; border: 0; box-shadow: none; font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+button.text-link:active { transform: none; }
+button.text-link.danger { color: var(--error); }
+button.text-link.counts { color: var(--derek); }
+button.text-link.counts.off { color: var(--muted); text-decoration: underline; }
+.title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.title-row h2 { min-width: 0; overflow-wrap: anywhere; }
+.beer-edit { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
+.beer-edit .row { display: flex; align-items: center; gap: 12px; }

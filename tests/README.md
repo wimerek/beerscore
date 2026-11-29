@@ -35,3 +35,4 @@ runs Vitest, then shuts them down. It needs Node.js and Java installed.
 | `c09-map-page.test.js` | Card 09 AC1–AC5, map page with all the pins (helpers plus file guards; no rules change) |
 | `c10-drew-logo-signout.test.js` | Card 10 AC1–AC3, Drew is family, the logo, a quieter Sign out (the family rules tests cover the rules) |
 | `c12-sign-in-another-way.test.js` | Card 12 AC1–AC5, name menu, email and password, email link |
+| `c13-edit-links.test.js` | Card 13 AC1–AC6, edit beer details and text links (AC5 hits the security rules) |
