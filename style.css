@@ -32,10 +32,14 @@ h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.1; }
 /* ---- Header: wordmark, EST. 2026, an ink rule over a split orange and green rule ---- */
 .top { padding: 18px 16px 0; max-width: 640px; margin: 0 auto; }
 .brand-row { display: flex; align-items: flex-end; gap: 10px; }
+.logo { display: block; width: 44px; height: 44px; flex: none; margin-bottom: -4px; }
 .wordmark { margin: 0; font-size: 34px; line-height: 1; }
 .wordmark a { text-decoration: none; }
 .est { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--muted); padding-bottom: 4px; flex: 1; }
-#auth { padding-bottom: 2px; }
+#auth { margin-left: auto; }
+/* After sign-in, Sign out is a quiet text link at the right (still a 44px tap target). */
+button.signout { background: none; border: 0; box-shadow: none; padding: 0 0 0 8px; min-height: 44px; font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+button.signout:active { transform: none; }
 .rule { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
 .rule i { display: block; height: 2.5px; background: var(--ink); }
 .rule span { display: flex; gap: 3px; }
