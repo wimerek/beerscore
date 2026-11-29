@@ -66,6 +66,9 @@ onAuthStateChanged(auth, (user) => {
   renderBeers();
 });
 
+// Shown under the sign-in line, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
+const APP_VERSION = 'v10';
+
 function renderAuth() {
   const box = $('#auth');
   const who = $('#who');
@@ -85,6 +88,7 @@ function renderAuth() {
   } else {
     who.innerHTML = `Rating as a guest. Derek and Drew: tap <strong>Family sign-in</strong>.`;
   }
+  who.insertAdjacentHTML('beforeend', `<span class="app-version">App ${APP_VERSION}</span>`);
 }
 
 async function signIn() {
