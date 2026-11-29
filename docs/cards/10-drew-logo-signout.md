@@ -24,6 +24,6 @@ A fresh agent gets this card and the PR only: each AC's tests and output, no sec
 
 ## 6. Done
 - [x] All AC tests pass
-- [ ] Review pass has no open issues
+- [x] Review pass has no open issues
 - [ ] Merged to `main`, rules published
 - [ ] Drew signs in and is greeted as Drew

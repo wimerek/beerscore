@@ -36,7 +36,17 @@ h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.1; }
 .wordmark { margin: 0; font-size: 34px; line-height: 1; }
 .wordmark a { text-decoration: none; }
 .est { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--muted); padding-bottom: 4px; flex: 1; }
-#auth { margin-left: auto; }
+#auth { margin-left: auto; padding-bottom: 2px; flex: none; }
+.wordmark { min-width: 0; }
+.est { white-space: nowrap; }
+/* Narrow phones: shrink the brand so Sign out (or Family sign-in) always fits on the line. */
+@media (max-width: 400px) {
+  .brand-row { gap: 8px; }
+  .logo { width: 36px; height: 36px; margin-bottom: -2px; }
+  .wordmark { font-size: clamp(24px, 7.5vw, 30px); }
+  #auth button.small { padding: 6px 8px; font-size: 0.8rem; white-space: nowrap; }
+}
+@media (max-width: 370px) { .est { display: none; } }
 /* After sign-in, Sign out is a quiet text link at the right (still a 44px tap target). */
 button.signout { background: none; border: 0; box-shadow: none; padding: 0 0 0 8px; min-height: 44px; font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 button.signout:active { transform: none; }
