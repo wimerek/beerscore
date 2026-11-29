@@ -43,7 +43,8 @@ describe('Card 13 AC1: edit a beer\'s details', () => {
   });
 
   test('family see a quiet "edit" beside the name; guests don\'t', () => {
-    expect(app).toMatch(/else if \(state\.member\) \{\s*li\.querySelector\('\.title-row'\)\.append\(button\('edit', 'text-link'/);
+    expect(app).toMatch(/else if \(state\.member\) \{\s*const edit = button\('edit', 'text-link beer-edit-link'/);
+    expect(app).toContain("edit.setAttribute('aria-label', 'Edit beer details')");
   });
 });
 
@@ -71,8 +72,18 @@ describe('Card 13 AC5: the database keeps beer details clean', () => {
     await assertFails(fs.updateDoc(fs.doc(p.derekDb, 'beers', beerId), { name: 'No time' }));
   });
 
-  test('Reveal still works the old way', async () => {
+  test('Reveal still works the old way, and a revealed beer can\'t be un-revealed', async () => {
     await assertSucceeds(p.drew.reveal(beerId));
+    await assertFails(fs.updateDoc(fs.doc(p.derekDb, 'beers', beerId), { revealed: false }));
+    await assertFails(raw(p.derekDb, { revealed: false }));
+    await assertFails(fs.updateDoc(fs.doc(p.derekDb, 'beers', beerId), { revealedAt: fs.serverTimestamp() }));
+    await assertFails(raw(p.derekDb, { name: 'Renamed', revealed: false }));
+    await assertSucceeds(p.derek.editBeer(beerId, { name: 'Renamed', brewery: 'Block 15' }));
+    expect((await beer()).revealed).toBe(true);
+  });
+
+  test('a too-long style is caught with a clear message before saving', async () => {
+    await expect(p.derek.editBeer(beerId, { name: 'x', brewery: 'y', style: 's'.repeat(81) })).rejects.toThrow('Style must be 80 characters or fewer.');
   });
 });
 

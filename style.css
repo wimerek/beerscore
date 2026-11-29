@@ -177,7 +177,7 @@ button.reveal { width: 100%; margin-bottom: 12px; font-size: 1.05rem; }
 .ratings .name .muted { font-weight: 400; }
 .ratings .t { font-family: var(--head); font-weight: 900; font-size: 1.3rem; }
 .ratings .off { color: var(--muted); text-decoration: line-through; }
-.row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 12px; }
+.row-actions { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 4px; }
 
 /* Rating form: a snap slider per category, value shown big beside the label */
 .rate-form { border-top: var(--line); padding-top: 12px; margin-top: 4px; }
@@ -266,7 +266,7 @@ button.text-link:active { transform: none; }
 button.text-link.danger { color: var(--error); }
 button.text-link.counts { color: var(--derek); }
 button.text-link.counts.off { color: var(--muted); text-decoration: underline; }
-.row-actions { display: flex; gap: 4px; }
 .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.title-row h2 { min-width: 0; overflow-wrap: anywhere; }
 .beer-edit { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
 .beer-edit .row { display: flex; align-items: center; gap: 12px; }

@@ -15,7 +15,7 @@ export function makeStore(db, fs) {
   return {
     /** AC1: add a beer. Throws with the user-facing messages if it's missing a name or brewery. */
     async addBeer({ name, brewery, style, abv }, addedBy) {
-      const errors = beerErrors({ name, brewery, abv });
+      const errors = beerErrors({ name, brewery, style, abv });
       if (errors.length) throw new Error(errors.join(' '));
       const beer = {
         name: name.trim(),
@@ -32,7 +32,7 @@ export function makeStore(db, fs) {
 
     /** Card 13: Derek or Drew fixes a beer's details. Empty style or ABV removes it. */
     async editBeer(beerId, { name, brewery, style, abv }) {
-      const errors = beerErrors({ name, brewery, abv });
+      const errors = beerErrors({ name, brewery, style, abv });
       if (errors.length) throw new Error(errors.join(' '));
       const s = (style || '').trim();
       const hasAbv = abv != null && String(abv).trim() !== '';

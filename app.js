@@ -573,7 +573,14 @@ function renderBeers() {
     // Keep an open rating form (and what's typed in it) across live updates.
     const open = list.querySelector('.rate-form');
     const openForm = state.openRate === beer.id && open && (open.dataset.editing || null) === state.editing && open;
+    // Typing in a form shouldn't lose focus (and close the phone keyboard) when a live update re-renders.
+    const focused = list.contains(document.activeElement) && document.activeElement.matches('input[name]') ? document.activeElement : null;
+    const caret = focused && typeof focused.selectionStart === 'number' ? [focused.selectionStart, focused.selectionEnd] : null;
     list.replaceChildren(beerDetail(beer, openForm));
+    if (focused && focused.isConnected && document.activeElement !== focused) {
+      focused.focus({ preventScroll: true });
+      if (caret) try { focused.setSelectionRange(...caret); } catch { /* not a text field */ }
+    }
   } else {
     stopPhotos();
     renderControls();
@@ -806,7 +813,9 @@ function beerDetail(beer, openForm) {
     li.querySelector('.title-row').replaceWith(beerEditForm(beer));
     li.querySelector('.meta').remove();
   } else if (state.member) {
-    li.querySelector('.title-row').append(button('edit', 'text-link', () => { state.editingBeer = beer.id; renderBeers(); document.querySelector('.beer-edit [name=name]')?.focus(); }));
+    const edit = button('edit', 'text-link beer-edit-link', () => { state.editingBeer = beer.id; renderBeers(); document.querySelector('.beer-edit [name=name]')?.focus(); });
+    edit.setAttribute('aria-label', 'Edit beer details');
+    li.querySelector('.title-row').append(edit);
   }
   // Card 08: Derek's and Drew's scores, big. They roll like an odometer when Reveal happens while you watch.
   const prev = state.seenRevealed.get(beer.id);
@@ -949,7 +958,7 @@ function beerEditForm(beer) {
   form.elements.brewery.value = beer.brewery || '';
   form.elements.style.value = beer.style || '';
   form.elements.abv.value = beer.abv ?? '';
-  form.querySelector('.cancel').addEventListener('click', () => { state.editingBeer = null; renderBeers(); });
+  form.querySelector('.cancel').addEventListener('click', () => { state.editingBeer = null; renderBeers(); $('.beer-edit-link')?.focus(); });
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const err = form.querySelector('.error');
@@ -960,6 +969,7 @@ function beerEditForm(beer) {
       await store.editBeer(beer.id, Object.fromEntries(new FormData(form)));
       state.editingBeer = null;
       renderBeers();
+      $('.beer-edit-link')?.focus();
     } catch (e) {
       err.textContent = friendly(e);
       save.disabled = false;
@@ -985,7 +995,7 @@ function ratingRow(r, beer) {
     const counts = r.counts !== false;
     const t = button(counts ? 'counts' : "doesn't count", `text-link counts ${counts ? '' : 'off'}`, async () => {
       t.disabled = true;
-      try { await store.setCounts(r.id, !counts); } catch (e) { alert(friendly(e)); t.disabled = false; }
+      try { await store.setCounts(r.id, !counts); } catch (e) { alert(friendly(e)); } finally { t.disabled = false; }
     });
     t.setAttribute('aria-pressed', String(counts));
     t.setAttribute('aria-label', `${r.raterName}'s rating ${counts ? 'counts' : "doesn't count"} in the Combined score. Tap to change.`);
