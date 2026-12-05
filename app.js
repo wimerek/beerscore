@@ -7,7 +7,7 @@ import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestor
 import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
-import { FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, flavorLabel, flavorLookupUrl } from './flavors.js';
+import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
@@ -1205,27 +1205,6 @@ function rateForm(beer) {
 
 // ---- Helpers ----
 // ---- Card 15: flavor tags and IBU ----
-/** Display A: the beer's flavor tags as chips under the meta line. Nothing at all when there are none. */
-function flavorChipsHtml(beer) {
-  const tags = Array.isArray(beer.flavors) ? beer.flavors : [];
-  if (!tags.length) return '';
-  return `<ul class="flavor-chips" aria-label="Flavors">${tags.map((t) => `<li>${esc(flavorLabel(t))}</li>`).join('')}</ul>`;
-}
-
-/** The flavor picker: one checkbox pill per word, in four groups, plus the count and the look-up link. */
-function flavorPickerHtml(prefix) {
-  const groups = FLAVOR_GROUPS.map(([group, words]) => `
-      <div class="flavor-group" role="group" aria-label="${esc(group)}">
-        <span class="flavor-group-name" aria-hidden="true">${esc(group)}</span>
-        <div class="pills">${words.map((w) => `<label class="pill-check"><input type="checkbox" name="flavors" value="${esc(w)}"><span>${esc(flavorLabel(w))}</span></label>`).join('')}</div>
-      </div>`).join('');
-  return `
-    <fieldset class="flavor-picker" id="${prefix}-flavors">
-      <legend>Flavor <span class="opt">(pick up to ${MAX_FLAVORS})</span> <span class="flavor-count" aria-live="polite"></span></legend>${groups}
-      <a class="text-link flavor-lookup" target="_blank" rel="noopener noreferrer" hidden>look up flavors</a>
-    </fieldset>`;
-}
-
 /** Keeps the picker to MAX_FLAVORS, updates the count, and points the look-up link at this beer. */
 function wirePicker(form) {
   if (form.dataset.picker) return syncPicker(form);
@@ -1233,12 +1212,9 @@ function wirePicker(form) {
   form.addEventListener('change', (ev) => {
     const box = ev.target;
     if (box?.name !== 'flavors') return;
-    if (box.checked && form.querySelectorAll('input[name=flavors]:checked').length > MAX_FLAVORS) {
-      box.checked = false;
-      syncPicker(form, `Up to ${MAX_FLAVORS} flavors`);
-      return;
-    }
-    syncPicker(form);
+    const step = pickerStep(form.querySelectorAll('input[name=flavors]:checked').length, box.checked);
+    if (step.undo) box.checked = false;
+    syncPicker(form, step.undo ? step.count : null);
   });
   form.addEventListener('input', (ev) => {
     if (ev.target?.name === 'name' || ev.target?.name === 'brewery') syncPicker(form);
@@ -1248,7 +1224,7 @@ function wirePicker(form) {
 function syncPicker(form, note) {
   const n = form.querySelectorAll('input[name=flavors]:checked').length;
   const count = form.querySelector('.flavor-count');
-  if (count) count.textContent = note || `${n} of ${MAX_FLAVORS}`;
+  if (count) count.textContent = note || pickerStep(n, false).count;
   const link = form.querySelector('.flavor-lookup');
   if (link) {
     const url = flavorLookupUrl(form.elements.name?.value, form.elements.brewery?.value);

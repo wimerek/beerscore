@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { beerErrors } from '../scoring.js';
-import { FLAVORS, FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, cleanFlavors, flavorLabel, flavorLookupUrl } from '../flavors.js';
+import { FLAVORS, FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, cleanFlavors, flavorChipsHtml, flavorLabel, flavorLookupUrl, flavorPickerHtml, pickerStep } from '../flavors.js';
 import { fs, people, setupEnv } from './helpers.js';
 
 const app = readFileSync('app.js', 'utf8');
@@ -45,14 +45,21 @@ describe('Card 15 AC1: entry', () => {
     expect(html).toContain('<div class="flavor-slot"></div>');
     expect(app).toContain("$('#beer-form .flavor-slot').outerHTML = flavorPickerHtml('add');");
     expect(FLAVOR_GROUPS.map(([g]) => g)).toEqual(['Hops', 'Fruit and sour', 'Malt', 'Barrel and spice']);
-    expect(app).toContain('<input type="checkbox" name="flavors"');
+    const picker = flavorPickerHtml('add');
+    expect(picker.match(/<input type="checkbox" name="flavors" value="[^"]+">/g)).toHaveLength(22);
+    expect(picker.match(/role="group"/g)).toHaveLength(4);
+    expect(picker).toContain('<legend>Flavor <span class="opt">(pick up to 6)</span></legend>');
+    expect(picker).toContain('<p class="flavor-count" aria-live="polite"></p>'); // outside the legend, so it isn't part of the group's name
   });
 
   test('a 7th pick is undone and the count says so', () => {
     expect(MAX_FLAVORS).toBe(6);
-    expect(app).toMatch(/box\.checked && form\.querySelectorAll\('input\[name=flavors\]:checked'\)\.length > MAX_FLAVORS\) \{\s*box\.checked = false;/);
-    expect(app).toContain('`Up to ${MAX_FLAVORS} flavors`');
-    expect(app).toContain('`${n} of ${MAX_FLAVORS}`');
+    expect(pickerStep(3, true)).toEqual({ undo: false, count: '3 of 6' });
+    expect(pickerStep(6, true)).toEqual({ undo: false, count: '6 of 6' });
+    expect(pickerStep(7, true)).toEqual({ undo: true, count: 'Up to 6 flavors' });
+    expect(pickerStep(5, false)).toEqual({ undo: false, count: '5 of 6' });
+    expect(app).toContain("const step = pickerStep(form.querySelectorAll('input[name=flavors]:checked').length, box.checked);");
+    expect(app).toContain('if (step.undo) box.checked = false;');
   });
 
   test('the app checks IBU and flavors before saving', () => {
@@ -105,7 +112,9 @@ describe('Card 15 AC3: display A', () => {
 
   test('flavors show as chips under the meta line, and not at all when there are none', () => {
     expect(app).toContain('<p class="meta">${esc(meta)}</p>${flavorChipsHtml(beer)}');
-    expect(app).toMatch(/if \(!tags\.length\) return '';/);
+    expect(flavorChipsHtml({ flavors: ['tropical', 'citrus'] })).toBe('<ul class="flavor-chips" aria-label="Flavors"><li>tropical</li><li>citrus</li></ul>');
+    expect(flavorChipsHtml({})).toBe('');
+    expect(flavorChipsHtml({ flavors: [] })).toBe('');
     expect(css).toMatch(/\.flavor-chips li \{[^}]*border: 2px solid var\(--ink\)/);
   });
 });
@@ -154,7 +163,8 @@ describe('Card 15 AC5: one vocabulary', () => {
 
   test('"stone-fruit" reads as "stone fruit" on screen', () => {
     expect(flavorLabel('stone-fruit')).toBe('stone fruit');
-    expect(app).toContain('${esc(flavorLabel(t))}');
+    expect(flavorChipsHtml({ flavors: ['stone-fruit'] })).toContain('<li>stone fruit</li>');
+    expect(flavorPickerHtml('x')).toContain('value="stone-fruit"><span>stone fruit</span>');
   });
 });
 
@@ -162,7 +172,7 @@ describe('Card 15 AC6: look it up', () => {
   test('the link searches Untappd for the beer and brewery, and only once a name is typed', () => {
     expect(flavorLookupUrl('Deep Seek', 'Block 15')).toBe('https://untappd.com/search?q=Deep%20Seek%20Block%2015');
     expect(flavorLookupUrl('', 'Block 15')).toBeNull();
-    expect(app).toContain('target="_blank" rel="noopener noreferrer" hidden>look up flavors</a>');
+    expect(flavorPickerHtml('add')).toContain('target="_blank" rel="noopener noreferrer" hidden>look up flavors</a>');
     expect(app).toContain('link.hidden = !url;');
     expect(css).toContain('a.flavor-lookup[hidden] { display: none; }');
   });

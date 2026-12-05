@@ -54,3 +54,36 @@ export function beerMeta(beer) {
     beer.ibu != null ? `${beer.ibu} IBU` : null,
   ].filter(Boolean).join(' · ');
 }
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** Display A: the beer's flavor tags as chips under the meta line. Nothing at all when there are none. */
+export function flavorChipsHtml(beer) {
+  const tags = Array.isArray(beer?.flavors) ? beer.flavors : [];
+  if (!tags.length) return '';
+  return `<ul class="flavor-chips" aria-label="Flavors">${tags.map((t) => `<li>${esc(flavorLabel(t))}</li>`).join('')}</ul>`;
+}
+
+/** The flavor picker: one checkbox pill per word in four groups, the count, and the look-up link (hidden until a name is typed). */
+export function flavorPickerHtml(prefix) {
+  const groups = FLAVOR_GROUPS.map(([group, words]) => `
+      <div class="flavor-group" role="group" aria-label="${esc(group)}">
+        <span class="flavor-group-name" aria-hidden="true">${esc(group)}</span>
+        <div class="pills">${words.map((w) => `<label class="pill-check"><input type="checkbox" name="flavors" value="${esc(w)}"><span>${esc(flavorLabel(w))}</span></label>`).join('')}</div>
+      </div>`).join('');
+  return `
+    <fieldset class="flavor-picker" id="${esc(prefix)}-flavors">
+      <legend>Flavor <span class="opt">(pick up to ${MAX_FLAVORS})</span></legend>
+      <p class="flavor-count" aria-live="polite"></p>${groups}
+      <a class="text-link flavor-lookup" target="_blank" rel="noopener noreferrer" hidden>look up flavors</a>
+    </fieldset>`;
+}
+
+/**
+ * What the picker does after a tap: `checked` is how many are on now (including the tap).
+ * Returns whether to undo the tap and what the count line says.
+ */
+export function pickerStep(checked, tappedOn) {
+  if (tappedOn && checked > MAX_FLAVORS) return { undo: true, count: `Up to ${MAX_FLAVORS} flavors` };
+  return { undo: false, count: `${checked} of ${MAX_FLAVORS}` };
+}

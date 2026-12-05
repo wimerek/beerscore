@@ -293,9 +293,9 @@ button.text-link.counts.off { color: var(--muted); text-decoration: underline; }
 /* ---- Card 15: flavor tags and IBU ---- */
 .num-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .num-pair label { margin: 10px 0; }
-.flavor-picker { border: 0; padding: 0; margin: 10px 0; min-width: 0; }
+.flavor-picker { position: relative; border: 0; padding: 0; margin: 10px 0; min-width: 0; }
 .flavor-picker legend { padding: 0; font-size: 0.95rem; font-weight: 600; width: 100%; }
-.flavor-count { float: right; font-size: 13px; font-weight: 700; }
+.flavor-count { position: absolute; top: 0; right: 0; margin: 0; font-size: 13px; font-weight: 700; }
 .flavor-group { margin-top: 10px; }
 .flavor-group-name { display: block; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .flavor-picker .pills { gap: 6px; }
