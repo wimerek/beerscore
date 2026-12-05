@@ -554,6 +554,9 @@ window.addEventListener('hashchange', (ev) => {
   if (state.rateAfterNav && state.rateAfterNav === currentBeerId()) state.openRate = state.rateAfterNav; // card 16: Rate it
   state.rateAfterNav = null;
   if (pageFor(from) === 'hunt' && huntRoute(from)?.view !== 'beer') state.huntBack = from; // the beer page's back link
+  state.huntFrom = from;
+  // Card 16: an unknown Hunt List address goes to the map instead of a blank screen.
+  if (pageFor(location.hash) === 'hunt' && !huntRoute(location.hash)) { location.replace('#hunt'); return; }
   state.editing = null;
   state.fixingBrewery = null;
   state.editingBeer = null;
@@ -1267,6 +1270,12 @@ for (const [id, order] of [['#hunt-by-brewery', 'brewery'], ['#hunt-by-beer', 'b
   $(id).addEventListener('click', () => { state.huntOrder = order; saveHuntPrefs(safeStorage(), state); renderBeers(); });
 }
 $('#hunt-search').addEventListener('input', (ev) => { state.huntQuery = ev.target.value; renderBeers(); });
+// Back links that return without piling up history, so the phone's Back button stays sensible.
+function goBack(ev, to) {
+  ev.preventDefault();
+  if (state.huntFrom === to) history.back(); else location.replace(to);
+}
+$('#map-back').addEventListener('click', (ev) => goBack(ev, pageFor(state.huntFrom) === 'list' ? state.huntFrom : '#')); // card 09: back to the list
 
 /** The crimped bottle-cap outline, as SVG polygon points. */
 function crimpPoints(size, teeth = 18) {
@@ -1339,7 +1348,7 @@ function renderHuntMap(tried) {
       huntMap = { map, group: null, sig: null, fitted: null };
     }
     huntMap.map.invalidateSize();
-    const sig = JSON.stringify([state.huntList, caps.map((c) => [c.brewery.id, c.tried])]);
+    const sig = JSON.stringify([state.huntList, caps.map((c) => c.brewery.id), [...tried].sort()]); // popups show HAD IT per beer
     if (sig !== huntMap.sig) {
       huntMap.sig = sig;
       huntMap.group?.remove();
@@ -1450,7 +1459,11 @@ function renderHuntBeer(id, tried) {
       <h3>Where to find it</h3>
       <div class="hunt-links">${page.links.map(([t, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('')}<a href="#hunt" class="show-on-map">Show on map</a></div>
     </div>`;
-  box.querySelector('.show-on-map').addEventListener('click', () => { state.huntFocus = brewery?.id || null; });
+  box.querySelector('.show-on-map').addEventListener('click', () => {
+    state.huntFocus = brewery?.id || null;
+    if (state.huntList !== x.list) { state.huntList = x.list; saveHuntPrefs(safeStorage(), state); } // its cap is on that list's map
+  });
+  box.querySelector('.back').addEventListener('click', (ev) => goBack(ev, back));
   box.querySelector('.rate-it').addEventListener('click', (ev) => rateFromHunt(x, brewery, ev.currentTarget));
 }
 

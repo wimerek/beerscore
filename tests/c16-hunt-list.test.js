@@ -34,6 +34,9 @@ describe('Card 16 AC0: where it lives', () => {
     expect(huntRoute('#hunt/list')).toEqual({ view: 'list' });
     expect(huntRoute('#hunt/beer/a%20b')).toEqual({ view: 'beer', id: 'a b' });
     expect(huntRoute('#beer/x')).toBeNull();
+    expect(huntRoute('#hunt/beer/%E0')).toEqual({ view: 'beer', id: '' }); // garbled: "not on the list", no crash
+    expect(huntRoute('#hunt/xyz')).toBeNull();
+    expect(app).toContain("if (pageFor(location.hash) === 'hunt' && !huntRoute(location.hash)) { location.replace('#hunt'); return; }");
     expect(app).toContain("$('#tab-hunt').classList.toggle('on', onHunt)");
     expect(app).toContain("$('#hunt-page').hidden = !onHunt");
     expect(backLabel('#hunt/list')).toBe('← Hunt List');
@@ -43,6 +46,12 @@ describe('Card 16 AC0: where it lives', () => {
     const bar = html.slice(html.indexOf('class="list-buttons"'), html.indexOf('id="sort-btn"'));
     expect(bar).toMatch(/<a href="#map" class="text-btn map-link" id="map-link" aria-label="Map of the beers we've rated">/);
     expect(css).toMatch(/a\.map-link \{[^}]*min-width: 44px; min-height: 44px;/);
+  });
+
+  test('the rated-beers map has a back link to the list, since it is no longer a tab', () => {
+    const map = html.slice(html.indexOf('id="map-page"'), html.indexOf('</section>', html.indexOf('id="map-page"')));
+    expect(map).toContain('<a href="#" class="back" id="map-back">← All beers</a>');
+    expect(app).toContain("$('#map-back').addEventListener('click'");
   });
 });
 
@@ -69,10 +78,18 @@ describe('Card 16 AC1: the list file', () => {
     ['a list other than flagship or specialty', (d) => { d.beers[0].list = 'toString'; }, /must be flagship or specialty/],
     ['a beer with no rank', (d) => { delete d.beers[0].rank; }, /no rank/],
     ['a bad latitude', (d) => { d.breweries[0].lat = 123; }, /bad latitude/],
+    ['an unreadable award', (d) => { d.beers[0].awards = [{ medal: 3 }]; }, /award/],
   ])('it catches %s', (_, spoil, message) => {
     const d = clone();
     spoil(d);
     expect(huntErrors(d).join('\n')).toMatch(message);
+  });
+
+  test('a beer whose brewery is missing is skipped by the app instead of breaking it', () => {
+    const d = clone();
+    d.beers[0].brewery_id = 'nope';
+    expect(byBeer(d, d.beers[0].list, '').map((r) => r.beer.id)).not.toContain(d.beers[0].id);
+    expect(() => byBrewery(d, d.beers[0].list, '')).not.toThrow();
   });
 
   test('a file without the two sections is caught instead of breaking the app', () => {
@@ -125,6 +142,8 @@ describe('Card 16 AC2: the map', () => {
     const ranks = cap.beers.map((x) => x.rank);
     expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
     expect(app).toMatch(/function huntPopup[\s\S]*?huntBeerHref\(x\)[\s\S]*?tried\.has\(x\.id\) \? hadIt\(\)/);
+    // Caps (and their popups) are rebuilt whenever any beer's tried state changes, not just a brewery's.
+    expect(app).toContain('[...tried].sort()');
   });
 });
 
@@ -207,6 +226,8 @@ describe('Card 16 AC5: the beer page', () => {
     expect(page.stepUp.id).toBe(full.step_up);
     expect(page.links.map(([t]) => t)).toEqual(expect.arrayContaining(['Untappd']));
     expect(app).toContain('class="show-on-map">Show on map</a>');
+    // Show on map switches to the beer's own list so its cap is there.
+    expect(app).toMatch(/state\.huntFocus = brewery\?\.id \|\| null;\s*if \(state\.huntList !== x\.list\)/);
     expect(placeOf(page.brewery)).toMatch(/, (WA|OR|ID)$/);
   });
 
@@ -229,6 +250,14 @@ describe('Card 16 AC5: the beer page', () => {
     for (const guard of ['page.description ?', 'page.facts.length ?', 'page.awards.length ?', 'page.release ?', 'page.similar.length ?', 'page.stepUp ?']) {
       expect(app).toContain(guard);
     }
+  });
+
+  test('a source link that is not Untappd is not labelled Untappd', () => {
+    const d = clone();
+    d.beers[0].source_url = 'https://example.com/beer';
+    const links = beerPage(d, d.beers[0].id).links.map(([t]) => t);
+    expect(links).toContain('Source');
+    expect(beerPage(data, data.beers[0].id).links.filter(([t]) => t === 'Untappd')).toHaveLength(1);
   });
 
   test('specialty beers show their release info', () => {

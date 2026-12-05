@@ -38,6 +38,7 @@ export function huntErrors(data) {
     if (typeof x.rank !== 'number') errors.push(`Beer "${x.id}" has no rank.`);
     for (const s of x.similar || []) if (!beerIds.has(s)) errors.push(`Beer "${x.id}" lists a missing similar beer "${s}".`);
     if (!blank(x.step_up) && !beerIds.has(x.step_up)) errors.push(`Beer "${x.id}" has a missing step-up beer "${x.step_up}".`);
+    for (const a of x.awards || []) if (!a || (a.medal != null && typeof a.medal !== 'string')) errors.push(`Beer "${x.id}" has an award that isn't readable.`);
     for (const t of x.flavor_tags || []) if (!FLAVORS.includes(t)) errors.push(`Beer "${x.id}" has flavor "${t}", which isn't in the word list.`);
   }
   return errors;
@@ -97,7 +98,8 @@ export function matchesQuery(x, brewery, query) {
 /** By beer (List C): one list in rank order, searched. */
 export function byBeer(data, list, query) {
   const brews = breweryMap(data);
-  return beersIn(data, list).filter((x) => matchesQuery(x, brews.get(x.brewery_id), query))
+  // A beer whose brewery is missing is skipped (the file test catches it before merging).
+  return beersIn(data, list).filter((x) => brews.has(x.brewery_id) && matchesQuery(x, brews.get(x.brewery_id), query))
     .map((x) => ({ beer: x, brewery: brews.get(x.brewery_id) }));
 }
 
@@ -143,7 +145,7 @@ export function beerPage(data, id) {
     ['BeerAdvocate', blank(x.ba_score) ? null : `${x.ba_score}${blank(x.ba_count) ? '' : ` · ${Number(x.ba_count).toLocaleString('en-US')} ratings`}`],
   ].filter(([, v]) => !blank(v));
   const awards = (x.awards || []).filter((a) => a && (a.competition || a.medal))
-    .map((a) => [a.medal ? a.medal[0].toUpperCase() + a.medal.slice(1) : null, a.competition, a.year].filter((v) => !blank(v)).join(', '));
+    .map((a) => [typeof a.medal === 'string' && a.medal ? a.medal[0].toUpperCase() + a.medal.slice(1) : null, a.competition, a.year].filter((v) => !blank(v)).join(', '));
   let release = null;
   if (x.list === 'specialty' && (x.release_type || x.release_month || x.any_variant_counts)) {
     const main = [MONTHS[x.release_type] || null, x.release_month || null].filter(Boolean).join(', ');
@@ -166,7 +168,8 @@ export function beerPage(data, id) {
     stepUp: blank(x.step_up) ? null : ref(x.step_up),
     links: [
       ['Brewery site', brewery?.website],
-      ['Untappd', x.source_url || brewery?.untappd_url],
+      [/^https:\/\/(www\.)?untappd\.com\//.test(x.source_url || '') ? 'Untappd' : 'Source', x.source_url],
+      ['Untappd', /^https:\/\/(www\.)?untappd\.com\//.test(x.source_url || '') ? null : brewery?.untappd_url],
     ].filter(([, href]) => typeof href === 'string' && /^https:\/\//.test(href)),
   };
 }
@@ -192,7 +195,9 @@ export function huntRoute(hash) {
   if (h === '#hunt' || h === '#hunt/map') return { view: 'map' };
   if (h === '#hunt/list') return { view: 'list' };
   const m = h.match(/^#hunt\/beer\/(.+)$/);
-  if (m) return { view: 'beer', id: decodeURIComponent(m[1]) };
+  if (m) {
+    try { return { view: 'beer', id: decodeURIComponent(m[1]) }; } catch { return { view: 'beer', id: '' }; } // a garbled address shows "not on the list"
+  }
   return null;
 }
 
