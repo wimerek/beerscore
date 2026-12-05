@@ -458,3 +458,8 @@ button.sc-hop[aria-pressed="true"] { background: var(--derek); color: var(--card
 .sc-hop-card h3 { margin: 0; font-size: 18px; }
 .sc-hop-card p { margin: 0; font-size: 13px; }
 .sc-source { margin: 0; font-size: 10px; color: var(--muted); }
+/* With the ? added, the longest bar ("Sort: Name A–Z", "Filter (1)") no longer fits one line at 390px:
+   the buttons keep their words together and the count moves up a line instead. */
+.controls .list-bar { flex-wrap: wrap; column-gap: 8px; }
+.controls .list-buttons { margin-left: auto; }
+.controls .list-buttons .text-btn { white-space: nowrap; }

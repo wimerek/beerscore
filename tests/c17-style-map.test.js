@@ -1,7 +1,7 @@
 // Card 17: the Style Map. Pure helpers plus checks on the page's markup (no database involved).
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { NOT_SOURCED, PAPER, STYLES_FILE, SRM_HEX, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from '../styles.js';
+import { NOT_SOURCED, PAPER, STYLES_FILE, SRM_HEX, srmHex, styleSrm, styleCard, stylesErrors, stylesRoute, wheelSlices } from '../styles.js';
 import { pageFor } from '../ui.js';
 
 const app = readFileSync('app.js', 'utf8');
@@ -33,6 +33,12 @@ describe('Card 17 AC0: where it lives', () => {
     expect(app).toContain("$('#styles-page').hidden = !onStyles;");
     expect(app).toContain("$('#tab-beers').classList.toggle('on', !onHunt);");
     expect(html).toMatch(/<section id="styles-page"[^>]*hidden[\s\S]*?<a href="#" class="back">← All beers<\/a>/);
+  });
+
+  test('a live update does not rebuild an open card; a failed load tries again', () => {
+    expect(app).toContain('if (!sheet.hidden && styleCardShown === sig) return;');
+    expect(app).toContain('state.styles = null; // the next visit');
+    expect(styleSrm({ stats: null, positions: { color_srm: 35 } })).toBeNull();
   });
 
   test('closing a card goes Back to #styles, and leaving the page closes it', () => {
@@ -97,6 +103,9 @@ describe('Card 17 AC2: the wheel', () => {
     expect(at('pilsner').fill).toBe(srmHex(4));
     expect(at('sour-wild-ale')).toMatchObject({ fill: PAPER, notSourced: true });
     expect(at('single-hop-ipa')).toMatchObject({ fill: PAPER, notSourced: true });
+    // a number copied from the base beer, with no color range of its own, isn't a sourced color
+    expect(at('barrel-aged-stout')).toMatchObject({ fill: PAPER, notSourced: true });
+    expect(styleCard(data, 'barrel-aged-stout').bars.find((b) => b.key === 'srm')).toMatchObject({ notSourced: true });
     expect(srmHex(null)).toBeNull();
     expect(srmHex(99)).toBe(SRM_HEX[40]);
     expect(css).toMatch(/\.wheel \.slice\.not-sourced \{ stroke-dasharray/);
@@ -107,7 +116,9 @@ describe('Card 17 AC2: the wheel', () => {
     expect(css).toMatch(/\.wheel \.sub \{[^}]*opacity: 0/);
     expect(css).toMatch(/\.wheel\.zoomed \.sub \{ opacity: 1; \}/);
     expect(app).toContain("svg.classList.toggle('zoomed'");
-    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'dblclick']) expect(app).toContain(`svg.addEventListener('${ev}'`);
+    for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel']) expect(app).toContain(`svg.addEventListener('${ev}'`);
+    // a single tap waits a moment; a second tap inside that wait zooms instead of opening the card
+    expect(app).toContain('clearTimeout(pending.timer); pending = null;\n        zoomAt(ev.clientX, ev.clientY, 2);');
     expect(css).toMatch(/\.style-wheel \{[^}]*touch-action: none/);
     const page = html.slice(html.indexOf('<section id="styles-page"'), html.indexOf('</section>', html.indexOf('<section id="styles-page"')));
     expect(page).not.toMatch(/<button/);

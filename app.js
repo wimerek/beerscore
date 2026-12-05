@@ -10,7 +10,7 @@ import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
-import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
+import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, styleSrm, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
 import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, scoreParts, sliderText, signInErrorText } from './ui.js';
@@ -1350,17 +1350,28 @@ function wheelGestures(svg) {
       pinch.d = d; pinch.mx = mx; pinch.my = my;
     }
   });
+  // One tap opens the slice after a short wait; a second tap inside that wait zooms in instead.
+  let pending = null; // { timer, x, y }
   const up = (ev) => {
-    const wasTap = tap && !moved && pts.size === 1;
+    const wasTap = tap && !moved && pts.size === 1 && ev.type === 'pointerup';
     pts.delete(ev.pointerId);
     if (pts.size < 2) pinch = null;
-    if (wasTap && ev.type === 'pointerup' && tap.id) location.hash = `#styles/${encodeURIComponent(tap.id)}`;
+    if (wasTap) {
+      if (pending && Math.hypot(ev.clientX - pending.x, ev.clientY - pending.y) < 40) {
+        clearTimeout(pending.timer); pending = null;
+        zoomAt(ev.clientX, ev.clientY, 2);
+      } else {
+        if (pending) clearTimeout(pending.timer);
+        const id = tap.id;
+        pending = { x: ev.clientX, y: ev.clientY, timer: setTimeout(() => { pending = null; if (id) location.hash = `#styles/${encodeURIComponent(id)}`; }, 260) };
+      }
+    }
     if (!pts.size) tap = null;
   };
   svg.addEventListener('pointerup', up);
   svg.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomAt(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
-  svg.addEventListener('dblclick', (ev) => { ev.preventDefault(); zoomAt(ev.clientX, ev.clientY, 2); });
+  svg.addEventListener('dblclick', (ev) => ev.preventDefault()); // double-tap is handled above, for mouse and touch alike
   apply();
 }
 
@@ -1369,7 +1380,11 @@ function renderStyles() {
   const status = $('#styles-status');
   const box = $('#style-wheel');
   if (!state.styles) { status.textContent = 'Loading the Style Map…'; loadStyles(); closeStyleCard(true); return; }
-  if (state.styles.error) { status.textContent = "Couldn't load the Style Map. Check your connection and try again."; closeStyleCard(true); return; }
+  if (state.styles.error) {
+    status.textContent = "Couldn't load the Style Map. Check your connection and try again.";
+    state.styles = null; // the next visit (or a Back and forward) tries again
+    closeStyleCard(true); return;
+  }
   status.textContent = '';
   const { data } = state.styles;
   if (!box.firstChild) {
@@ -1396,12 +1411,16 @@ function barHtml(b) {
     <span class="sbar-n"><b>${esc(b.text)}</b> <span class="muted">${esc(b.range)}</span></span></div>`;
 }
 let styleCardOpener = null;
+let styleCardShown = null; // what the open card shows, so live updates don't rebuild it (and lose focus)
 function openStyleCard(card) {
   const sheet = $('#style-sheet');
   const panel = $('#style-card');
+  const sig = `${card?.id ?? ''}|${state.styleHop ?? ''}`;
+  if (!sheet.hidden && styleCardShown === sig) return;
+  styleCardShown = sig;
   if (!card) { panel.innerHTML = '<p>That style isn\'t on the map.</p><button type="button" class="done">Close</button>'; }
   else {
-    const fill = state.styles?.data && srmHex(state.styles.data.styles.find((s) => s.id === card.id)?.positions?.color_srm);
+    const fill = state.styles?.data && srmHex(styleSrm(state.styles.data.styles.find((s) => s.id === card.id)));
     const hop = card.hops.find((h) => h.id === state.styleHop);
     panel.innerHTML = `
       <div class="sc-head">${card.line !== 'BEER FAMILY' ? `<span class="sc-cap${fill ? '' : ' not-sourced'}" style="--fill: ${fill || PAPER}" aria-hidden="true"></span>` : ''}
@@ -1434,6 +1453,7 @@ function closeStyleCard(quiet) {
   if (sheet.hidden) return;
   sheet.hidden = true;
   state.styleHop = null;
+  styleCardShown = null;
   if (!quiet && styleCardOpener?.isConnected) styleCardOpener.focus();
 }
 // Closing the card goes back to #styles (Back would do the same).

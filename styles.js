@@ -112,7 +112,7 @@ export function wheelSlices(data) {
   const total = order.reduce((n, [, ids]) => n + ids.reduce((m, id) => m + weight(id), 0), 0) || 1;
   const slices = [];
   const color = (s) => {
-    const srm = s?.positions?.color_srm ?? null;
+    const srm = styleSrm(s);
     return { srm, fill: srmHex(srm) || PAPER, notSourced: srmHex(srm) == null, dark: isDark(srm) };
   };
   let a = -Math.PI / 2;
@@ -133,6 +133,16 @@ export function wheelSlices(data) {
     slices.push({ ring: 1, id: fid, name: f?.name || fid, a0: fa0, a1: a, fill: PAPER, notSourced: false, dark: false, srm: null });
   }
   return slices;
+}
+
+/**
+ * A style's color: the SRM midpoint, but only when the style has its own sourced color range.
+ * (Barrel-aged Imperial Stout carries its base beer's number in the file with no range of its
+ * own, so it counts as not sourced, as the design notes say.)
+ */
+export function styleSrm(s) {
+  if (!Array.isArray(s?.stats?.primary?.srm)) return null;
+  return typeof s.positions?.color_srm === 'number' ? s.positions.color_srm : null;
 }
 
 /** Wheel labels are short: the long names stay on the card. */
