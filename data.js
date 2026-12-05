@@ -16,7 +16,7 @@ export function makeStore(db, fs) {
 
   return {
     /** AC1: add a beer. Throws with the user-facing messages if it's missing a name or brewery. */
-    async addBeer({ name, brewery, style, abv, ibu, flavors }, addedBy) {
+    async addBeer({ name, brewery, style, abv, ibu, flavors, huntId }, addedBy) {
       const errors = beerErrors({ name, brewery, style, abv, ibu, flavors });
       if (errors.length) throw new Error(errors.join(' '));
       const beer = {
@@ -30,6 +30,7 @@ export function makeStore(db, fs) {
       if (abv != null && abv !== '') beer.abv = Number(abv);
       if (hasValue(ibu)) beer.ibu = Number(ibu); // card 15
       if (flavors?.length) beer.flavors = [...flavors];
+      if (typeof huntId === 'string' && huntId) beer.huntId = huntId; // card 16: which Hunt List beer this is
       const ref = await fs.addDoc(beersCol, beer);
       return ref.id;
     },

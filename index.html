@@ -49,6 +49,7 @@
       <div class="list-bar">
         <span id="count" class="count"></span>
         <div class="list-buttons">
+          <a href="#map" class="text-btn map-link" id="map-link" aria-label="Map of the beers we've rated"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></a>
           <button type="button" class="text-btn" id="sort-btn" aria-haspopup="dialog"></button>
           <button type="button" class="text-btn" id="filter-btn" aria-haspopup="dialog"></button>
         </div>
@@ -59,10 +60,47 @@
     <p id="status" class="muted">Loading…</p>
     <ul id="beers" class="beers"></ul>
     <section id="map-page" class="map-page" hidden aria-labelledby="map-title">
+      <a href="#" class="back" id="map-back">← All beers</a>
       <h2 id="map-title">Where our beers come from</h2>
       <div id="all-map" class="all-map"></div>
       <p id="map-note" class="muted"></p>
       <div id="map-missing"></div>
+    </section>
+
+    <!-- Card 16: the Hunt List -->
+    <section id="hunt-page" class="hunt-page" hidden aria-labelledby="hunt-title">
+      <div id="hunt-top" class="hunt-top">
+        <div class="hunt-head">
+          <h2 id="hunt-title">Hunt List</h2>
+          <nav class="seg" aria-label="Hunt List view">
+            <a href="#hunt" id="hunt-to-map">Map</a><a href="#hunt/list" id="hunt-to-list">List</a>
+          </nav>
+        </div>
+        <label class="hunt-which"><span class="visually-hidden">Which list</span>
+          <select id="hunt-which">
+            <option value="flagship">Main list</option>
+            <option value="specialty">Specialty</option>
+          </select>
+        </label>
+      </div>
+      <div id="hunt-map-view">
+        <div id="hunt-map" class="all-map hunt-map"></div>
+      </div>
+      <div id="hunt-list-view" hidden>
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+          <input id="hunt-search" type="search" placeholder="Search beers, breweries, cities" aria-label="Search the Hunt List" autocomplete="off">
+        </label>
+        <div class="list-bar">
+          <span id="hunt-count" class="count"></span>
+          <div class="seg small" role="group" aria-label="Order">
+            <button type="button" id="hunt-by-brewery" aria-pressed="true">By brewery</button><button type="button" id="hunt-by-beer" aria-pressed="false">By beer</button>
+          </div>
+        </div>
+        <div id="hunt-items"></div>
+      </div>
+      <div id="hunt-beer-view" hidden></div>
+      <p id="hunt-status" class="muted"></p>
     </section>
   </main>
 
@@ -70,8 +108,8 @@
     <a href="#" class="tab on" id="tab-beers">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"></path></svg>Beers</a>
     <div class="tab cap-slot"><span>Rate</span></div>
-    <a href="#map" class="tab" id="tab-map">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Map</a>
+    <a href="#hunt" class="tab" id="tab-hunt">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Hunt List</a>
   </nav>
   <button type="button" class="cap" id="cap" aria-label="Rate a beer: add a new one">
     <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
