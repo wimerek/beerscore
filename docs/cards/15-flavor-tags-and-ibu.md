@@ -19,11 +19,11 @@ Every beer can carry its IBU (bitterness) and up to 6 flavor tags picked from a 
 ## 3. Decisions
 - 2026-12-05: Derek wants flavor profile and IBU in Beerscore itself, not only on the Hunt List.
 - Tags belong to the beer, not to each rater, like style and ABV. (Open: say so if you'd rather each of you tag what you taste.)
-- **Fixed vocabulary, shared with Grok's `flavor_vocab`.** Proposed 22 words; send Grok this exact list so both sides match:
-  - Hops: citrus, tropical, pine, resin, floral, grassy, crisp
-  - Fruit and sour: stone fruit, berry, tart, funky
-  - Malt: bready, caramel, toffee, chocolate, coffee, roast
-  - Barrel and spice: vanilla, bourbon, oak, smoke, spice
+- **Fixed vocabulary = Grok's `flavor_vocab` in `data/hunt-list.json`** (2026-12-04: Grok shipped its own 22 words, and we adopted them so all 64 Hunt List beers already match; pending Derek's confirmation):
+  - Hops: citrus, tropical, pine, resin, floral, herbal, crisp
+  - Fruit and sour: stone-fruit (shown as "stone fruit"), berry, tart, funky
+  - Malt: bready, malty, caramel, toffee, roast, coffee, chocolate
+  - Barrel and spice: vanilla, bourbon, smoky, spicy
 - Notes stay a separate free-text field (not built yet; not in this card).
 - **Hunt List copy-over (card 16, later):** "Rate it in Beerscore" on a Hunt List beer creates the Beerscore beer filled with name, brewery, style, ABV, IBU, flavor tags and a `huntId`, or links an existing beer with the same name and brewery. Everything stays editable. Tags from Grok outside the vocabulary are dropped on copy.
 - 2026-12-04: Derek asked for a flavor search at entry, since labels often don't list it. No free beer database gives flavor tags. Untappd's API isn't a realistic option, and an API key can't be kept secret in a GitHub Pages app. A true automatic AI lookup would need Firebase Functions, which needs the Blaze pay-as-you-go plan with a card.

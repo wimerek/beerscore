@@ -7,7 +7,7 @@ import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestor
 import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
-import { FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, flavorLookupUrl } from './flavors.js';
+import { FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, flavorLabel, flavorLookupUrl } from './flavors.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
@@ -1209,7 +1209,7 @@ function rateForm(beer) {
 function flavorChipsHtml(beer) {
   const tags = Array.isArray(beer.flavors) ? beer.flavors : [];
   if (!tags.length) return '';
-  return `<ul class="flavor-chips" aria-label="Flavors">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `<ul class="flavor-chips" aria-label="Flavors">${tags.map((t) => `<li>${esc(flavorLabel(t))}</li>`).join('')}</ul>`;
 }
 
 /** The flavor picker: one checkbox pill per word, in four groups, plus the count and the look-up link. */
@@ -1217,7 +1217,7 @@ function flavorPickerHtml(prefix) {
   const groups = FLAVOR_GROUPS.map(([group, words]) => `
       <div class="flavor-group" role="group" aria-label="${esc(group)}">
         <span class="flavor-group-name" aria-hidden="true">${esc(group)}</span>
-        <div class="pills">${words.map((w) => `<label class="pill-check"><input type="checkbox" name="flavors" value="${esc(w)}"><span>${esc(w)}</span></label>`).join('')}</div>
+        <div class="pills">${words.map((w) => `<label class="pill-check"><input type="checkbox" name="flavors" value="${esc(w)}"><span>${esc(flavorLabel(w))}</span></label>`).join('')}</div>
       </div>`).join('');
   return `
     <fieldset class="flavor-picker" id="${prefix}-flavors">

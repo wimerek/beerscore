@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { beerErrors } from '../scoring.js';
-import { FLAVORS, FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, cleanFlavors, flavorLookupUrl } from '../flavors.js';
+import { FLAVORS, FLAVOR_GROUPS, MAX_FLAVORS, beerMeta, cleanFlavors, flavorLabel, flavorLookupUrl } from '../flavors.js';
 import { fs, people, setupEnv } from './helpers.js';
 
 const app = readFileSync('app.js', 'utf8');
@@ -61,7 +61,7 @@ describe('Card 15 AC1: entry', () => {
     expect(beerErrors({ name: 'x', brewery: 'y', ibu: 'lots' })).toContain('IBU must be a whole number from 0 to 150.');
     expect(beerErrors({ name: 'x', brewery: 'y', flavors: FLAVORS.slice(0, 7) })).toContain('Pick up to 6 flavors.');
     expect(beerErrors({ name: 'x', brewery: 'y', flavors: ['juicy'] })).toContain('Pick flavors from the list.');
-    expect(beerErrors({ name: 'x', brewery: 'y', ibu: '0', flavors: ['oak'] })).toEqual([]);
+    expect(beerErrors({ name: 'x', brewery: 'y', ibu: '0', flavors: ['smoky'] })).toEqual([]);
   });
 
   test('every checked flavor is sent, not just the last', () => {
@@ -91,7 +91,7 @@ describe('Card 15 AC2: edit', () => {
 
   test('guests and strangers still can\'t edit', async () => {
     await assertFails(raw(p.guestDb, { ibu: 40 }));
-    await assertFails(raw(p.strangerDb, { flavors: ['oak'] }));
+    await assertFails(raw(p.strangerDb, { flavors: ['pine'] }));
   });
 });
 
@@ -112,7 +112,7 @@ describe('Card 15 AC3: display A', () => {
 
 describe('Card 15 AC4: the database keeps them clean', () => {
   test('accepts good values on a new beer and an edit', async () => {
-    await assertSucceeds(rawAdd(p.guestDb, { ibu: 0, flavors: ['stone fruit'] }));
+    await assertSucceeds(rawAdd(p.guestDb, { ibu: 0, flavors: ['stone-fruit'] }));
     await assertSucceeds(raw(p.derekDb, { ibu: 150, flavors: FLAVORS.slice(0, 6) }));
   });
 
@@ -124,7 +124,7 @@ describe('Card 15 AC4: the database keeps them clean', () => {
   });
 
   test('refuses more than 6 tags, unknown tags, repeats, an empty list, or a non-list', async () => {
-    for (const flavors of [FLAVORS.slice(0, 7), ['juicy'], ['oak', 'oak'], [], 'oak']) {
+    for (const flavors of [FLAVORS.slice(0, 7), ['juicy'], ['pine', 'pine'], [], 'oak']) {
       await assertFails(rawAdd(p.guestDb, { flavors }));
       await assertFails(raw(p.derekDb, { flavors }));
     }
@@ -142,7 +142,19 @@ describe('Card 15 AC5: one vocabulary', () => {
   });
 
   test('copying tags from elsewhere keeps known words only', () => {
-    expect(cleanFlavors(['Citrus', 'juicy', 'pine', 'citrus'])).toEqual(['citrus', 'pine']);
+    expect(cleanFlavors(['Citrus', 'juicy', 'pine', 'citrus', 'stone fruit'])).toEqual(['citrus', 'pine', 'stone-fruit']);
+  });
+
+  test('it is the same list as flavor_vocab in data/hunt-list.json, and every Hunt List tag is in it', () => {
+    const hunt = JSON.parse(readFileSync('data/hunt-list.json', 'utf8'));
+    expect([...hunt.flavor_vocab].sort()).toEqual([...FLAVORS].sort());
+    const tags = hunt.beers.flatMap((b) => b.flavor_tags || []);
+    expect(tags.filter((t) => !FLAVORS.includes(t))).toEqual([]);
+  });
+
+  test('"stone-fruit" reads as "stone fruit" on screen', () => {
+    expect(flavorLabel('stone-fruit')).toBe('stone fruit');
+    expect(app).toContain('${esc(flavorLabel(t))}');
   });
 });
 

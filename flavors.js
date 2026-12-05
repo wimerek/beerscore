@@ -1,13 +1,15 @@
 // Card 15: flavor tags and IBU.
-// One fixed vocabulary, shared with the Hunt List (Grok's flavor_vocab uses the same words).
+// One fixed vocabulary, the same as flavor_vocab in data/hunt-list.json (Grok's list, picked 2026-12-04).
 // firestore.rules keeps its own copy of FLAVORS; a test checks the two match.
 
 export const FLAVOR_GROUPS = [
-  ['Hops', ['citrus', 'tropical', 'pine', 'resin', 'floral', 'grassy', 'crisp']],
-  ['Fruit and sour', ['stone fruit', 'berry', 'tart', 'funky']],
-  ['Malt', ['bready', 'caramel', 'toffee', 'chocolate', 'coffee', 'roast']],
-  ['Barrel and spice', ['vanilla', 'bourbon', 'oak', 'smoke', 'spice']],
+  ['Hops', ['citrus', 'tropical', 'pine', 'resin', 'floral', 'herbal', 'crisp']],
+  ['Fruit and sour', ['stone-fruit', 'berry', 'tart', 'funky']],
+  ['Malt', ['bready', 'malty', 'caramel', 'toffee', 'roast', 'coffee', 'chocolate']],
+  ['Barrel and spice', ['vanilla', 'bourbon', 'smoky', 'spicy']],
 ];
+/** How a word reads on screen ("stone-fruit" shows as "stone fruit"). */
+export const flavorLabel = (word) => String(word).replace(/-/g, ' ');
 export const FLAVORS = FLAVOR_GROUPS.flatMap(([, words]) => words);
 export const MAX_FLAVORS = 6;
 export const IBU_MAX = 150;
@@ -32,7 +34,7 @@ export function flavorErrors(flavors) {
 
 /** Keeps known words only, once each, in vocabulary order (used when copying tags from elsewhere). */
 export function cleanFlavors(list) {
-  const set = new Set((Array.isArray(list) ? list : []).map((f) => String(f).trim().toLowerCase()));
+  const set = new Set((Array.isArray(list) ? list : []).map((f) => String(f).trim().toLowerCase().replace(/\s+/g, '-')));
   return FLAVORS.filter((f) => set.has(f)).slice(0, MAX_FLAVORS);
 }
 

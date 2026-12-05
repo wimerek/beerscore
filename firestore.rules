@@ -59,7 +59,7 @@ service cloud.firestore {
       return !('flavors' in d) || (d.flavors is list
         && d.flavors.size() >= 1 && d.flavors.size() <= 6
         && d.flavors.toSet().size() == d.flavors.size()
-        && d.flavors.hasOnly(['citrus', 'tropical', 'pine', 'resin', 'floral', 'grassy', 'crisp', 'stone fruit', 'berry', 'tart', 'funky', 'bready', 'caramel', 'toffee', 'chocolate', 'coffee', 'roast', 'vanilla', 'bourbon', 'oak', 'smoke', 'spice']));
+        && d.flavors.hasOnly(['citrus', 'tropical', 'pine', 'resin', 'floral', 'herbal', 'crisp', 'stone-fruit', 'berry', 'tart', 'funky', 'bready', 'malty', 'caramel', 'toffee', 'roast', 'coffee', 'chocolate', 'vanilla', 'bourbon', 'smoky', 'spicy']));
     }
 
     function validNewBeer(d) {
