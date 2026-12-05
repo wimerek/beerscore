@@ -43,6 +43,12 @@ export function rollDigits(text, baseDelayMs = 0, stepMs = 120) {
   });
 }
 
+/** Card 14: a score split so the ".5" can be drawn smaller: "67.5" -> { whole: '67', frac: '.5' }. */
+export function scoreParts(text) {
+  const m = String(text).match(/^(\d+)(\.\d+)$/);
+  return m ? { whole: m[1], frac: m[2] } : { whole: String(text), frac: '' };
+}
+
 /** Slider value as shown beside the label: "7", "7.5", or "–" before it's been moved. */
 export function sliderText(value, touched) {
   if (!touched) return '–';
