@@ -52,6 +52,7 @@
           <a href="#map" class="text-btn map-link" id="map-link" aria-label="Map of the beers we've rated"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg></a>
           <button type="button" class="text-btn" id="sort-btn" aria-haspopup="dialog"></button>
           <button type="button" class="text-btn" id="filter-btn" aria-haspopup="dialog"></button>
+          <a href="#styles" class="text-btn styles-link" id="styles-link" aria-label="Style Map: what each beer style means">?</a>
         </div>
       </div>
       <div id="active-filter"></div>
@@ -67,6 +68,17 @@
       <div id="map-missing"></div>
     </section>
 
+    <!-- Card 17: the Style Map -->
+    <section id="styles-page" class="styles-page" hidden aria-labelledby="styles-title">
+      <a href="#" class="back">← All beers</a>
+      <h2 id="styles-title">Style Map</h2>
+      <p class="muted styles-hint">Pinch or scroll to zoom. Tap a style.</p>
+      <div id="style-wheel" class="style-wheel"></div>
+      <ul id="style-links" class="sr-only" aria-label="All styles"></ul>
+      <p id="styles-status" class="muted"></p>
+      <div class="styles-key" aria-hidden="true"><span class="ramp-wrap"><span class="ramp-key"></span><span class="ends-key"><span>pale</span><span>amber</span><span>black</span></span></span><span class="ns-key">color not sourced</span></div>
+      <p class="styles-sources">Ranges from BJCP 2021 and Brewers Association 2026</p>
+    </section>
     <!-- Card 16: the Hunt List -->
     <section id="hunt-page" class="hunt-page" hidden aria-labelledby="hunt-title">
       <div id="hunt-top" class="hunt-top">
@@ -130,6 +142,11 @@
       <div class="pills" id="chips" role="group" aria-label="Filter"></div>
       <button type="button" class="done">Done</button>
     </div>
+  </div>
+
+  <div id="style-sheet" class="sheet style-sheet" hidden>
+    <button type="button" class="sheet-backdrop" aria-label="Close"></button>
+    <div class="sheet-panel style-card" id="style-card" role="dialog" aria-modal="true" aria-labelledby="style-card-name"></div>
   </div>
 
   <template id="rate-template">

@@ -3,10 +3,10 @@
 // They're always checked with the server (cache: 'no-cache'), so the browser's own 10-minute
 // cache can't hand back an old app.js or family.js right after a deploy.
 // The Firebase SDK files are versioned, so they're served from cache once fetched.
-const CACHE = 'beerscore-v15';
+const CACHE = 'beerscore-v16';
 const APP_FILES = [
   './', './index.html', './app.js', './style.css', './scoring.js', './listing.js', './photos.js', './data.js',
-  './family.js', './firebase-config.js', './geo.js', './ui.js', './flavors.js', './hunt.js', './data/hunt-list.json', './vendor/leaflet.markercluster-global.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-96.png',
+  './family.js', './firebase-config.js', './geo.js', './ui.js', './flavors.js', './hunt.js', './data/hunt-list.json', './styles.js', './data/beer-styles.json', './vendor/leaflet.markercluster-global.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png', './logo-96.png',
 ];
 const SDK = 'https://www.gstatic.com/firebasejs/';
 const SDK_FILES = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js']

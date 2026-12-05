@@ -10,6 +10,7 @@ import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
+import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
 import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, scoreParts, sliderText, signInErrorText } from './ui.js';
@@ -82,7 +83,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v15';
+const APP_VERSION = 'v16';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -555,6 +556,7 @@ window.addEventListener('hashchange', (ev) => {
   state.rateAfterNav = null;
   if (pageFor(from) === 'hunt' && huntRoute(from)?.view !== 'beer') state.huntBack = from; // the beer page's back link
   state.huntFrom = from;
+  state.stylesFrom = from; // card 17: closing a style card goes Back only if it came from the map
   // Card 16: an unknown Hunt List address goes to the map instead of a blank screen.
   if (pageFor(location.hash) === 'hunt' && !huntRoute(location.hash)) { location.replace('#hunt'); return; }
   state.editing = null;
@@ -571,9 +573,11 @@ function renderBeers() {
   const beer = id && state.beers.find((b) => b.id === id);
   const onMap = !beer && pageFor(location.hash) === 'map';
   const onHunt = !beer && pageFor(location.hash) === 'hunt'; // card 16
+  const onStyles = !beer && pageFor(location.hash) === 'styles'; // card 17
   document.body.classList.toggle('detail', Boolean(beer));
   document.body.classList.toggle('on-map', onMap);
   document.body.classList.toggle('on-hunt', onHunt);
+  document.body.classList.toggle('on-styles', onStyles);
   // Card 16: the bar is Beers · Rate · Hunt List; the rated-beers map belongs to Beers.
   $('#tab-beers').classList.toggle('on', !onHunt);
   $('#tab-hunt').classList.toggle('on', onHunt);
@@ -581,8 +585,14 @@ function renderBeers() {
   if (!onHunt) $('#tab-beers').setAttribute('aria-current', 'page'); else $('#tab-beers').removeAttribute('aria-current');
   $('#map-page').hidden = !onMap;
   $('#hunt-page').hidden = !onHunt;
+  $('#styles-page').hidden = !onStyles;
+  if (!onStyles) closeStyleCard(true);
   const list = $('#beers');
-  if (onHunt) {
+  if (onStyles) {
+    stopPhotos();
+    list.replaceChildren();
+    renderStyles();
+  } else if (onHunt) {
     stopPhotos();
     list.replaceChildren();
     renderHunt();
@@ -1217,6 +1227,230 @@ function rateForm(beer) {
   });
   return form;
 }
+
+// ---- Card 17: the Style Map ----
+// A zoomable wheel of beer styles from data/beer-styles.json (loaded once, the first time it opens).
+// Families sit in the middle, main styles around them, sub-styles in the outer ring; each slice is
+// filled with the beer's color. Tap a slice for its card. #styles/<id> is the card, so Back closes it.
+state.styles = null; // { data } once loaded, { error } if it couldn't be
+state.stylesLoading = null;
+state.styleHop = null;
+function loadStyles() {
+  if (!state.stylesLoading) {
+    state.stylesLoading = fetch(STYLES_FILE, { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((data) => {
+        const problems = stylesErrors(data);
+        if (problems.length) console.warn('Style Map file problems:', problems);
+        state.styles = { data };
+      })
+      .catch((e) => { console.warn("Couldn't load the Style Map:", e?.message || e); state.styles = { error: true }; state.stylesLoading = null; })
+      .finally(() => { if (pageFor(location.hash) === 'styles') renderBeers(); });
+  }
+  return state.stylesLoading;
+}
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const WHEEL = { r0: 40, r1: 82, r2: 150, r3: 182, size: 384 };
+function svgEl(tag, attrs = {}) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+}
+function arcPath(r0, r1, a0, a1) {
+  const p = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(r1, a0)} A${r1} ${r1} 0 ${large} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 ${large} 0 ${p(r0, a0)}Z`;
+}
+function radialText(text, r, a0, a1, cls) {
+  const mid = (a0 + a1) / 2;
+  const deg = (mid * 180) / Math.PI;
+  const norm = ((deg % 360) + 360) % 360;
+  const rot = norm > 90 && norm < 270 ? deg + 180 : deg;
+  const x = r * Math.cos(mid); const y = r * Math.sin(mid);
+  const t = svgEl('text', { x: x.toFixed(2), y: y.toFixed(2), class: cls, transform: `rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})`, 'dominant-baseline': 'central', 'text-anchor': 'middle' });
+  t.textContent = text;
+  return t;
+}
+function buildWheel(data) {
+  const half = WHEEL.size / 2;
+  const svg = svgEl('svg', { viewBox: `${-half} ${-half} ${WHEEL.size} ${WHEEL.size}`, class: 'wheel', role: 'img', 'aria-label': 'Beer styles wheel. Families in the middle, main styles around them, sub-styles on the outside.' });
+  const rings = { 1: [WHEEL.r0, WHEEL.r1], 2: [WHEEL.r1, WHEEL.r2], 3: [WHEEL.r2, WHEEL.r3] };
+  const labels = svgEl('g', { 'aria-hidden': 'true' });
+  for (const s of wheelSlices(data)) {
+    const [ra, rb] = rings[s.ring];
+    const cls = `slice ring${s.ring}${s.notSourced ? ' not-sourced' : ''}`;
+    svg.append(svgEl('path', { d: arcPath(ra, rb, s.a0, s.a1), fill: s.fill, class: cls, 'data-id': s.id }));
+    if (s.ring === 1) {
+      const mid = (s.a0 + s.a1) / 2; const r = (ra + rb) / 2;
+      const t = svgEl('text', { x: (r * Math.cos(mid)).toFixed(2), y: (r * Math.sin(mid)).toFixed(2), class: 'wl fam', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
+      t.textContent = s.id === 'wild-sour' ? 'SOUR' : s.name.toUpperCase();
+      labels.append(t);
+    } else {
+      labels.append(radialText(s.name, (ra + rb) / 2, s.a0, s.a1, `wl ${s.ring === 2 ? 'main' : 'sub'}${s.dark ? ' inv' : ''}`));
+    }
+  }
+  svg.append(svgEl('circle', { r: WHEEL.r0, class: 'hub' }));
+  const hub = svgEl('text', { class: 'wl hubtext', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'aria-hidden': 'true' });
+  hub.textContent = 'Beer';
+  svg.append(labels, hub);
+  return svg;
+}
+
+// Pinch, drag, scroll or double-tap to zoom, like a map. A tap (no real movement) opens a slice.
+function wheelGestures(svg) {
+  const full = WHEEL.size;
+  const view = { cx: 0, cy: 0, w: full };
+  const pts = new Map();
+  let pinch = null; let tap = null; let moved = false;
+  const apply = () => {
+    view.w = Math.max(70, Math.min(full, view.w));
+    const lim = (full - view.w) / 2;
+    view.cx = Math.max(-lim, Math.min(lim, view.cx));
+    view.cy = Math.max(-lim, Math.min(lim, view.cy));
+    svg.setAttribute('viewBox', `${(view.cx - view.w / 2).toFixed(2)} ${(view.cy - view.w / 2).toFixed(2)} ${view.w.toFixed(2)} ${view.w.toFixed(2)}`);
+    svg.classList.toggle('zoomed', view.w < full * 0.62); // sub-style names show once you zoom in
+    svg.style.setProperty('--k', (view.w / full).toFixed(3)); // labels stay the same size on screen, like a map
+  };
+  const toSvg = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect();
+    return { x: view.cx - view.w / 2 + ((clientX - r.left) / r.width) * view.w, y: view.cy - view.w / 2 + ((clientY - r.top) / r.height) * view.w };
+  };
+  const zoomAt = (clientX, clientY, factor) => {
+    const p = toSvg(clientX, clientY);
+    const w = Math.max(70, Math.min(full, view.w / factor));
+    const k = w / view.w;
+    view.cx = p.x + (view.cx - p.x) * k; view.cy = p.y + (view.cy - p.y) * k; view.w = w;
+    apply();
+  };
+  svg.addEventListener('pointerdown', (ev) => {
+    svg.setPointerCapture?.(ev.pointerId);
+    pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pts.size === 1) { tap = { x: ev.clientX, y: ev.clientY, id: ev.target?.dataset?.id || null }; moved = false; }
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; tap = null;
+    }
+  });
+  svg.addEventListener('pointermove', (ev) => {
+    const prev = pts.get(ev.pointerId);
+    if (!prev) return;
+    const now = { x: ev.clientX, y: ev.clientY };
+    pts.set(ev.pointerId, now);
+    const scale = view.w / svg.getBoundingClientRect().width;
+    if (pts.size === 1) {
+      if (tap && Math.hypot(now.x - tap.x, now.y - tap.y) > 8) moved = true;
+      if (moved) { view.cx -= (now.x - prev.x) * scale; view.cy -= (now.y - prev.y) * scale; apply(); }
+    } else if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const mx = (a.x + b.x) / 2; const my = (a.y + b.y) / 2;
+      view.cx -= (mx - pinch.mx) * scale; view.cy -= (my - pinch.my) * scale; // two fingers drag the map
+      zoomAt(mx, my, d / pinch.d); // and spread or pinch it
+      pinch.d = d; pinch.mx = mx; pinch.my = my;
+    }
+  });
+  const up = (ev) => {
+    const wasTap = tap && !moved && pts.size === 1;
+    pts.delete(ev.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (wasTap && ev.type === 'pointerup' && tap.id) location.hash = `#styles/${encodeURIComponent(tap.id)}`;
+    if (!pts.size) tap = null;
+  };
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', up);
+  svg.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomAt(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+  svg.addEventListener('dblclick', (ev) => { ev.preventDefault(); zoomAt(ev.clientX, ev.clientY, 2); });
+  apply();
+}
+
+function renderStyles() {
+  const route = stylesRoute(location.hash) || { id: null };
+  const status = $('#styles-status');
+  const box = $('#style-wheel');
+  if (!state.styles) { status.textContent = 'Loading the Style Map…'; loadStyles(); closeStyleCard(true); return; }
+  if (state.styles.error) { status.textContent = "Couldn't load the Style Map. Check your connection and try again."; closeStyleCard(true); return; }
+  status.textContent = '';
+  const { data } = state.styles;
+  if (!box.firstChild) {
+    const svg = buildWheel(data);
+    box.append(svg);
+    wheelGestures(svg);
+    // For screen readers and keyboards: every slice as a plain link.
+    const list = $('#style-links');
+    for (const s of wheelSlices(data)) {
+      const li = el('li'); const a = el('a');
+      a.href = `#styles/${encodeURIComponent(s.id)}`; a.textContent = s.ring === 1 ? `${s.name} (family)` : s.name;
+      li.append(a); list.append(li);
+    }
+  }
+  if (route.id) openStyleCard(styleCard(data, route.id));
+  else closeStyleCard(true);
+}
+
+function barHtml(b) {
+  if (b.notSourced) return `<div class="sbar"><span class="sbar-l">${esc(b.label)}</span><div class="sbar-track empty"></div><span class="sbar-n muted">${esc(NOT_SOURCED)}</span></div>`;
+  return `<div class="sbar"><span class="sbar-l">${esc(b.label)}</span>
+    <div><div class="sbar-track${b.key === 'srm' ? ' ramp' : ''}"><i style="left: ${b.pct.toFixed(1)}%"></i></div>
+    <div class="sbar-ends"><span>${esc(b.ends[0])}</span><span>${esc(b.ends[1])}</span></div></div>
+    <span class="sbar-n"><b>${esc(b.text)}</b> <span class="muted">${esc(b.range)}</span></span></div>`;
+}
+let styleCardOpener = null;
+function openStyleCard(card) {
+  const sheet = $('#style-sheet');
+  const panel = $('#style-card');
+  if (!card) { panel.innerHTML = '<p>That style isn\'t on the map.</p><button type="button" class="done">Close</button>'; }
+  else {
+    const fill = state.styles?.data && srmHex(state.styles.data.styles.find((s) => s.id === card.id)?.positions?.color_srm);
+    const hop = card.hops.find((h) => h.id === state.styleHop);
+    panel.innerHTML = `
+      <div class="sc-head">${card.line !== 'BEER FAMILY' ? `<span class="sc-cap${fill ? '' : ' not-sourced'}" style="--fill: ${fill || PAPER}" aria-hidden="true"></span>` : ''}
+        <div><h2 id="style-card-name">${esc(card.name)}</h2><p class="sc-line">${esc(card.line)}</p></div></div>
+      <p class="sc-def">${esc(card.definition)}</p>
+      ${card.distinct.length ? `<ul class="sc-distinct">${card.distinct.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+      ${card.bars.length ? `<div class="sc-bars">${card.bars.map(barHtml).join('')}</div>` : ''}
+      ${card.tags.length ? `<div class="sc-tags">${card.tags.map((t) => `<span class="sc-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+      ${card.hops.length ? `<p class="sc-hop-title">THE HOP NAME TELLS YOU THE FLAVOR</p>
+        <div class="sc-hops">${card.hops.map((h) => `<button type="button" class="sc-hop" data-hop="${esc(h.id)}" aria-pressed="${h.id === state.styleHop}">${esc(h.name)}</button>`).join('')}</div>
+        ${hop ? `<div class="sc-hop-card"><h3>${esc(hop.name)}</h3><p>${esc(hop.aroma)}</p><div class="sc-tags">${hop.tags.map((t) => `<span class="sc-tag">${esc(t)}</span>`).join('')}</div><p class="muted">${esc(hop.origin)}</p></div>` : ''}` : ''}
+      ${card.source ? `<p class="sc-source">${esc(card.source)}</p>` : ''}
+      <button type="button" class="done">Close</button>`;
+    panel.querySelectorAll('.sc-hop').forEach((b) => b.addEventListener('click', () => {
+      state.styleHop = state.styleHop === b.dataset.hop ? null : b.dataset.hop;
+      openStyleCard(card);
+      panel.querySelector(`.sc-hop[data-hop="${CSS.escape(b.dataset.hop)}"]`)?.focus();
+    }));
+  }
+  panel.querySelector('.done').addEventListener('click', () => leaveStyleCard());
+  if (sheet.hidden) {
+    styleCardOpener = document.activeElement;
+    sheet.hidden = false;
+    panel.scrollTop = 0;
+    panel.querySelector('.done').focus({ preventScroll: true });
+  }
+}
+function closeStyleCard(quiet) {
+  const sheet = $('#style-sheet');
+  if (sheet.hidden) return;
+  sheet.hidden = true;
+  state.styleHop = null;
+  if (!quiet && styleCardOpener?.isConnected) styleCardOpener.focus();
+}
+// Closing the card goes back to #styles (Back would do the same).
+function leaveStyleCard() {
+  if (state.stylesFrom === '#styles') history.back(); else location.replace('#styles');
+}
+$('#style-sheet .sheet-backdrop').addEventListener('click', () => leaveStyleCard());
+document.addEventListener('keydown', (ev) => {
+  if ($('#style-sheet').hidden) return;
+  if (ev.key === 'Escape') { leaveStyleCard(); return; }
+  if (ev.key !== 'Tab') return;
+  const items = [...$('#style-card').querySelectorAll('button')];
+  const first = items[0]; const last = items[items.length - 1];
+  if (!$('#style-card').contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+  else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+});
 
 // ---- Helpers ----
 // ---- Card 16: the Hunt List ----
