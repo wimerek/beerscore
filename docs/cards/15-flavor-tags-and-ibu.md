@@ -19,7 +19,7 @@ Every beer can carry its IBU (bitterness) and up to 6 flavor tags picked from a 
 ## 3. Decisions
 - 2026-12-05: Derek wants flavor profile and IBU in Beerscore itself, not only on the Hunt List.
 - Tags belong to the beer, not to each rater, like style and ABV. (Open: say so if you'd rather each of you tag what you taste.)
-- **Fixed vocabulary = Grok's `flavor_vocab` in `data/hunt-list.json`** (2026-12-04: Grok shipped its own 22 words, and we adopted them so all 64 Hunt List beers already match; pending Derek's confirmation):
+- **Fixed vocabulary = Grok's `flavor_vocab` in `data/hunt-list.json`** (2026-12-04: Grok shipped its own 22 words, and we adopted them so all 64 Hunt List beers already match; Derek confirmed 2026-12-04):
   - Hops: citrus, tropical, pine, resin, floral, herbal, crisp
   - Fruit and sour: stone-fruit (shown as "stone fruit"), berry, tart, funky
   - Malt: bready, malty, caramel, toffee, roast, coffee, chocolate
