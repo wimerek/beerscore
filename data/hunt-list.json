@@ -1,0 +1,2955 @@
+{
+  "data_as_of": "2026-12-04",
+  "flavor_vocab": [
+    "citrus",
+    "tropical",
+    "stone-fruit",
+    "berry",
+    "pine",
+    "resin",
+    "floral",
+    "herbal",
+    "crisp",
+    "bready",
+    "malty",
+    "caramel",
+    "toffee",
+    "roast",
+    "coffee",
+    "chocolate",
+    "vanilla",
+    "bourbon",
+    "tart",
+    "funky",
+    "smoky",
+    "spicy"
+  ],
+  "breweries": [
+    {
+      "id": "breakside",
+      "name": "Breakside Brewery",
+      "city": "Portland",
+      "state": "OR",
+      "lat": 45.534,
+      "lng": -122.6965,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-2254_77fea_hd.jpeg",
+      "website": "https://breakside.com",
+      "untappd_url": "https://untappd.com/BreaksideBrewery",
+      "independent": true,
+      "barrels": 27571,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "pfriem",
+      "name": "pFriem Family Brewers",
+      "city": "Hood River",
+      "state": "OR",
+      "lat": 45.7148,
+      "lng": -121.518,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-27320_b99c8.jpeg",
+      "website": "https://www.pfriembeer.com",
+      "untappd_url": "https://untappd.com/pfriembeer",
+      "independent": true,
+      "barrels": 49366,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "block-15",
+      "name": "Block 15 Brewing Company",
+      "city": "Corvallis",
+      "state": "OR",
+      "lat": 44.5304,
+      "lng": -123.2689,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-1735_51f87_hd.jpeg",
+      "website": "https://block15.com",
+      "untappd_url": "https://untappd.com/Block15BrewingCompany",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "deschutes",
+      "name": "Deschutes Brewery",
+      "city": "Bend",
+      "state": "OR",
+      "lat": 44.0594,
+      "lng": -121.3113,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-441_267e6_hd.jpeg",
+      "website": "http://www.deschutesbrewery.com",
+      "untappd_url": "https://untappd.com/DeschutesBrewery",
+      "independent": true,
+      "barrels": 248195,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "great-notion",
+      "name": "Great Notion Brewing",
+      "city": "Portland",
+      "state": "OR",
+      "lat": 45.5588,
+      "lng": -122.6427,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-232077_32995_hd.jpeg",
+      "website": "https://greatnotion.com",
+      "untappd_url": "https://untappd.com/GreatNotionBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "georgetown",
+      "name": "Georgetown Brewing Company",
+      "city": "Seattle",
+      "state": "WA",
+      "lat": 47.5552,
+      "lng": -122.3256,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-GeorgetownBrewingCo_1732.jpeg",
+      "website": "http://www.georgetownbeer.com/",
+      "untappd_url": "https://untappd.com/gtb",
+      "independent": true,
+      "barrels": 129584,
+      "barrels_year": 2025,
+      "inferred": []
+    },
+    {
+      "id": "fort-george",
+      "name": "Fort George Brewery",
+      "city": "Astoria",
+      "state": "OR",
+      "lat": 46.1884,
+      "lng": -123.8275,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-2440_ec535_hd.jpeg",
+      "website": "https://fortgeorgebrewery.com",
+      "untappd_url": "https://untappd.com/FortGeorgeBrewery",
+      "independent": true,
+      "barrels": 34343,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "fremont",
+      "name": "Fremont Brewing",
+      "city": "Seattle",
+      "state": "WA",
+      "lat": 47.649,
+      "lng": -122.3445,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-1508_eab8b_hd.jpeg",
+      "website": "https://www.fremontbrewing.com",
+      "untappd_url": "https://untappd.com/fremontbrewing",
+      "independent": true,
+      "barrels": 41234,
+      "barrels_year": 2025,
+      "inferred": []
+    },
+    {
+      "id": "boneyard",
+      "name": "Boneyard Beer",
+      "city": "Bend",
+      "state": "OR",
+      "lat": 44.0691,
+      "lng": -121.3062,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-6036_b59e6.jpeg",
+      "website": "http://www.boneyardbeer.com",
+      "untappd_url": "https://untappd.com/BoneyardBeer",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "ninkasi",
+      "name": "Ninkasi Brewing Company",
+      "city": "Eugene",
+      "state": "OR",
+      "lat": 44.057,
+      "lng": -123.1098,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-2840_ccfef.jpeg",
+      "website": "https://ninkasibrewing.com",
+      "untappd_url": "https://untappd.com/NinkasiBrewingCompany",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "crux",
+      "name": "Crux Fermentation Project",
+      "city": "Bend",
+      "state": "OR",
+      "lat": 44.0508,
+      "lng": -121.3079,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-33862_9b298_hd.jpeg",
+      "website": "http://cruxfermentation.com",
+      "untappd_url": "https://untappd.com/CruxFermentationProject",
+      "independent": true,
+      "barrels": 19307,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "chuckanut",
+      "name": "Chuckanut Brewery",
+      "city": "Burlington",
+      "state": "WA",
+      "lat": 48.4733,
+      "lng": -122.4119,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-8053_563cf.jpeg",
+      "website": "http://chuckanutbrewery.com",
+      "untappd_url": "https://untappd.com/ChuckanutBrewery",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "mother-earth",
+      "name": "Mother Earth Brewing Company",
+      "city": "Nampa",
+      "state": "ID",
+      "lat": 43.5957,
+      "lng": -116.5619,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-5092_b0a8b.jpeg",
+      "website": "https://www.motherearthbrewco.com",
+      "untappd_url": "https://untappd.com/MotherEarthBrewCo",
+      "independent": true,
+      "barrels": 10125,
+      "barrels_year": 2018,
+      "inferred": []
+    },
+    {
+      "id": "pelican",
+      "name": "Pelican Brewing Company",
+      "city": "Pacific City",
+      "state": "OR",
+      "lat": 45.2152,
+      "lng": -123.9705,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-2130_c2d45.jpeg",
+      "website": "http://www.pelicanbrewing.com",
+      "untappd_url": "https://untappd.com/PelicanBrewing",
+      "independent": true,
+      "barrels": 34596,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "iron-horse",
+      "name": "Iron Horse Brewery",
+      "city": "Ellensburg",
+      "state": "WA",
+      "lat": 46.9957,
+      "lng": -120.5485,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-3206_ce9d1.jpeg",
+      "website": "http://www.ironhorsebrewery.com/",
+      "untappd_url": "https://untappd.com/IronHorseBrewery",
+      "independent": true,
+      "barrels": 15861,
+      "barrels_year": 2023,
+      "inferred": []
+    },
+    {
+      "id": "reubens",
+      "name": "Reuben's Brews",
+      "city": "Seattle",
+      "state": "WA",
+      "lat": 47.6654,
+      "lng": -122.3732,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-36289_53dd2.jpeg",
+      "website": "http://www.reubensbrews.com",
+      "untappd_url": "https://untappd.com/ReubensBrews",
+      "independent": true,
+      "barrels": 25643,
+      "barrels_year": 2023,
+      "inferred": []
+    },
+    {
+      "id": "bale-breaker",
+      "name": "Bale Breaker Brewing Company",
+      "city": "Yakima",
+      "state": "WA",
+      "lat": 46.577,
+      "lng": -120.4353,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-41495_1df74.jpeg",
+      "website": "http://www.balebreaker.com",
+      "untappd_url": "https://untappd.com/BaleBreakerBrewing",
+      "independent": true,
+      "barrels": 23537.9,
+      "barrels_year": 2025,
+      "inferred": []
+    },
+    {
+      "id": "no-li",
+      "name": "No-Li Brewing",
+      "city": "Spokane",
+      "state": "WA",
+      "lat": 47.6628,
+      "lng": -117.3943,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-5128_bb0da_hd.jpeg",
+      "website": "https://www.nolibrewhouse.com",
+      "untappd_url": "https://untappd.com/NoLiBrewhouse",
+      "independent": true,
+      "barrels": 20054,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "ecliptic",
+      "name": "Ecliptic Brewing",
+      "city": "Portland",
+      "state": "OR",
+      "lat": 45.5474,
+      "lng": -122.6751,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-EclipticBrewing_59352_caeb0.jpeg",
+      "website": "http://www.eclipticbrewing.com",
+      "untappd_url": "https://untappd.com/EclipticBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "black-raven",
+      "name": "Black Raven Brewing",
+      "city": "Woodinville",
+      "state": "WA",
+      "lat": 47.7428,
+      "lng": -122.1578,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-7484_3abf9_hd.jpeg",
+      "website": "http://www.blackravenbrewing.com",
+      "untappd_url": "https://untappd.com/BlackRavenBrewingCompany",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "mac-and-jacks",
+      "name": "Mac & Jack's Brewing Company",
+      "city": "Bremerton",
+      "state": "WA",
+      "lat": 47.5616,
+      "lng": -122.678,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-1688_98550_hd.jpeg",
+      "website": "http://www.macandjacks.com",
+      "untappd_url": "https://untappd.com/MacJacksBrewingCompany",
+      "independent": true,
+      "barrels": 23541,
+      "barrels_year": 2025,
+      "inferred": [
+        "lat",
+        "lng"
+      ]
+    },
+    {
+      "id": "silver-city",
+      "name": "Silver City Brewery",
+      "city": "Bremerton",
+      "state": "WA",
+      "lat": 47.5616,
+      "lng": -122.678,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-6333_669dc.jpeg",
+      "website": "http://silvercity.beer",
+      "untappd_url": "https://untappd.com/SilverCityBrewery",
+      "independent": true,
+      "barrels": 15198,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "icicle",
+      "name": "Icicle Brewing Company",
+      "city": "Leavenworth",
+      "state": "WA",
+      "lat": 47.5962,
+      "lng": -120.6597,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-13559_59b35_hd.jpeg",
+      "website": "http://www.iciclebrewing.com/",
+      "untappd_url": "https://untappd.com/IcicleBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "kulshan",
+      "name": "Kulshan Brewing Company",
+      "city": "Bellingham",
+      "state": "WA",
+      "lat": 48.7602,
+      "lng": -122.4646,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-26654_a13a4_hd.jpeg",
+      "website": "http://kulshanbrewingcompany.com/",
+      "untappd_url": "https://untappd.com/KulshanBrewingCompany",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "stoup",
+      "name": "Stoup Brewing",
+      "city": "Seattle",
+      "state": "WA",
+      "lat": 47.6666,
+      "lng": -122.3712,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-86196_5ceb9_hd.jpeg",
+      "website": "https://www.stoupbrewing.com",
+      "untappd_url": "https://untappd.com/StoupBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "buoy",
+      "name": "Buoy Beer Company",
+      "city": "Astoria",
+      "state": "OR",
+      "lat": 46.1883,
+      "lng": -123.829,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-109792_0b89b.jpeg",
+      "website": "http://www.buoybeer.com/",
+      "untappd_url": "https://untappd.com/BuoyBeer",
+      "independent": true,
+      "barrels": 18497,
+      "barrels_year": 2024,
+      "inferred": []
+    },
+    {
+      "id": "sockeye",
+      "name": "Sockeye Brewing",
+      "city": "Boise",
+      "state": "ID",
+      "lat": 43.6206,
+      "lng": -116.3384,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-3276_58039_hd.jpeg",
+      "website": "http://www.sockeyebrew.com/",
+      "untappd_url": "https://untappd.com/SockeyeBrew",
+      "independent": true,
+      "barrels": 9900,
+      "barrels_year": 2018,
+      "inferred": []
+    },
+    {
+      "id": "boise-brewing",
+      "name": "Boise Brewing",
+      "city": "Boise",
+      "state": "ID",
+      "lat": 43.6118,
+      "lng": -116.2031,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-31565_b4ed0.jpeg",
+      "website": "http://www.boisebrewing.com",
+      "untappd_url": "https://untappd.com/BoiseBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "payette",
+      "name": "Payette Brewing Company",
+      "city": "Boise",
+      "state": "ID",
+      "lat": 43.6133,
+      "lng": -116.2154,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-2936_6ad89_hd.jpeg",
+      "website": "http://www.payettebrewing.com",
+      "untappd_url": "https://untappd.com/PayetteBrewing",
+      "independent": true,
+      "barrels": 8200,
+      "barrels_year": 2018,
+      "inferred": []
+    },
+    {
+      "id": "grand-teton",
+      "name": "Grand Teton Brewing",
+      "city": "Victor",
+      "state": "ID",
+      "lat": 43.5925,
+      "lng": -111.1021,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-3284_bc051.jpeg",
+      "website": "http://grandtetonbrewing.com",
+      "untappd_url": "https://untappd.com/GrandTetonBrewingCo",
+      "independent": true,
+      "barrels": 8000,
+      "barrels_year": 2018,
+      "inferred": [
+        "lat",
+        "lng"
+      ]
+    },
+    {
+      "id": "holy-mountain",
+      "name": "Holy Mountain Brewing",
+      "city": "Seattle",
+      "state": "WA",
+      "lat": 47.6308,
+      "lng": -122.3746,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-161632_c21c8.jpeg",
+      "website": "https://holymountainbrewing.com",
+      "untappd_url": "https://untappd.com/HolyMountainBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "de-garde",
+      "name": "de Garde Brewing",
+      "city": "Tillamook",
+      "state": "OR",
+      "lat": 45.4573,
+      "lng": -123.8454,
+      "logo": "https://assets.untappd.com/site/brewery_logos/brewery-64039_65d26.jpeg",
+      "website": "https://degardebrewing.com",
+      "untappd_url": "https://untappd.com/deGardeBrewing",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    },
+    {
+      "id": "ale-apothecary",
+      "name": "The Ale Apothecary",
+      "city": "Redmond",
+      "state": "OR",
+      "lat": 44.2726,
+      "lng": -121.1739,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-34373_c502a_hd.jpeg",
+      "website": "https://thealeapothecary.com",
+      "untappd_url": "https://untappd.com/TheAleApothecary",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": [
+        "lat",
+        "lng"
+      ]
+    },
+    {
+      "id": "trap-door",
+      "name": "Trap Door Brewing",
+      "city": "Washougal",
+      "state": "WA",
+      "lat": 45.5783,
+      "lng": -122.352,
+      "logo": "https://assets.untappd.com/site/brewery_logos_hd/brewery-232482_156bf_hd.jpeg",
+      "website": "https://www.trapdoorbrewing.com",
+      "untappd_url": "https://untappd.com/TrapDoorBrewingCo",
+      "independent": true,
+      "barrels": null,
+      "barrels_year": null,
+      "inferred": []
+    }
+  ],
+  "beers": [
+    {
+      "id": "breakside-ipa",
+      "name": "Breakside IPA",
+      "brewery_id": "breakside",
+      "list": "flagship",
+      "rank": 1,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.8,
+      "ibu": 73,
+      "flavor_tags": [
+        "pine",
+        "citrus",
+        "tropical"
+      ],
+      "untappd_score": 3.93,
+      "untappd_count": 49274,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Great American Beer Festival",
+          "year": 2026
+        }
+      ],
+      "description": "Classic craft beer of the Pacific Northwest. Notes of evergreen, citrus and tropical fruit.",
+      "source_url": "https://untappd.com/b/breakside-brewery-breakside-ipa/15479",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "georgetown-bodhizafa-india-pale-ale",
+        "stoup-fresh-hop-fiend",
+        "grand-teton-teton-range-juicy-ipa"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "inferred": []
+    },
+    {
+      "id": "pfriem-ipa",
+      "name": "IPA",
+      "brewery_id": "pfriem",
+      "list": "flagship",
+      "rank": 2,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.8,
+      "ibu": 65,
+      "flavor_tags": [
+        "pine",
+        "citrus",
+        "tropical",
+        "malty"
+      ],
+      "untappd_score": 3.93,
+      "untappd_count": 35064,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Piney aroma, big hops, huge citrus, and candy-like malt.",
+      "source_url": "https://untappd.com/b/pfriem-family-brewers-ipa/202179",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "reubens-crikey-ipa",
+        "breakside-ipa",
+        "stoup-fresh-hop-fiend"
+      ],
+      "step_up": "georgetown-bodhizafa-india-pale-ale",
+      "inferred": []
+    },
+    {
+      "id": "block-15-sticky-hands",
+      "name": "Sticky Hands",
+      "brewery_id": "block-15",
+      "list": "flagship",
+      "rank": 3,
+      "style": "IPA - Imperial / Double",
+      "style_family": "IPA",
+      "abv": 8.1,
+      "ibu": 110,
+      "flavor_tags": [
+        "resin",
+        "pine",
+        "citrus"
+      ],
+      "untappd_score": 4.14,
+      "untappd_count": 29374,
+      "ba_score": 96,
+      "ba_count": 536,
+      "awards": [
+        {
+          "medal": "silver",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Our 8.10% Hop Experience Ale showcases a luscious balance of hop character and drinkability.",
+      "source_url": "https://untappd.com/b/block-15-brewing-company-sticky-hands/303588",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "boise-brewing-hip-check-ipa",
+        "stoup-fresh-hop-fiend",
+        "black-raven-wisdom-seeker"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "deschutes-fresh-squeezed-ipa",
+      "name": "Fresh Squeezed IPA",
+      "brewery_id": "deschutes",
+      "list": "flagship",
+      "rank": 4,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.4,
+      "ibu": 50,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "crisp"
+      ],
+      "untappd_score": 3.9,
+      "untappd_count": 395238,
+      "ba_score": 94,
+      "ba_count": 5789,
+      "awards": [],
+      "description": "Perfectly crushable and balanced with bright citrus and tropical fruit notes from Citra and Mosaic hops.",
+      "source_url": "https://untappd.com/b/deschutes-brewery-fresh-squeezed/59622",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "silver-city-tropic-haze-india-pale-ale",
+        "boneyard-rpm-ipa",
+        "stoup-citra-ipa"
+      ],
+      "step_up": "payette-recoil-ipa",
+      "inferred": []
+    },
+    {
+      "id": "pfriem-pilsner",
+      "name": "Pilsner",
+      "brewery_id": "pfriem",
+      "list": "flagship",
+      "rank": 5,
+      "style": "Pilsner - German",
+      "style_family": "Lager/Pils",
+      "abv": 4.9,
+      "ibu": 35,
+      "flavor_tags": [
+        "crisp",
+        "floral",
+        "herbal"
+      ],
+      "untappd_score": 3.74,
+      "untappd_count": 27708,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        },
+        {
+          "medal": "gold",
+          "competition": "World Beer Cup",
+          "year": 2024
+        }
+      ],
+      "description": "Aroma of fresh grass and flowers and a touch of honey, with a crisp and snappy finish.",
+      "source_url": "https://untappd.com/b/pfriem-family-brewers-pilsner/355980",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "icicle-premium-pilsner",
+        "chuckanut-pilsner"
+      ],
+      "step_up": null,
+      "inferred": []
+    },
+    {
+      "id": "great-notion-ripe",
+      "name": "Ripe",
+      "brewery_id": "great-notion",
+      "list": "flagship",
+      "rank": 6,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": 55,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "herbal"
+      ],
+      "untappd_score": 4.19,
+      "untappd_count": 40892,
+      "ba_score": 95,
+      "ba_count": 278,
+      "awards": [],
+      "description": "All-Citra hazy IPA, easy drinking and very juicy with red grapefruit and tangerine flavors, plus mango and papaya accents.",
+      "source_url": "https://untappd.com/b/great-notion-brewing-ripe-ipa/1382546",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "fort-george-magnetic-fields",
+        "trap-door-fresher-than-fresh",
+        "fremont-lush-ipa"
+      ],
+      "step_up": "fremont-lush-ipa",
+      "inferred": []
+    },
+    {
+      "id": "georgetown-bodhizafa-india-pale-ale",
+      "name": "Bodhizafa India Pale Ale",
+      "brewery_id": "georgetown",
+      "list": "flagship",
+      "rank": 7,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.9,
+      "ibu": 80,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "pine"
+      ],
+      "untappd_score": 3.95,
+      "untappd_count": 61355,
+      "ba_score": 93,
+      "ba_count": 307,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Great American Beer Festival",
+          "year": 2016
+        }
+      ],
+      "description": "This IPA gets its light silky texture from rolled oats. The flavor and aroma both express mandarin and citrus all around.",
+      "source_url": "https://untappd.com/b/georgetown-brewing-company-bodhizafa/1094728",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-fresh-hop-fiend",
+        "breakside-ipa",
+        "grand-teton-teton-range-juicy-ipa"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "deschutes-black-butte-porter",
+      "name": "Black Butte Porter",
+      "brewery_id": "deschutes",
+      "list": "flagship",
+      "rank": 8,
+      "style": "Porter - American",
+      "style_family": "Dark",
+      "abv": 5.5,
+      "ibu": 30,
+      "flavor_tags": [
+        "chocolate",
+        "coffee",
+        "roast"
+      ],
+      "untappd_score": 3.81,
+      "untappd_count": 242205,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "This is the beer that started it all. A delicate, creamy mouthfeel contrasts with layered depth revealing distinctive chocolate and coffee notes. Dark and rich, yet easy to drink.",
+      "source_url": "https://untappd.com/b/deschutes-brewery-black-butte-porter/2025",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-robust-porter",
+        "sockeye-powerhouse-porter",
+        "pelican-tsunami"
+      ],
+      "step_up": "stoup-robust-porter",
+      "inferred": []
+    },
+    {
+      "id": "fort-george-cavatica-stout",
+      "name": "Cavatica Stout",
+      "brewery_id": "fort-george",
+      "list": "flagship",
+      "rank": 9,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Dark",
+      "abv": 8.8,
+      "ibu": 30,
+      "flavor_tags": [
+        "roast",
+        "malty",
+        "chocolate"
+      ],
+      "untappd_score": 3.91,
+      "untappd_count": 21735,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "silver",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "A strapping American Double Stout with a sweet undertow and addictive hint of roasty goodness.",
+      "source_url": "https://untappd.com/b/fort-george-brewery-cavatica-stout/100285",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-robust-porter",
+        "deschutes-black-butte-porter",
+        "pelican-tsunami"
+      ],
+      "step_up": "grand-teton-black-cauldron",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "fremont-lush-ipa",
+      "name": "Lush IPA",
+      "brewery_id": "fremont",
+      "list": "flagship",
+      "rank": 10,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": 80,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "herbal",
+        "bready"
+      ],
+      "untappd_score": 3.89,
+      "untappd_count": 64181,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "World Beer Championships",
+          "year": 2023
+        },
+        {
+          "medal": "silver",
+          "competition": "Washington Beer Awards",
+          "year": 2022
+        },
+        {
+          "medal": "bronze",
+          "competition": "Brussels Beer Challenge",
+          "year": 2022
+        },
+        {
+          "medal": "gold",
+          "competition": "World Beer Championships",
+          "year": 2022
+        },
+        {
+          "medal": "gold",
+          "competition": "Brussels Beer Challenge",
+          "year": 2021
+        }
+      ],
+      "description": "Brewed with a hand-selected blend of malts and lush, tropical hops reminiscent of lime, mango, and guava, on a toasted biscuit backbone.",
+      "source_url": "https://untappd.com/b/fremont-brewing-lush-ipa/1854869",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "georgetown-bodhizafa-india-pale-ale",
+        "great-notion-ripe",
+        "breakside-ipa"
+      ],
+      "step_up": "black-raven-wisdom-seeker",
+      "inferred": []
+    },
+    {
+      "id": "boneyard-hop-venom",
+      "name": "Hop Venom",
+      "brewery_id": "boneyard",
+      "list": "flagship",
+      "rank": 11,
+      "style": "IPA - Imperial / Double",
+      "style_family": "IPA",
+      "abv": 9.0,
+      "ibu": 55,
+      "flavor_tags": [
+        "malty",
+        "resin",
+        "pine"
+      ],
+      "untappd_score": 4.09,
+      "untappd_count": 32404,
+      "ba_score": 98,
+      "ba_count": 1080,
+      "awards": [],
+      "description": "A classic West Coast imperial IPA, it’s big and malty, yet surprisingly balanced.",
+      "source_url": "https://untappd.com/b/boneyard-beer-hop-venom/43219",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "pfriem-ipa",
+        "block-15-sticky-hands",
+        "black-raven-trickster-ipa"
+      ],
+      "step_up": "crux-half-hitch",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "boneyard-rpm-ipa",
+      "name": "RPM IPA",
+      "brewery_id": "boneyard",
+      "list": "flagship",
+      "rank": 12,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 45,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "crisp"
+      ],
+      "untappd_score": 3.94,
+      "untappd_count": 69860,
+      "ba_score": 96,
+      "ba_count": 1042,
+      "awards": [],
+      "description": "Boneyard's flagship beer is pale in color with pineapple and citrus notes.",
+      "source_url": "https://untappd.com/b/boneyard-beer-rpm-ipa/29293",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "deschutes-fresh-squeezed-ipa",
+        "silver-city-tropic-haze-india-pale-ale",
+        "trap-door-fresher-than-fresh"
+      ],
+      "step_up": "payette-recoil-ipa",
+      "inferred": []
+    },
+    {
+      "id": "ninkasi-tricerahops-double-ipa",
+      "name": "Tricerahops Double IPA",
+      "brewery_id": "ninkasi",
+      "list": "flagship",
+      "rank": 13,
+      "style": "IPA - Imperial / Double",
+      "style_family": "IPA",
+      "abv": 8.0,
+      "ibu": 84,
+      "flavor_tags": [
+        "floral",
+        "citrus",
+        "resin"
+      ],
+      "untappd_score": 3.89,
+      "untappd_count": 87439,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "An incredibly bold yet balanced Double IPA that boasts floral, citrus, and resin hop notes.",
+      "source_url": "https://untappd.com/b/ninkasi-brewing-company-tricerahops/6412",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "kulshan-bastard-kat-ipa",
+        "bale-breaker-topcutter-ipa",
+        "georgetown-lucille-india-pale-ale"
+      ],
+      "step_up": "crux-half-hitch",
+      "inferred": []
+    },
+    {
+      "id": "crux-half-hitch",
+      "name": "Half Hitch",
+      "brewery_id": "crux",
+      "list": "flagship",
+      "rank": 14,
+      "style": "IPA - Imperial / Double",
+      "style_family": "IPA",
+      "abv": 9.5,
+      "ibu": 80,
+      "flavor_tags": [
+        "floral",
+        "tropical",
+        "stone-fruit",
+        "citrus"
+      ],
+      "untappd_score": 4.07,
+      "untappd_count": 28088,
+      "ba_score": 93,
+      "ba_count": 528,
+      "awards": [],
+      "description": "Hops climb up twine that’s just loosely tied to the trellis with a half hitch knot—and this Imperial IPA is just loosely tied to tradition. The Mosaic hop imparts surprisingly floral aromas instead of the more expected grapefruit-y notes.",
+      "source_url": "https://untappd.com/b/crux-fermentation-project-half-hitch/537886",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ecliptic-phaser-hazy-ipa",
+        "ninkasi-tricerahops-double-ipa",
+        "trap-door-fresher-than-fresh"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "inferred": []
+    },
+    {
+      "id": "breakside-wanderlust-ipa",
+      "name": "Wanderlust IPA",
+      "brewery_id": "breakside",
+      "list": "flagship",
+      "rank": 15,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 64,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "resin"
+      ],
+      "untappd_score": 3.89,
+      "untappd_count": 62276,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Made with Mosaic, Summit, Simcoe, Cascade, and Amarillo hops, it is bright golden in color and has intense tropical, dank, and grapefruit notes. By keeping the malt profile as light as possible, the interplay of hop flavors can really shine.",
+      "source_url": "https://untappd.com/b/breakside-brewery-wanderlust/471505",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "deschutes-fresh-squeezed-ipa",
+        "ecliptic-phaser-hazy-ipa",
+        "pfriem-ipa"
+      ],
+      "step_up": "georgetown-bodhizafa-india-pale-ale",
+      "inferred": []
+    },
+    {
+      "id": "chuckanut-pilsner",
+      "name": "Chuckanut Pilsner",
+      "brewery_id": "chuckanut",
+      "list": "flagship",
+      "rank": 16,
+      "style": "Pilsner - Other",
+      "style_family": "Lager/Pils",
+      "abv": 5.0,
+      "ibu": 23,
+      "flavor_tags": [
+        "crisp",
+        "floral",
+        "bready"
+      ],
+      "untappd_score": 3.65,
+      "untappd_count": 11955,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Chuckanut Bohemian-Style Pilsner is crisp, delicate, and deeply flavorful.",
+      "source_url": "https://untappd.com/b/chuckanut-brewery-pilsner/36196",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "icicle-premium-pilsner",
+        "pfriem-pilsner"
+      ],
+      "step_up": null,
+      "inferred": []
+    },
+    {
+      "id": "mother-earth-cali-creamin",
+      "name": "Cali Creamin’",
+      "brewery_id": "mother-earth",
+      "list": "flagship",
+      "rank": 17,
+      "style": "Cream Ale",
+      "style_family": "Pale/Session",
+      "abv": 5.0,
+      "ibu": 18,
+      "flavor_tags": [
+        "vanilla",
+        "crisp",
+        "malty"
+      ],
+      "untappd_score": 3.79,
+      "untappd_count": 95187,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Our flagship offering is golden to pale in color, with low bitterness, medium body, and a white head. Our Cream Ale has redefined the category and made a classic style cool again. We use a bit of Madagascar Vanilla Bean to give it that “Cream Soda” kick.",
+      "source_url": "https://untappd.com/b/mother-earth-brewing-company-cali-creamin/79053",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "payette-sofa-king-sunny-hazy-pale-ale",
+        "bale-breaker-field-41-yakima-pale-ale"
+      ],
+      "step_up": "fremont-cowiche-canyon-fresh-hop-ale",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "fremont-dark-star",
+      "name": "Dark Star",
+      "brewery_id": "fremont",
+      "list": "flagship",
+      "rank": 18,
+      "style": "Stout - Imperial / Double Oatmeal",
+      "style_family": "Dark",
+      "abv": 8.0,
+      "ibu": 50,
+      "flavor_tags": [
+        "roast",
+        "chocolate",
+        "coffee",
+        "bready",
+        "spicy"
+      ],
+      "untappd_score": 3.92,
+      "untappd_count": 44293,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Roasty, chocolate tones swirled with oatmeal smoothness and dark as the night.",
+      "source_url": "https://untappd.com/b/fremont-brewing-dark-star/27277",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-robust-porter",
+        "grand-teton-black-cauldron",
+        "deschutes-black-butte-porter"
+      ],
+      "step_up": "grand-teton-black-cauldron",
+      "inferred": []
+    },
+    {
+      "id": "pelican-tsunami",
+      "name": "Tsunami",
+      "brewery_id": "pelican",
+      "list": "flagship",
+      "rank": 19,
+      "style": "Stout - Foreign / Export",
+      "style_family": "Dark",
+      "abv": 7.0,
+      "ibu": 45,
+      "flavor_tags": [
+        "chocolate",
+        "coffee",
+        "malty"
+      ],
+      "untappd_score": 3.77,
+      "untappd_count": 20911,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Opaque black with a dense creamy head, dark chocolate malt flavor, cappuccino-like aroma and a round, clean, velvety finish.",
+      "source_url": "https://untappd.com/b/pelican-brewing-company-tsunami/7940",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-robust-porter",
+        "deschutes-black-butte-porter",
+        "fort-george-cavatica-stout"
+      ],
+      "step_up": "fort-george-cavatica-stout",
+      "inferred": []
+    },
+    {
+      "id": "iron-horse-quilters-irish-death",
+      "name": "Quilter's Irish Death",
+      "brewery_id": "iron-horse",
+      "list": "flagship",
+      "rank": 20,
+      "style": "Strong Ale - Other",
+      "style_family": "Dark",
+      "abv": 7.8,
+      "ibu": 12,
+      "flavor_tags": [
+        "malty",
+        "caramel",
+        "toffee"
+      ],
+      "untappd_score": 3.9,
+      "untappd_count": 42858,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "A dark, smooth ale: malt focused, dark in color, deep in taste.",
+      "source_url": "https://untappd.com/b/iron-horse-brewery-quilter-s-irish-death/8848",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "fort-george-cavatica-stout",
+        "pelican-tsunami",
+        "stoup-robust-porter"
+      ],
+      "step_up": "fort-george-cavatica-stout",
+      "inferred": [
+        "flavor_tags",
+        "style_family"
+      ]
+    },
+    {
+      "id": "fort-george-magnetic-fields",
+      "name": "Magnetic Fields",
+      "brewery_id": "fort-george",
+      "list": "flagship",
+      "rank": 21,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": null,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "berry"
+      ],
+      "untappd_score": 4.11,
+      "untappd_count": 11578,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "A constantly evolving Hazy IPA; bright, light and hazy with a sweet silky finish.",
+      "source_url": "https://untappd.com/b/fort-george-brewery-magnetic-fields/3606449",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "trap-door-fresher-than-fresh",
+        "great-notion-ripe",
+        "stoup-fresh-hop-fiend"
+      ],
+      "step_up": "crux-half-hitch",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "ninkasi-total-domination-nw-ipa",
+      "name": "Total Domination NW IPA",
+      "brewery_id": "ninkasi",
+      "list": "flagship",
+      "rank": 22,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": 81,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "pine",
+        "crisp"
+      ],
+      "untappd_score": 3.73,
+      "untappd_count": 93155,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "A bold remix of the original recipe: lighter in shade and body, less bitter, more aroma, with a bone-dry finish. Tasting notes: citrus, tropical fruit, pine.",
+      "source_url": "https://untappd.com/b/ninkasi-brewing-company-total-domination/6274",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "payette-recoil-ipa",
+        "grand-teton-teton-range-juicy-ipa",
+        "ecliptic-starburst-ipa"
+      ],
+      "step_up": "boise-brewing-hip-check-ipa",
+      "inferred": []
+    },
+    {
+      "id": "reubens-hazealicious-ipa",
+      "name": "Hazealicious IPA",
+      "brewery_id": "reubens",
+      "list": "flagship",
+      "rank": 23,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 6.0,
+      "ibu": 45,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "malty"
+      ],
+      "untappd_score": 3.86,
+      "untappd_count": 22844,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "World Beer Cup",
+          "year": 2022
+        }
+      ],
+      "description": "2022 World Beer Cup Gold Medal Winner. Hazealicious IPA is juicy, with a soft bitterness, providing a perfect balance for a hazy IPA. Tropical aromas, particularly kiwi and passionfruit, come from a bold blend of Citra, Strata, and Mosaic hops.",
+      "source_url": "https://untappd.com/b/reuben-s-brews-hazealicious/2804050",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "pfriem-ipa",
+        "ecliptic-phaser-hazy-ipa",
+        "stoup-citra-ipa"
+      ],
+      "step_up": "pfriem-ipa",
+      "inferred": []
+    },
+    {
+      "id": "bale-breaker-topcutter-ipa",
+      "name": "Topcutter IPA",
+      "brewery_id": "bale-breaker",
+      "list": "flagship",
+      "rank": 24,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.8,
+      "ibu": 70,
+      "flavor_tags": [
+        "citrus",
+        "floral",
+        "pine"
+      ],
+      "untappd_score": 3.87,
+      "untappd_count": 35628,
+      "ba_score": 93,
+      "ba_count": 509,
+      "awards": [],
+      "description": "Our flagship IPA is a well-balanced yet aggressive West Coast IPA that showcases Yakima Valley hops at their finest. Late additions of Simcoe®, Citra®, and Mosaic® give this beer its complex citrus, fruity, and floral aroma and flavor.",
+      "source_url": "https://untappd.com/b/bale-breaker-brewing-company-topcutter-ipa/240644",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "kulshan-bastard-kat-ipa",
+        "georgetown-lucille-india-pale-ale",
+        "breakside-ipa"
+      ],
+      "step_up": "georgetown-lucille-india-pale-ale",
+      "inferred": []
+    },
+    {
+      "id": "georgetown-lucille-india-pale-ale",
+      "name": "Lucille India Pale Ale",
+      "brewery_id": "georgetown",
+      "list": "flagship",
+      "rank": 25,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": 85,
+      "flavor_tags": [
+        "floral",
+        "citrus",
+        "pine",
+        "berry"
+      ],
+      "untappd_score": 3.85,
+      "untappd_count": 36201,
+      "ba_score": 92,
+      "ba_count": 387,
+      "awards": [],
+      "description": "Floral, citrusy and awesome. Anything so innocent and built like that just gotta be named Lucille.",
+      "source_url": "https://untappd.com/b/georgetown-brewing-company-lucille/8812",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "bale-breaker-topcutter-ipa",
+        "kulshan-bastard-kat-ipa",
+        "ninkasi-tricerahops-double-ipa"
+      ],
+      "step_up": "ninkasi-tricerahops-double-ipa",
+      "inferred": []
+    },
+    {
+      "id": "no-li-born-and-raised-ipa",
+      "name": "Born & Raised IPA",
+      "brewery_id": "no-li",
+      "list": "flagship",
+      "rank": 26,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": 45,
+      "flavor_tags": [
+        "caramel",
+        "citrus",
+        "pine",
+        "herbal",
+        "malty"
+      ],
+      "untappd_score": 3.66,
+      "untappd_count": 23870,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "New York International Beer Competition",
+          "year": 2024
+        },
+        {
+          "medal": "bronze",
+          "competition": "German International Beer Competition",
+          "year": 2024
+        },
+        {
+          "medal": "silver",
+          "competition": "Asian International Beer Competition",
+          "year": 2023
+        },
+        {
+          "medal": "gold",
+          "competition": "Brussels Beer Challenge",
+          "year": 2020
+        }
+      ],
+      "description": "This big, bold copper-colored ale showcases Munich and Crystal malts; Chinook and Cascade provide citrus and piney flavors, while Northern Brewer adds a hint of mint.",
+      "source_url": "https://untappd.com/b/no-li-brewhouse-born-and-raised/25437",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "reubens-crikey-ipa",
+        "black-raven-trickster-ipa",
+        "grand-teton-teton-range-juicy-ipa"
+      ],
+      "step_up": "buoy-ipa",
+      "inferred": []
+    },
+    {
+      "id": "mother-earth-boo-koo-ipa",
+      "name": "Boo Koo IPA",
+      "brewery_id": "mother-earth",
+      "list": "flagship",
+      "rank": 27,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 65,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "stone-fruit",
+        "crisp"
+      ],
+      "untappd_score": 3.78,
+      "untappd_count": 50158,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "In a sea of offerings, our most popular IPA stands out as one of the finest examples of a West Coast-style beer: Bursting with flavor and aroma, finished dry, and most importantly hop-forward.",
+      "source_url": "https://untappd.com/b/mother-earth-brewing-company-boo-koo/585609",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ecliptic-starburst-ipa",
+        "ninkasi-total-domination-nw-ipa",
+        "black-raven-trickster-ipa"
+      ],
+      "step_up": "ecliptic-starburst-ipa",
+      "inferred": []
+    },
+    {
+      "id": "ecliptic-phaser-hazy-ipa",
+      "name": "Phaser Hazy IPA",
+      "brewery_id": "ecliptic",
+      "list": "flagship",
+      "rank": 28,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 45,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "stone-fruit"
+      ],
+      "untappd_score": 3.9,
+      "untappd_count": 21637,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Juicy and unfiltered, Phaser Hazy IPA stuns with a lively array of fruity hop notes. Phaser features Citra, Azacca, Mosaic, Motueka, and Calypso hops.",
+      "source_url": "https://untappd.com/b/ecliptic-brewing-phaser/2454250",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "icicle-alpenhaze-hazy-ipa",
+        "boneyard-rpm-ipa",
+        "deschutes-fresh-squeezed-ipa"
+      ],
+      "step_up": "breakside-wanderlust-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "black-raven-trickster-ipa",
+      "name": "Trickster IPA",
+      "brewery_id": "black-raven",
+      "list": "flagship",
+      "rank": 29,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.9,
+      "ibu": 68,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "malty"
+      ],
+      "untappd_score": 3.76,
+      "untappd_count": 33434,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "silver",
+          "competition": "North American Beer Awards",
+          "year": 2009
+        }
+      ],
+      "description": "This well-balanced IPA has a light fruit, citrus and piney hop aroma with a full hop flavor.",
+      "source_url": "https://untappd.com/b/black-raven-brewing-trickster/12645",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "reubens-crikey-ipa",
+        "pfriem-ipa",
+        "bale-breaker-topcutter-ipa"
+      ],
+      "step_up": "georgetown-lucille-india-pale-ale",
+      "inferred": []
+    },
+    {
+      "id": "mac-and-jacks-the-original-amber-ale",
+      "name": "The Original Amber Ale",
+      "brewery_id": "mac-and-jacks",
+      "list": "flagship",
+      "rank": 30,
+      "style": "Red Ale - American Amber / Red",
+      "style_family": "Amber/Brown",
+      "abv": 5.8,
+      "ibu": 30,
+      "flavor_tags": [
+        "floral",
+        "malty",
+        "caramel"
+      ],
+      "untappd_score": 3.71,
+      "untappd_count": 53452,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "The Northwest’s original, unfiltered and dry hopped amber ale: a floral, hoppy taste followed by a well rounded malty middle.",
+      "source_url": "https://untappd.com/b/mac-and-jack-s-brewing-company-the-original-amber-ale/6849",
+      "last_checked": "2026-12-04",
+      "similar": [],
+      "step_up": "iron-horse-quilters-irish-death",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "silver-city-tropic-haze-india-pale-ale",
+      "name": "Tropic Haze India Pale Ale",
+      "brewery_id": "silver-city",
+      "list": "flagship",
+      "rank": 31,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.4,
+      "ibu": 50,
+      "flavor_tags": [
+        "tropical",
+        "crisp",
+        "citrus"
+      ],
+      "untappd_score": 3.82,
+      "untappd_count": 28295,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "A blossom of tropical fruit flavor with a silky-smooth texture and a remarkably clean finish.",
+      "source_url": "https://untappd.com/b/silver-city-brewery-tropic-haze-india-pale-ale/1903799",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "stoup-citra-ipa",
+        "deschutes-fresh-squeezed-ipa",
+        "boneyard-rpm-ipa"
+      ],
+      "step_up": "payette-recoil-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "reubens-crikey-ipa",
+      "name": "Crikey! IPA",
+      "brewery_id": "reubens",
+      "list": "flagship",
+      "rank": 32,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.8,
+      "ibu": 53,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "tropical",
+        "malty"
+      ],
+      "untappd_score": 3.76,
+      "untappd_count": 36168,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "The first ever American IPA we brewed, this is still our most popular beer! Crikey IPA (“Cry-key”) has a hop profile led by notes of citrus, pine & tropical fruit with a malt backbone providing balance to every sip.",
+      "source_url": "https://untappd.com/b/reuben-s-brews-crikey-ipa/763362",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "pfriem-ipa",
+        "black-raven-trickster-ipa",
+        "grand-teton-teton-range-juicy-ipa"
+      ],
+      "step_up": "black-raven-trickster-ipa",
+      "inferred": []
+    },
+    {
+      "id": "ecliptic-starburst-ipa",
+      "name": "Starburst IPA",
+      "brewery_id": "ecliptic",
+      "list": "flagship",
+      "rank": 33,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.8,
+      "ibu": 75,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "crisp"
+      ],
+      "untappd_score": 3.8,
+      "untappd_count": 25946,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Brewed with Amarillo, Azacca, Centennial, Citra, Mosaic, and Simcoe hops for fresh flavors of citrus, fruit and pine.",
+      "source_url": "https://untappd.com/b/ecliptic-brewing-starburst/1608707",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ninkasi-total-domination-nw-ipa",
+        "mother-earth-boo-koo-ipa",
+        "black-raven-trickster-ipa"
+      ],
+      "step_up": "black-raven-wisdom-seeker",
+      "inferred": []
+    },
+    {
+      "id": "icicle-alpenhaze-hazy-ipa",
+      "name": "Alpenhaze Hazy IPA",
+      "brewery_id": "icicle",
+      "list": "flagship",
+      "rank": 34,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 6.3,
+      "ibu": 30,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "stone-fruit"
+      ],
+      "untappd_score": 3.9,
+      "untappd_count": 8070,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "World Beer Cup",
+          "year": 2023
+        }
+      ],
+      "description": "2023 World Beer Cup Gold Award winner! Our signature hazy is a bright, tropical and juicy IPA with Mosaic, Citra, El Dorado and Simcoe hops, giving it notes of mango, pineapple, tangerine and apricot that excite the nose and palate.",
+      "source_url": "https://untappd.com/b/icicle-brewing-company-alpenhaze-hazy-ipa/3907232",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ecliptic-phaser-hazy-ipa",
+        "deschutes-fresh-squeezed-ipa",
+        "boneyard-rpm-ipa"
+      ],
+      "step_up": "ecliptic-phaser-hazy-ipa",
+      "inferred": []
+    },
+    {
+      "id": "kulshan-bastard-kat-ipa",
+      "name": "Bastard Kat IPA",
+      "brewery_id": "kulshan",
+      "list": "flagship",
+      "rank": 35,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.66,
+      "ibu": 70,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "floral",
+        "resin"
+      ],
+      "untappd_score": 3.72,
+      "untappd_count": 8192,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "Washington Beer Awards",
+          "year": 2024
+        },
+        {
+          "medal": "silver",
+          "competition": "Australian International Beer Awards",
+          "year": 2017
+        },
+        {
+          "medal": "silver",
+          "competition": "Australian International Beer Awards",
+          "year": 2016
+        }
+      ],
+      "description": "Brewed with passion and precision, Bastard Kat is an American Style West Coast IPA with a prolific full hop flavor and aroma predicated upon the citrus notes of the Cascade Hop. Brewed for your next adventure.",
+      "source_url": "https://untappd.com/b/kulshan-brewing-company-bastard-kat-ipa/599435",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "bale-breaker-topcutter-ipa",
+        "boise-brewing-hip-check-ipa",
+        "ninkasi-tricerahops-double-ipa"
+      ],
+      "step_up": "boise-brewing-hip-check-ipa",
+      "inferred": []
+    },
+    {
+      "id": "stoup-robust-porter",
+      "name": "Robust Porter",
+      "brewery_id": "stoup",
+      "list": "flagship",
+      "rank": 36,
+      "style": "Porter - American",
+      "style_family": "Dark",
+      "abv": 6.2,
+      "ibu": 45,
+      "flavor_tags": [
+        "chocolate",
+        "coffee",
+        "roast",
+        "malty"
+      ],
+      "untappd_score": 3.77,
+      "untappd_count": 6087,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Rich in color and character, our robust porter conjures up memories of decadent chocolate treats dipped in coffee.",
+      "source_url": "https://untappd.com/b/stoup-brewing-robust-porter/481136",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "pelican-tsunami",
+        "deschutes-black-butte-porter",
+        "fort-george-cavatica-stout"
+      ],
+      "step_up": "fort-george-cavatica-stout",
+      "inferred": []
+    },
+    {
+      "id": "icicle-premium-pilsner",
+      "name": "Premium Pilsner",
+      "brewery_id": "icicle",
+      "list": "flagship",
+      "rank": 37,
+      "style": "Pilsner - Other",
+      "style_family": "Lager/Pils",
+      "abv": 4.9,
+      "ibu": 20,
+      "flavor_tags": [
+        "crisp",
+        "floral",
+        "herbal"
+      ],
+      "untappd_score": 3.72,
+      "untappd_count": 1733,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        },
+        {
+          "medal": "bronze",
+          "competition": "World Beer Cup",
+          "year": 2023
+        }
+      ],
+      "description": "2023 World Beer Cup Bronze Award winner! Born from the crystal-clear waters of the Icicle River, this carefully crafted pilsner is perfect for any occasion. Crisp, clean and endlessly refreshing, Premium Pilsner is well-balanced with a light hop character.",
+      "source_url": "https://untappd.com/b/icicle-brewing-company-premium-pilsner/5235732",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "pfriem-pilsner",
+        "chuckanut-pilsner"
+      ],
+      "step_up": "pfriem-pilsner",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "stoup-citra-ipa",
+      "name": "Citra IPA",
+      "brewery_id": "stoup",
+      "list": "flagship",
+      "rank": 38,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 5.9,
+      "ibu": 50,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "crisp"
+      ],
+      "untappd_score": 3.81,
+      "untappd_count": 14388,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Light and bright in both color and body, with tropical fruit and citrus from a healthy dose of Citra hops.",
+      "source_url": "https://untappd.com/b/stoup-brewing-citra-ipa/704546",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "silver-city-tropic-haze-india-pale-ale",
+        "deschutes-fresh-squeezed-ipa",
+        "boneyard-rpm-ipa"
+      ],
+      "step_up": "trap-door-fresher-than-fresh",
+      "inferred": []
+    },
+    {
+      "id": "buoy-ipa",
+      "name": "IPA",
+      "brewery_id": "buoy",
+      "list": "flagship",
+      "rank": 39,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.5,
+      "ibu": 70,
+      "flavor_tags": [
+        "tropical",
+        "berry",
+        "citrus",
+        "pine",
+        "caramel"
+      ],
+      "untappd_score": 3.76,
+      "untappd_count": 17326,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Well-balanced NW IPA dry-hopped with Meridian and Crystal; melon, blackberry and citrus-pine aroma with light caramel sweetness.",
+      "source_url": "https://untappd.com/b/buoy-beer-company-ipa/682859",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "grand-teton-teton-range-juicy-ipa",
+        "breakside-ipa",
+        "ninkasi-total-domination-nw-ipa"
+      ],
+      "step_up": "boise-brewing-hip-check-ipa",
+      "inferred": []
+    },
+    {
+      "id": "bale-breaker-field-41-yakima-pale-ale",
+      "name": "Field 41 Yakima Pale Ale",
+      "brewery_id": "bale-breaker",
+      "list": "flagship",
+      "rank": 40,
+      "style": "Pale Ale - American",
+      "style_family": "Pale/Session",
+      "abv": 4.2,
+      "ibu": 34,
+      "flavor_tags": [
+        "crisp",
+        "citrus",
+        "tropical"
+      ],
+      "untappd_score": 3.72,
+      "untappd_count": 20700,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "This crisp, hoppy pale ale is a true Yakima Pale Ale: bursting with vibrant hop character, yet refreshingly light in alcohol and calories.",
+      "source_url": "https://untappd.com/b/bale-breaker-brewing-company-field-41-yakima-pale-ale/240639",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "payette-sofa-king-sunny-hazy-pale-ale",
+        "stoup-citra-ipa",
+        "silver-city-tropic-haze-india-pale-ale"
+      ],
+      "step_up": "stoup-citra-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "sockeye-dagger-falls-ipa",
+      "name": "Dagger Falls IPA",
+      "brewery_id": "sockeye",
+      "list": "flagship",
+      "rank": 41,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 100,
+      "flavor_tags": [
+        "pine",
+        "citrus",
+        "caramel"
+      ],
+      "untappd_score": 3.65,
+      "untappd_count": 11726,
+      "ba_score": 87,
+      "ba_count": 180,
+      "awards": [],
+      "description": "Our flagship India Pale Ale in true Northwestern style, exceedingly hoppy from five distinct additions, modest supporting malt structure, high IBU, and featuring primarily Idaho ingredients.",
+      "source_url": "https://untappd.com/b/sockeye-brewing-dagger-falls-ipa/33608",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "grand-teton-teton-range-juicy-ipa",
+        "boise-brewing-hip-check-ipa",
+        "buoy-ipa"
+      ],
+      "step_up": "boise-brewing-hip-check-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "sockeye-powerhouse-porter",
+      "name": "Powerhouse Porter",
+      "brewery_id": "sockeye",
+      "list": "flagship",
+      "rank": 42,
+      "style": "Porter - American",
+      "style_family": "Dark",
+      "abv": 6.0,
+      "ibu": 20,
+      "flavor_tags": [
+        "roast",
+        "chocolate",
+        "bready"
+      ],
+      "untappd_score": 3.69,
+      "untappd_count": 4556,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "Great American Beer Festival",
+          "year": 2014
+        }
+      ],
+      "description": "A smooth and lighter bodied traditional Brown Porter, with layers of roast, baking chocolate, and dark bread character. 2014 GABF Bronze Medal.",
+      "source_url": "https://untappd.com/b/sockeye-brewing-powerhouse-porter/30188",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "deschutes-black-butte-porter",
+        "stoup-robust-porter",
+        "fort-george-cavatica-stout"
+      ],
+      "step_up": "stoup-robust-porter",
+      "inferred": []
+    },
+    {
+      "id": "boise-brewing-hip-check-ipa",
+      "name": "Hip Check IPA",
+      "brewery_id": "boise-brewing",
+      "list": "flagship",
+      "rank": 43,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.6,
+      "ibu": 100,
+      "flavor_tags": [
+        "pine",
+        "citrus",
+        "resin"
+      ],
+      "untappd_score": 3.73,
+      "untappd_count": 4770,
+      "ba_score": 85,
+      "ba_count": 27,
+      "awards": [],
+      "description": "This dry hopped American IPA is a celebration of Northwest brewing tradition. Big, bold hop character resonates throughout this beer from the aroma to the finish. Bold, yet balanced this brew will appease your inner hop hound.",
+      "source_url": "https://untappd.com/b/boise-brewing-hip-check-ipa/180431",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "block-15-sticky-hands",
+        "kulshan-bastard-kat-ipa",
+        "sockeye-dagger-falls-ipa"
+      ],
+      "step_up": "black-raven-wisdom-seeker",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "payette-sofa-king-sunny-hazy-pale-ale",
+      "name": "Sofa King Sunny Hazy Pale Ale",
+      "brewery_id": "payette",
+      "list": "flagship",
+      "rank": 44,
+      "style": "Pale Ale - New England / Hazy",
+      "style_family": "Pale/Session",
+      "abv": 5.0,
+      "ibu": 25,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "crisp"
+      ],
+      "untappd_score": 3.71,
+      "untappd_count": 5010,
+      "ba_score": 85,
+      "ba_count": 22,
+      "awards": [],
+      "description": "Hazy and binge worthy medium-bodied beer chock-full of radiant hop flavors with a vibrant finish.",
+      "source_url": "https://untappd.com/b/payette-brewing-company-sofa-king-sunny-hazy-pale-ale/3693210",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "bale-breaker-field-41-yakima-pale-ale",
+        "stoup-citra-ipa",
+        "mother-earth-cali-creamin"
+      ],
+      "step_up": "stoup-citra-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "grand-teton-teton-range-juicy-ipa",
+      "name": "Teton Range Juicy IPA",
+      "brewery_id": "grand-teton",
+      "list": "flagship",
+      "rank": 45,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": null,
+      "flavor_tags": [
+        "tropical",
+        "pine",
+        "citrus"
+      ],
+      "untappd_score": 3.67,
+      "untappd_count": 5717,
+      "ba_score": 88,
+      "ba_count": 12,
+      "awards": [],
+      "description": "The flavor is juicy, like fresh squeezed tropical fruit with some pine in the background.",
+      "source_url": "https://untappd.com/b/grand-teton-brewing-teton-range-juicy-ipa/4464667",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "breakside-ipa",
+        "georgetown-bodhizafa-india-pale-ale",
+        "stoup-fresh-hop-fiend"
+      ],
+      "step_up": "buoy-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "payette-recoil-ipa",
+      "name": "Recoil IPA",
+      "brewery_id": "payette",
+      "list": "flagship",
+      "rank": 46,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.5,
+      "ibu": 80,
+      "flavor_tags": [
+        "citrus",
+        "crisp",
+        "tropical"
+      ],
+      "untappd_score": 3.66,
+      "untappd_count": 5070,
+      "ba_score": 85,
+      "ba_count": 32,
+      "awards": [],
+      "description": "Bright IPA with a citrus kick of flavor. Light in body but BIG in aroma. Crisp, clean and dangerously drinkable.",
+      "source_url": "https://untappd.com/b/payette-brewing-company-recoil-ipa/1662947",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ninkasi-total-domination-nw-ipa",
+        "silver-city-tropic-haze-india-pale-ale",
+        "trap-door-fresher-than-fresh"
+      ],
+      "step_up": "ecliptic-starburst-ipa",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "fremont-b-bomb",
+      "name": "B-Bomb",
+      "brewery_id": "fremont",
+      "list": "specialty",
+      "rank": 1,
+      "style": "Winter Ale",
+      "style_family": "Barrel-aged",
+      "abv": 14.5,
+      "ibu": 50,
+      "flavor_tags": [
+        "bourbon",
+        "toffee",
+        "chocolate",
+        "coffee",
+        "vanilla"
+      ],
+      "untappd_score": 4.32,
+      "untappd_count": 11136,
+      "ba_score": 98,
+      "ba_count": 1383,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "World Beer Cup",
+          "year": 2026
+        },
+        {
+          "medal": "gold",
+          "competition": "World Beer Championships",
+          "year": 2023
+        },
+        {
+          "medal": "silver",
+          "competition": "San Diego International Beer Competition",
+          "year": 2022
+        },
+        {
+          "medal": "gold",
+          "competition": "Sip Northwest Best of the Northwest",
+          "year": 2018
+        },
+        {
+          "medal": "gold",
+          "competition": "Sip Northwest Best of the Northwest",
+          "year": 2017
+        },
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2016
+        },
+        {
+          "medal": "gold",
+          "competition": "Best of Craft Beer Awards",
+          "year": 2016
+        },
+        {
+          "medal": "bronze",
+          "competition": "Festival of Barrel-Aged Beers",
+          "year": 2015
+        },
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2013
+        },
+        {
+          "medal": "bronze",
+          "competition": "World Beer Cup",
+          "year": 2012
+        }
+      ],
+      "description": "Bourbon barrel-aged imperial winter ale with distinct bourbon, oak, cacao, leather, toffee and dark coffee notes from extended barrel aging and blending.",
+      "source_url": "https://untappd.com/b/fremont-brewing-b-bomb/20316",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "holy-mountain-midnight-still",
+        "pelican-mother-of-all-storms",
+        "crux-tough-love"
+      ],
+      "step_up": "fremont-bourbon-barrel-aged-dark-star",
+      "release_type": "annual",
+      "release_month": "late November",
+      "any_variant_counts": true,
+      "inferred": []
+    },
+    {
+      "id": "fremont-bourbon-barrel-aged-dark-star",
+      "name": "Bourbon Barrel-Aged Dark Star",
+      "brewery_id": "fremont",
+      "list": "specialty",
+      "rank": 2,
+      "style": "Stout - Imperial / Double Oatmeal",
+      "style_family": "Barrel-aged",
+      "abv": 16.4,
+      "ibu": 50,
+      "flavor_tags": [
+        "roast",
+        "chocolate",
+        "bourbon"
+      ],
+      "untappd_score": 4.45,
+      "untappd_count": 7593,
+      "ba_score": 98,
+      "ba_count": 1209,
+      "awards": [],
+      "description": "Dark Star imperial oatmeal stout blended from 8- to 24-month Kentucky bourbon barrels; roast and chocolate malt wrapped in bourbon-barrel warmth.",
+      "source_url": "https://untappd.com/b/fremont-brewing-bourbon-barrel-aged-dark-star-2015/1257424",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "block-15-super-nebula",
+        "holy-mountain-midnight-still",
+        "crux-tough-love"
+      ],
+      "step_up": null,
+      "release_type": "annual",
+      "release_month": "October",
+      "any_variant_counts": true,
+      "inferred": []
+    },
+    {
+      "id": "deschutes-the-abyss",
+      "name": "The Abyss",
+      "brewery_id": "deschutes",
+      "list": "specialty",
+      "rank": 3,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Barrel-aged",
+      "abv": 11.0,
+      "ibu": 86,
+      "flavor_tags": [
+        "roast",
+        "coffee",
+        "chocolate"
+      ],
+      "untappd_score": 4.12,
+      "untappd_count": 48800,
+      "ba_score": 99,
+      "ba_count": 7609,
+      "awards": [],
+      "description": "Deschutes' original barrel-aged imperial stout, made since 2005: dark roast coffee, baker's chocolate, licorice and molasses from a whiskey, red wine and new oak barrel blend.",
+      "source_url": "https://untappd.com/b/deschutes-brewery-the-abyss/320527",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "block-15-super-nebula",
+        "crux-tough-love",
+        "holy-mountain-midnight-still"
+      ],
+      "step_up": "block-15-super-nebula",
+      "release_type": "annual",
+      "release_month": "November",
+      "any_variant_counts": true,
+      "inferred": []
+    },
+    {
+      "id": "holy-mountain-midnight-still",
+      "name": "Midnight Still",
+      "brewery_id": "holy-mountain",
+      "list": "specialty",
+      "rank": 4,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Barrel-aged",
+      "abv": 14.5,
+      "ibu": null,
+      "flavor_tags": [
+        "bourbon",
+        "roast",
+        "coffee",
+        "chocolate",
+        "vanilla",
+        "caramel"
+      ],
+      "untappd_score": 4.54,
+      "untappd_count": 1592,
+      "ba_score": 99,
+      "ba_count": 220,
+      "awards": [],
+      "description": "Holy Mountain's all-barrel imperial stout: every blend is bourbon barrel-aged stout only, with no fresh beer added. The 2026 vintage blends 24- and 36-month barrels.",
+      "source_url": "https://untappd.com/b/holy-mountain-brewing-midnight-still-2018/2666074",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "fremont-b-bomb",
+        "crux-tough-love",
+        "fremont-bourbon-barrel-aged-dark-star"
+      ],
+      "step_up": "fremont-bourbon-barrel-aged-dark-star",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "release_type"
+      ]
+    },
+    {
+      "id": "crux-tough-love",
+      "name": "Tough Love",
+      "brewery_id": "crux",
+      "list": "specialty",
+      "rank": 5,
+      "style": "Stout - Russian Imperial",
+      "style_family": "Barrel-aged",
+      "abv": 14.0,
+      "ibu": 70,
+      "flavor_tags": [
+        "roast",
+        "chocolate",
+        "vanilla",
+        "bourbon",
+        "smoky"
+      ],
+      "untappd_score": 4.27,
+      "untappd_count": 4512,
+      "ba_score": 94,
+      "ba_count": 368,
+      "awards": [],
+      "description": "[BANISHED] imperial stout with blackstrap molasses, licorice, vanilla and cherry bark, aged nearly a year in Willett bourbon barrels.",
+      "source_url": "https://untappd.com/b/crux-fermentation-project-tough-love-banished-2016/1823704",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "block-15-super-nebula",
+        "holy-mountain-midnight-still",
+        "fremont-b-bomb"
+      ],
+      "step_up": "fremont-bourbon-barrel-aged-dark-star",
+      "release_type": "annual",
+      "release_month": "November",
+      "any_variant_counts": false,
+      "inferred": []
+    },
+    {
+      "id": "fremont-cowiche-canyon-fresh-hop-ale",
+      "name": "Cowiche Canyon Fresh Hop Ale",
+      "brewery_id": "fremont",
+      "list": "specialty",
+      "rank": 6,
+      "style": "Pale Ale - American",
+      "style_family": "Pale/Session",
+      "abv": 6.0,
+      "ibu": 60,
+      "flavor_tags": [
+        "citrus",
+        "stone-fruit",
+        "tropical",
+        "herbal"
+      ],
+      "untappd_score": 4.08,
+      "untappd_count": 9366,
+      "ba_score": 97,
+      "ba_count": 348,
+      "awards": [
+        {
+          "medal": "silver",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        },
+        {
+          "medal": "bronze",
+          "competition": "Best of Craft Beer Awards",
+          "year": 2024
+        },
+        {
+          "medal": "silver",
+          "competition": "Sip Magazine Best of the Northwest",
+          "year": 2024
+        }
+      ],
+      "description": "Fresh-hop ale made with organic Simcoe and Citra from Yakima's Cowiche Canyon, in the kettle within 24 hours of harvest; a once-a-year beer.",
+      "source_url": "https://untappd.com/b/fremont-brewing-cowiche-canyon-fresh-hop-ale/81381",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "great-notion-ripe",
+        "ecliptic-phaser-hazy-ipa",
+        "icicle-alpenhaze-hazy-ipa"
+      ],
+      "step_up": "great-notion-ripe",
+      "release_type": "annual",
+      "release_month": "late September",
+      "any_variant_counts": true,
+      "inferred": []
+    },
+    {
+      "id": "de-garde-the-broken-truck",
+      "name": "The Broken Truck",
+      "brewery_id": "de-garde",
+      "list": "specialty",
+      "rank": 7,
+      "style": "Wild Ale - American",
+      "style_family": "Sour/Wild",
+      "abv": 5.0,
+      "ibu": null,
+      "flavor_tags": [
+        "funky",
+        "tart",
+        "crisp"
+      ],
+      "untappd_score": 4.44,
+      "untappd_count": 2281,
+      "ba_score": 100,
+      "ba_count": 422,
+      "awards": [],
+      "description": "Blend of three years of de Garde's lambic-inspired barrels with an expressive Brett character, named for the truckload of beer a local taproom bought to save the brewery.",
+      "source_url": "https://untappd.com/b/de-garde-brewing-the-broken-truck/1137282",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ale-apothecary-sahalie",
+        "de-garde-nectarine-premiere"
+      ],
+      "step_up": "ale-apothecary-sahalie",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags",
+        "release_type"
+      ]
+    },
+    {
+      "id": "de-garde-nectarine-premiere",
+      "name": "Nectarine Première",
+      "brewery_id": "de-garde",
+      "list": "specialty",
+      "rank": 8,
+      "style": "Farmhouse Ale - Saison",
+      "style_family": "Sour/Wild",
+      "abv": 8.2,
+      "ibu": null,
+      "flavor_tags": [
+        "stone-fruit",
+        "tart",
+        "funky"
+      ],
+      "untappd_score": 4.46,
+      "untappd_count": 5702,
+      "ba_score": 100,
+      "ba_count": 436,
+      "awards": [],
+      "description": "A Wild Farmhouse Ale Aged in Oak Barrels With Nectarines",
+      "source_url": "https://untappd.com/b/de-garde-brewing-nectarine-premiere/1071813",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "ale-apothecary-sahalie",
+        "de-garde-the-broken-truck"
+      ],
+      "step_up": "ale-apothecary-sahalie",
+      "release_type": "occasional",
+      "release_month": null,
+      "any_variant_counts": false,
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "boneyard-notorious-triple-ipa",
+      "name": "Notorious Triple IPA",
+      "brewery_id": "boneyard",
+      "list": "specialty",
+      "rank": 9,
+      "style": "IPA - Triple",
+      "style_family": "IPA",
+      "abv": 11.8,
+      "ibu": 80,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "pine"
+      ],
+      "untappd_score": 4.26,
+      "untappd_count": 24426,
+      "ba_score": 100,
+      "ba_count": 911,
+      "awards": [],
+      "description": "This Triple IPA bursts with bright citrus, mango, and tropical fruit, all backed by sticky pine and a danky edge. A clean and light malt bill allows for a dry, smooth, dangerously drinkable finish.",
+      "source_url": "https://untappd.com/b/boneyard-beer-notorious-ipa3/43220",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "georgetown-bodhizafa-india-pale-ale",
+        "stoup-fresh-hop-fiend",
+        "breakside-ipa"
+      ],
+      "step_up": null,
+      "release_type": "occasional",
+      "release_month": null,
+      "any_variant_counts": false,
+      "inferred": []
+    },
+    {
+      "id": "stoup-fresh-hop-fiend",
+      "name": "Fresh Hop Fiend",
+      "brewery_id": "stoup",
+      "list": "specialty",
+      "rank": 10,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 6.9,
+      "ibu": null,
+      "flavor_tags": [
+        "citrus",
+        "pine",
+        "tropical"
+      ],
+      "untappd_score": 4.02,
+      "untappd_count": 1747,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        },
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Stoup's yearly fresh-hop series: about a dozen single-farm, single-hop IPAs and an Italian pils, each packed with 100-300 lb of wet hops per batch.",
+      "source_url": "https://untappd.com/b/stoup-brewing-fresh-hop-fiend/3463505",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "georgetown-bodhizafa-india-pale-ale",
+        "breakside-ipa",
+        "grand-teton-teton-range-juicy-ipa"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "release_type": "annual",
+      "release_month": "September",
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags",
+        "release_month"
+      ]
+    },
+    {
+      "id": "ale-apothecary-sahalie",
+      "name": "Sahalie",
+      "brewery_id": "ale-apothecary",
+      "list": "specialty",
+      "rank": 11,
+      "style": "Wild Ale - American",
+      "style_family": "Sour/Wild",
+      "abv": 10.0,
+      "ibu": 30,
+      "flavor_tags": [
+        "funky",
+        "tart",
+        "floral"
+      ],
+      "untappd_score": 4.29,
+      "untappd_count": 10106,
+      "ba_score": 97,
+      "ba_count": 508,
+      "awards": [],
+      "description": "Strong golden American Wild Ale, open-fermented and barrel-aged for 1-2 years prior to dry-hopping and bottle-conditioning with wildflower honey.",
+      "source_url": "https://untappd.com/b/the-ale-apothecary-sahalie/203997",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "de-garde-nectarine-premiere",
+        "de-garde-the-broken-truck"
+      ],
+      "step_up": null,
+      "release_type": "occasional",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "pelican-mother-of-all-storms",
+      "name": "Mother of All Storms",
+      "brewery_id": "pelican",
+      "list": "specialty",
+      "rank": 12,
+      "style": "Barleywine - English",
+      "style_family": "Barrel-aged",
+      "abv": 14.0,
+      "ibu": 40,
+      "flavor_tags": [
+        "bourbon",
+        "vanilla",
+        "toffee",
+        "caramel",
+        "malty"
+      ],
+      "untappd_score": 4.25,
+      "untappd_count": 5681,
+      "ba_score": 98,
+      "ba_count": 2184,
+      "awards": [],
+      "description": "Stormwatcher's Winterfest English-style barleywine aged a year in Kentucky bourbon barrels: toasted malt, bourbon and oak with vanilla, toffee and caramel.",
+      "source_url": "https://untappd.com/b/pelican-brewing-company-mother-of-all-storms/159653",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "fremont-b-bomb",
+        "holy-mountain-midnight-still",
+        "crux-tough-love"
+      ],
+      "step_up": "crux-tough-love",
+      "release_type": "annual",
+      "release_month": "November",
+      "any_variant_counts": false,
+      "inferred": []
+    },
+    {
+      "id": "trap-door-fresher-than-fresh",
+      "name": "Fresher Than Fresh",
+      "brewery_id": "trap-door",
+      "list": "specialty",
+      "rank": 13,
+      "style": "IPA - American",
+      "style_family": "IPA",
+      "abv": 7.0,
+      "ibu": null,
+      "flavor_tags": [
+        "tropical",
+        "citrus",
+        "crisp"
+      ],
+      "untappd_score": 4.08,
+      "untappd_count": 550,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Great American Beer Festival",
+          "year": 2025
+        },
+        {
+          "medal": "gold",
+          "competition": "Great American Beer Festival",
+          "year": 2024
+        },
+        {
+          "medal": "silver",
+          "competition": "Washington Beer Awards",
+          "year": 2024
+        },
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2023
+        },
+        {
+          "medal": "silver",
+          "competition": "Best of Craft Beer Awards",
+          "year": 2025
+        },
+        {
+          "medal": "gold",
+          "competition": "Best of Craft Beer Awards",
+          "year": 2023
+        }
+      ],
+      "description": "Fresh-hop West Coast IPA with 20 lb per barrel of wet Mosaic from Coleman's Mt. Angel farm; clean and crisp. Back-to-back GABF gold.",
+      "source_url": "https://untappd.com/b/trap-door-brewing-fresher-than-fresh/5534924",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "boneyard-rpm-ipa",
+        "deschutes-fresh-squeezed-ipa",
+        "silver-city-tropic-haze-india-pale-ale"
+      ],
+      "step_up": "crux-half-hitch",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": false,
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "block-15-super-nebula",
+      "name": "Super Nebula",
+      "brewery_id": "block-15",
+      "list": "specialty",
+      "rank": 14,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Barrel-aged",
+      "abv": 13.8,
+      "ibu": null,
+      "flavor_tags": [
+        "bourbon",
+        "chocolate",
+        "roast"
+      ],
+      "untappd_score": 4.14,
+      "untappd_count": 3069,
+      "ba_score": 95,
+      "ba_count": 241,
+      "awards": [],
+      "description": "Imperial version of Block 15's Nebula oat stout, matured in bourbon barrels (Willett in 2026) and conditioned on cocoa nibs.",
+      "source_url": "https://untappd.com/b/block-15-brewing-company-super-nebula/28393",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "fremont-bourbon-barrel-aged-dark-star",
+        "crux-tough-love",
+        "breakside-learning-from-las-vegas"
+      ],
+      "step_up": "fremont-bourbon-barrel-aged-dark-star",
+      "release_type": "annual",
+      "release_month": "February",
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "breakside-learning-from-las-vegas",
+      "name": "Learning From Las Vegas",
+      "brewery_id": "breakside",
+      "list": "specialty",
+      "rank": 15,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Barrel-aged",
+      "abv": 13.8,
+      "ibu": 24,
+      "flavor_tags": [
+        "bourbon",
+        "chocolate",
+        "smoky",
+        "stone-fruit"
+      ],
+      "untappd_score": 4.18,
+      "untappd_count": 192,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [
+        {
+          "medal": "gold",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        },
+        {
+          "medal": "gold",
+          "competition": "Oregon Beer Awards",
+          "year": 2026
+        }
+      ],
+      "description": "Blend of five stouts and a barleywine aged 6-27 months in mixed whiskey, peated whiskey, Kentucky bourbon and rye whiskey barrels.",
+      "source_url": "https://untappd.com/b/breakside-brewery-learning-from-las-vegas/6334415",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "block-15-super-nebula",
+        "crux-tough-love",
+        "pelican-mother-of-all-storms"
+      ],
+      "step_up": "crux-tough-love",
+      "release_type": "one-off",
+      "release_month": null,
+      "any_variant_counts": false,
+      "inferred": [
+        "release_type"
+      ]
+    },
+    {
+      "id": "black-raven-grandfather-raven",
+      "name": "Grandfather Raven",
+      "brewery_id": "black-raven",
+      "list": "specialty",
+      "rank": 16,
+      "style": "Stout - Russian Imperial",
+      "style_family": "Dark",
+      "abv": 9.5,
+      "ibu": 70,
+      "flavor_tags": [
+        "caramel",
+        "chocolate",
+        "coffee"
+      ],
+      "untappd_score": 4.02,
+      "untappd_count": 5668,
+      "ba_score": 94,
+      "ba_count": 187,
+      "awards": [
+        {
+          "medal": "bronze",
+          "competition": "Washington Beer Awards",
+          "year": 2016
+        },
+        {
+          "medal": "silver",
+          "competition": "North American Beer Awards",
+          "year": 2016
+        },
+        {
+          "medal": "gold",
+          "competition": "Washington Beer Awards",
+          "year": 2013
+        }
+      ],
+      "description": "In the creator role, and in the Raven's role as the totem and ancestor, the Raven is often addressed as Grandfather Raven. With this stately sense of pomp and tradition we bring you our imperial stout.",
+      "source_url": "https://untappd.com/b/black-raven-brewing-grandfather-raven/132135",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "grand-teton-black-cauldron",
+        "fremont-dark-star",
+        "pelican-tsunami"
+      ],
+      "step_up": "deschutes-the-abyss",
+      "release_type": "annual",
+      "release_month": "winter",
+      "any_variant_counts": false,
+      "inferred": []
+    },
+    {
+      "id": "black-raven-wisdom-seeker",
+      "name": "Wisdom Seeker",
+      "brewery_id": "black-raven",
+      "list": "specialty",
+      "rank": 17,
+      "style": "IPA - Imperial / Double",
+      "style_family": "IPA",
+      "abv": 8.9,
+      "ibu": 85,
+      "flavor_tags": [
+        "citrus",
+        "herbal",
+        "pine"
+      ],
+      "untappd_score": 4.0,
+      "untappd_count": 5949,
+      "ba_score": 93,
+      "ba_count": 201,
+      "awards": [],
+      "description": "Folklore and mythology present the raven as an omniscient creature with special powers and abilities. The Wisdom Seeker Double IPA gets its special powers from an enormous amount of hops and malted barley.",
+      "source_url": "https://untappd.com/b/black-raven-brewing-wisdom-seeker/29911",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "georgetown-bodhizafa-india-pale-ale",
+        "stoup-fresh-hop-fiend",
+        "breakside-ipa"
+      ],
+      "step_up": "boneyard-notorious-triple-ipa",
+      "release_type": "annual",
+      "release_month": "spring",
+      "any_variant_counts": false,
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "grand-teton-black-cauldron",
+      "name": "Black Cauldron",
+      "brewery_id": "grand-teton",
+      "list": "specialty",
+      "rank": 18,
+      "style": "Stout - Smoked",
+      "style_family": "Dark",
+      "abv": 9.5,
+      "ibu": 54,
+      "flavor_tags": [
+        "roast",
+        "caramel",
+        "chocolate",
+        "coffee",
+        "smoky"
+      ],
+      "untappd_score": 3.79,
+      "untappd_count": 11583,
+      "ba_score": 88,
+      "ba_count": 639,
+      "awards": [],
+      "description": "There are few styles of beer more flavorful than Imperial Stout. Our thick, rich version was brewed with plenty of caramel and roasted malts and subtly spiced with American Chinook and Styrian Goldings hops.",
+      "source_url": "https://untappd.com/b/grand-teton-brewing-black-cauldron/23803",
+      "last_checked": "2026-12-04",
+      "similar": [
+        "black-raven-grandfather-raven",
+        "fremont-dark-star",
+        "stoup-robust-porter"
+      ],
+      "step_up": "black-raven-grandfather-raven",
+      "release_type": "annual",
+      "release_month": "October",
+      "any_variant_counts": true,
+      "inferred": [
+        "release_month"
+      ]
+    }
+  ]
+}
