@@ -130,7 +130,7 @@ body:not(.detail) .beers { display: flex; flex-direction: column; gap: 14px; }
 .glass .cup i:nth-child(3) { top: 50%; width: 12px; }
 .glass .cup i:nth-child(4) { top: 75%; }
 .glass .n { font-family: var(--head); font-weight: 900; font-size: 19px; line-height: 1; color: var(--num); white-space: nowrap; }
-.frac { font-size: 0.6em; }
+.frac { font-size: 0.85em; }
 .glass.derek { --fill: var(--derek); --num: var(--derek); }
 .glass.drew { --fill: var(--drew); --num: var(--drew-text); }
 
@@ -165,7 +165,7 @@ body.detail .tab.on { color: var(--muted); font-weight: 600; }
 .odo .col { display: flex; flex-direction: column; transition: transform 1100ms cubic-bezier(.2, .8, .2, 1); }
 .odo .col span { height: 64px; line-height: 64px; text-align: center; }
 /* Card 14: the ".5" of a big score is smaller and sits on the same baseline as the whole number. */
-.duo .who .big .frac { font-size: 30px; line-height: 80px; display: flex; }
+.duo .who .big .frac { font-size: 0.85em; line-height: 68px; display: flex; }
 
 /* Card 14: the Reveal view, a full screen over everything, so the roll happens in sight */
 .reveal-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }

@@ -128,8 +128,8 @@ describe('Card 14 AC5: .5 scores line up', () => {
 
   test('list glasses have a fixed width and the .5 is smaller, there and on the big numbers', () => {
     expect(rule('.glass')).toContain('width: 46px');
-    expect(rule('.frac')).toContain('font-size: 0.6em');
-    expect(rule('.duo .who .big .frac')).toContain('font-size: 30px; line-height: 80px');
+    expect(rule('.frac')).toContain('font-size: 0.85em');
+    expect(rule('.duo .who .big .frac')).toContain('font-size: 0.85em; line-height: 68px');
     expect(app).toContain('<span class="n" aria-hidden="true">${scoreHtml(g.text)}</span>');
     expect(app).toContain('big.innerHTML = scoreHtml(g.text)');
   });
