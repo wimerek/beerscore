@@ -89,17 +89,16 @@ describe('Card 13 AC5: the database keeps beer details clean', () => {
 
 describe('Card 13 AC2–AC4 and AC6: text links everywhere', () => {
   test('rating edit and delete, guest counts toggle, edit location, photo delete', () => {
-    expect(app).toContain("acts.append(button('edit', 'text-link',");
+    expect(app).toContain("const edit = button('edit', 'text-link',"); // card 14 named it, for its aria-label
     expect(app).toContain("button('delete', 'text-link danger',");
     expect(app).toContain("button(counts ? 'counts' : \"doesn't count\", `text-link counts ${counts ? '' : 'off'}`");
     expect(app).toContain("t.setAttribute('aria-pressed', String(counts))");
     expect(app).toContain("button('edit location', 'text-link',");
-    expect(app).toContain("fig.append(button('delete', 'photo-del',");
+    expect(app).toContain("cap.append(button('delete photo', 'text-link photo-del',"); // card 14: under the photo
     expect(app).not.toMatch(/'small secondary', \(\) => \{\s*state\.openRate/);
   });
 
   test('every text link is at least 44px tall', () => {
     expect(css).toMatch(/button\.text-link \{[^}]*min-height: 44px;[^}]*background: none; border: 0; box-shadow: none;/);
-    expect(css).toMatch(/button\.photo-del \{[^}]*min-height: 44px;/);
   });
 });

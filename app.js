@@ -10,11 +10,11 @@ import { makeStore } from './data.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
-import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, sliderText, signInErrorText } from './ui.js';
+import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, scoreParts, sliderText, signInErrorText } from './ui.js';
 import {
   CATEGORIES, CATEGORY_LABELS, SCORE_STEPS, WEIGHTS,
   combinedScore, computeTotal, familyScore, formatScore,
-  canReveal, isEdited, isRevealed, ratedAfterReveal, ratingActions, visibleRatings,
+  canReveal, editedLabel, isRevealed, ratedAfterReveal, ratingActions, visibleRatings,
 } from './scoring.js';
 
 // Local testing only: add ?emulator to the address to use the Firebase emulator.
@@ -33,7 +33,7 @@ if (useEmulator) {
 }
 const store = makeStore(db, fs);
 
-const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null, breweries: null, seenRevealed: new Map(), rollFor: null };
+const state = { user: null, member: null, beers: [], ratings: [], openRate: null, editing: null, query: '', thumbs: null, breweries: null, seenRevealed: new Map() };
 Object.assign(state, loadPrefs(safeStorage()));
 
 function safeStorage() {
@@ -80,7 +80,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -549,6 +549,8 @@ window.addEventListener('hashchange', (ev) => {
   state.editing = null;
   state.fixingBrewery = null;
   state.editingBeer = null;
+  document.querySelector('.reveal-view')?.remove(); // leaving the page closes the Reveal view (card 14)
+  document.body.classList.remove('revealing');
   renderBeers();
   window.scrollTo(0, 0);
 });
@@ -710,7 +712,7 @@ function beerRow(beer) {
   const glasses = rowGlasses(beer, ratingsFor(beer)).map((g) => `
       <span class="glass ${g.role}" role="img" aria-label="${esc(g.label)}">
         <span class="cup"><span class="fill" style="height:${g.fill}"></span><i></i><i></i><i></i></span>
-        <span class="n" aria-hidden="true">${esc(g.text)}</span>
+        <span class="n" aria-hidden="true">${scoreHtml(g.text)}</span>
       </span>`).join('');
   a.insertAdjacentHTML('beforeend', `
     <span class="row-text"><strong>${esc(beer.name)}</strong><span class="muted">${esc(meta)}</span></span>
@@ -741,34 +743,85 @@ function thumbFor(beer) {
   return img;
 }
 
-// Rolled numbers are kept across live re-renders so the roll isn't restarted mid-way.
-const rollCache = new Map();
+// Card 14: a score with its ".5" drawn smaller, so whole and half scores line up.
+function scoreHtml(text) {
+  const { whole, frac } = scoreParts(text);
+  return `${esc(whole)}${frac ? `<span class="frac">${esc(frac)}</span>` : ''}`;
+}
+
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function bigScore(beer, g) {
+/** A big Derek or Drew number. With `roll`, it rolls like an odometer (card 08), as in the Reveal view (card 14). */
+function bigScore(g, roll = false) {
   const big = el('span', 'big');
   big.setAttribute('role', 'img');
   big.setAttribute('aria-label', g.label);
-  if (state.rollFor !== beer.id || g.text === '?' || reduceMotion()) {
-    big.textContent = g.text;
+  if (!roll || g.text === '?' || reduceMotion()) {
+    big.innerHTML = scoreHtml(g.text);
     return big;
   }
-  const key = `${beer.id}:${g.role}:${g.text}`;
-  if (rollCache.has(key)) return rollCache.get(key);
-  const cols = rollDigits(g.text, g.role === 'drew' ? 350 : 0); // Drew's lands a beat after Derek's
-  for (const c of cols) {
-    if (!c.digit) { const s = el('span'); s.textContent = c.ch; big.append(s); continue; }
+  const { whole, frac } = scoreParts(g.text);
+  const cols = rollDigits(whole + frac, g.role === 'drew' ? 350 : 0); // Drew's lands a beat after Derek's
+  let target = big;
+  cols.forEach((c, i) => {
+    if (i === whole.length) { target = el('span', 'frac'); big.append(target); } // the ".5" part, drawn smaller
+    if (!c.digit) { const s = el('span'); s.textContent = c.ch; target.append(s); return; }
     const odo = el('span', 'odo');
     const col = el('span', 'col');
     col.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 20; i++) { const n = el('span'); n.textContent = String(i % 10); col.append(n); }
+    for (let n = 0; n < 20; n++) { const d = el('span'); d.textContent = String(n % 10); col.append(d); }
     col.style.transitionDelay = `${c.delayMs}ms`;
     odo.append(col);
-    big.append(odo);
+    target.append(odo);
     // Start at 0, then roll to the digit on the next frame.
     requestAnimationFrame(() => requestAnimationFrame(() => { col.style.transform = `translateY(${-c.stop * 64}px)`; }));
-  }
-  rollCache.set(key, big);
+  });
   return big;
+}
+
+// ---- Card 14: the Reveal view. A full screen of its own, so the roll can't happen out of sight. ----
+function openRevealView(beer) {
+  if (document.querySelector('.reveal-view')) return;
+  const shownBeer = { ...beer, revealed: true };
+  const ratings = ratingsFor(beer);
+  const view = el('div', 'reveal-view');
+  view.setAttribute('role', 'dialog');
+  view.setAttribute('aria-modal', 'true');
+  view.setAttribute('aria-labelledby', 'reveal-title');
+  view.innerHTML = `
+    <div class="reveal-card">
+      <p class="kicker">The reveal</p>
+      <h2 id="reveal-title">${esc(beer.name)}</h2>
+      <p class="meta">${esc(beer.brewery || '')}</p>
+      <div class="duo"></div>
+      <div class="scores reveal-after">
+        <div class="score"><span class="n">${scoreHtml(formatScore(familyScore(ratings)))}</span><span class="l">Family</span></div>
+        <div class="score"><span class="n">${scoreHtml(formatScore(combinedScore(ratings)))}</span><span class="l">Combined</span></div>
+      </div>
+    </div>`;
+  const duo = view.querySelector('.duo');
+  for (const g of rowGlasses(shownBeer, ratings)) {
+    const box = el('div', `who ${g.role}`);
+    box.innerHTML = `<span class="l">${esc(g.name)}</span>`;
+    box.append(bigScore(g, true));
+    duo.append(box);
+  }
+  const close = () => {
+    if (!view.isConnected) return;
+    view.remove();
+    document.body.classList.remove('revealing');
+    window.removeEventListener('popstate', close);
+    window.scrollTo(0, 0);
+    document.querySelector('.beer .back')?.focus({ preventScroll: true });
+  };
+  // The phone's Back button closes the view instead of leaving the beer's page.
+  history.pushState({ reveal: beer.id }, '');
+  window.addEventListener('popstate', close);
+  const done = button('Done', 'done reveal-done', () => { close(); history.back(); });
+  view.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') done.click(); });
+  view.querySelector('.reveal-card').append(done);
+  document.body.append(view);
+  document.body.classList.add('revealing');
+  done.focus({ preventScroll: true });
 }
 
 function isMine(r) {
@@ -797,8 +850,8 @@ function beerDetail(beer, openForm) {
   const li = el('li', 'panel beer');
   li.dataset.beer = beer.id;
   const meta = [beer.brewery, beer.style, beer.abv != null ? `${beer.abv}% ABV` : null].filter(Boolean).join(' · ');
-  const fam = revealed ? formatScore(familyScore(ratings)) : '?';
-  const comb = revealed ? formatScore(combinedScore(ratings)) : '?';
+  const fam = revealed ? scoreHtml(formatScore(familyScore(ratings))) : '?';
+  const comb = revealed ? scoreHtml(formatScore(combinedScore(ratings))) : '?';
   li.innerHTML = `
     <a href="#" class="back">${esc(state.backLabel || backLabel(''))}</a>
     <div class="title-row"><h2>${esc(beer.name)}</h2></div>
@@ -817,15 +870,16 @@ function beerDetail(beer, openForm) {
     edit.setAttribute('aria-label', 'Edit beer details');
     li.querySelector('.title-row').append(edit);
   }
-  // Card 08: Derek's and Drew's scores, big. They roll like an odometer when Reveal happens while you watch.
+  // Card 08: Derek's and Drew's scores, big. Card 14: when Reveal happens while you're on this page
+  // (your tap or the other phone's), the Reveal view opens and the numbers roll there.
   const prev = state.seenRevealed.get(beer.id);
-  if (prev === false && revealed) state.rollFor = beer.id;
+  if (prev === false && revealed) setTimeout(() => openRevealView(beer));
   state.seenRevealed.set(beer.id, revealed);
   const duo = li.querySelector('.duo');
   for (const g of rowGlasses(beer, ratings)) {
     const box = el('div', `who ${g.role}`);
     box.innerHTML = `<span class="l">${esc(g.name)}</span>`;
-    box.append(bigScore(beer, g));
+    box.append(bigScore(g));
     duo.append(box);
   }
   // Back to the list without leaving an extra history entry, so the phone's Back button stays sensible.
@@ -849,7 +903,7 @@ function beerDetail(beer, openForm) {
     const b = button('Reveal scores', 'reveal', async () => {
       if (!confirm(`Reveal everyone's scores for ${beer.name}? This can't be undone.`)) return;
       b.disabled = true;
-      try { state.rollFor = beer.id; await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
+      try { await store.reveal(beer.id); } catch (e) { alert(friendly(e)); b.disabled = false; }
     });
     li.append(b);
   }
@@ -894,7 +948,10 @@ function photoSection(beer) {
     const fig = el('figure', 'photo');
     fig.append(photoImg(ph, beer));
     if (state.member) {
-      fig.append(button('delete', 'photo-del', async () => {
+      // Card 14: a small text link under the photo, not on top of it.
+      const cap = el('figcaption');
+      fig.append(cap);
+      cap.append(button('delete photo', 'text-link photo-del', async () => {
         if (!confirm('Delete this photo? This can\'t be undone.')) return;
         try { await store.deletePhoto(ph.id); } catch (e) { alert(friendly(e)); }
       }));
@@ -985,7 +1042,8 @@ function ratingRow(r, beer) {
     : r.scores ? CATEGORIES.map((c) => `${CATEGORY_LABELS[c]} ${r.scores[c]}`).join(', ')
     : 'total only';
   const late = ratedAfterReveal(beer, r) ? '<span class="tag">rated after reveal</span>' : '';
-  const edited = isEdited(r) ? '<span class="tag">edited</span>' : '';
+  const editedTag = editedLabel(r);
+  const edited = editedTag ? `<span class="tag">${esc(editedTag)}</span>` : '';
   row.innerHTML = `
     <span class="name ${off ? 'off' : ''}">${esc(r.raterName)} ${r.role === 'guest' ? '<span class="tag">guest</span>' : ''}
       ${r.seed ? '<span class="tag">seed</span>' : ''} ${late} ${edited}<br><span class="muted" style="font-size:0.8rem">${esc(detail)}</span></span>
@@ -1001,16 +1059,18 @@ function ratingRow(r, beer) {
     t.setAttribute('aria-label', `${r.raterName}'s rating ${counts ? 'counts' : "doesn't count"} in the Combined score. Tap to change.`);
     row.append(t);
   }
-  // Card 05: Edit (own rating) and Delete (own or guest rating), family only.
-  const can = ratingActions(r, state.member);
+  // Card 05: Edit and Delete, family only. Card 14: edit anyone's rating once the beer is revealed.
+  const can = ratingActions(r, state.member, beer);
   if (can.edit || can.del) {
     const acts = el('span', 'row-actions');
     if (can.edit) {
-      acts.append(button('edit', 'text-link', () => {
+      const edit = button('edit', 'text-link', () => {
         state.openRate = beer.id;
         state.editing = r.id;
         renderBeers();
-      }));
+      });
+      edit.setAttribute('aria-label', `Edit ${r.raterName}'s rating`);
+      acts.append(edit);
     }
     if (can.del) {
       const del = button('delete', 'text-link danger', async () => {
@@ -1084,6 +1144,11 @@ function rateForm(beer) {
   if (editing) {
     showTotal();
     form.querySelector('[type=submit]').textContent = 'Save changes';
+    if (state.member && editing.role !== state.member.role) {
+      const who = el('p', 'editing-who');
+      who.textContent = `Editing ${editing.raterName}'s rating`;
+      form.prepend(who);
+    }
   }
 
   // Close this form, unless another one (say, Edit on a different rating) has opened since.
@@ -1105,7 +1170,7 @@ function rateForm(beer) {
     submit.disabled = true;
     try {
       if (editing) {
-        await store.editRating(editing.id, scores);
+        await store.editRating(editing.id, scores, state.member?.name || null);
         closeForm();
         return;
       }

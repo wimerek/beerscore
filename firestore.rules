@@ -11,7 +11,7 @@ rules_version = '2';
 //   - Only Derek and Drew can reveal a beer (card 02). Blind entry itself is
 //     hidden in the app only, by Derek's choice (honor system).
 //   - Derek and Drew can fix a beer's name, brewery, style and ABV (card 13). They can edit the scores on their own
-//     ratings only (card 05); nobody can change anyone else's scores.
+//     ratings any time (card 05), and on anyone's rating once the beer is revealed (card 14). Guests can't edit.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -171,6 +171,20 @@ service cloud.firestore {
       allow delete: if isFamily();
     }
 
+    // Beers from before card 02 have no `revealed` field and count as revealed.
+    function beerRevealed(beerId) {
+      return get(/databases/$(database)/documents/beers/$(beerId)).data.get('revealed', true) == true;
+    }
+
+    // A scores-only change: the total must still match, and `editedBy` (card 14), when sent, is whoever is editing.
+    function validScoreEdit(d, before) {
+      return d.diff(before).affectedKeys().hasOnly(['scores', 'total', 'seed', 'editedAt', 'editedBy'])
+        && d.seed == false
+        && validScores(d)
+        && d.editedAt == request.time
+        && (!d.diff(before).affectedKeys().hasAny(['editedBy']) || d.editedBy == familyName());
+    }
+
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if validNewRating(request.resource.data);
@@ -179,12 +193,11 @@ service cloud.firestore {
         (resource.data.role == 'guest'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
           && request.resource.data.counts is bool)
-        // Card 05: Derek or Drew editing their own scores. The total must still match.
-        || (resource.data.role == familyRole()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scores', 'total', 'seed', 'editedAt'])
-          && request.resource.data.seed == false
-          && validScores(request.resource.data)
-          && request.resource.data.editedAt == request.time)
+        // Card 05: Derek or Drew editing their own scores. Card 14: or anyone's, once the beer is revealed.
+        // Editing someone else's rating must say who did it.
+        || ((resource.data.role == familyRole()
+            || (beerRevealed(resource.data.beerId) && request.resource.data.get('editedBy', null) == familyName()))
+          && validScoreEdit(request.resource.data, resource.data))
       );
       // Card 05: Derek or Drew can delete their own ratings and any guest rating.
       allow delete: if isFamily() && (resource.data.role == 'guest' || resource.data.role == familyRole());

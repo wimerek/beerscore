@@ -105,12 +105,13 @@ export function makeStore(db, fs) {
     },
 
     /** Card 05: Derek or Drew edits the scores on their own rating (the rules enforce "own"). */
-    async editRating(ratingId, scores) {
+    /** `editedBy` (card 14) is the family member making the change: Derek or Drew. */
+    async editRating(ratingId, scores, editedBy = null) {
       const clean = { taste: scores.taste, can: scores.can, after: scores.after, smell: scores.smell };
       const total = computeTotal(clean);
-      await fs.updateDoc(fs.doc(db, 'ratings', ratingId), {
-        scores: clean, total, seed: false, editedAt: fs.serverTimestamp(),
-      });
+      const change = { scores: clean, total, seed: false, editedAt: fs.serverTimestamp() };
+      if (editedBy) change.editedBy = editedBy;
+      await fs.updateDoc(fs.doc(db, 'ratings', ratingId), change);
     },
 
     async deleteRating(ratingId) {

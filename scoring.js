@@ -141,9 +141,18 @@ export function isEdited(rating) {
   return rating?.editedAt != null;
 }
 
-/** Which actions the viewer gets on a rating: edit (own only) and delete (own or guest). */
-export function ratingActions(rating, member) {
+/**
+ * Which actions the viewer gets on a rating. Edit: your own any time, and (card 14) anyone's
+ * once the beer is revealed, so no blind score is shown early. Delete: your own or a guest's.
+ */
+export function ratingActions(rating, member, beer = null) {
   if (!member) return { edit: false, del: false };
   const own = rating.role === member.role;
-  return { edit: own, del: own || rating.role === 'guest' };
+  return { edit: own || (beer != null && isRevealed(beer)), del: own || rating.role === 'guest' };
+}
+
+/** Card 14: the tag on an edited rating: "edited", or "edited by Drew" when someone else changed it. */
+export function editedLabel(rating) {
+  if (!isEdited(rating)) return null;
+  return rating.editedBy && rating.editedBy !== rating.raterName ? `edited by ${rating.editedBy}` : 'edited';
 }

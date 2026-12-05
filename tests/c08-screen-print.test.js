@@ -108,7 +108,8 @@ describe('Card 08 AC4: bottom bar and bottle cap', () => {
   test('touch targets are at least 44px', () => {
     const mins = [...css.matchAll(/min-height: (\d+)px/g)].map((m) => Number(m[1]));
     expect(mins.filter((n) => n < 44)).toEqual([]);
-    expect(css).toMatch(/button\.photo-del \{[^}]*width: 44px; height: 44px/);
+    // Card 14: the photo delete became a text link under the photo (44px tall via button.text-link).
+    expect(app).toContain("button('delete photo', 'text-link photo-del',");
   });
 });
 

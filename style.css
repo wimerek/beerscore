@@ -32,17 +32,17 @@ h1, h2, h3 { font-family: var(--head); font-weight: 900; line-height: 1.1; }
 /* ---- Header: wordmark, EST. 2026, an ink rule over a split orange and green rule ---- */
 .top { padding: 18px 16px 0; max-width: 640px; margin: 0 auto; }
 .brand-row { display: flex; align-items: flex-end; gap: 10px; }
-.logo { display: block; width: 44px; height: 44px; flex: none; margin-bottom: -4px; }
+.logo { display: block; width: 52px; height: 52px; flex: none; margin-bottom: -4px; }
 .wordmark { margin: 0; font-size: 34px; line-height: 1; }
 .wordmark a { text-decoration: none; }
-.est { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--muted); padding-bottom: 4px; flex: 1; }
+.est { font-size: 8px; font-weight: 800; letter-spacing: 1.5px; color: var(--muted); padding-bottom: 4px; flex: 1; }
 #auth { margin-left: auto; padding-bottom: 2px; flex: none; position: relative; }
 .wordmark { min-width: 0; }
 .est { white-space: nowrap; }
 /* Narrow phones: shrink the brand so Sign out (or Family sign-in) always fits on the line. */
 @media (max-width: 400px) {
   .brand-row { gap: 8px; }
-  .logo { width: 36px; height: 36px; margin-bottom: -2px; }
+  .logo { width: 44px; height: 44px; margin-bottom: -2px; }
   .wordmark { font-size: clamp(24px, 7.5vw, 30px); }
 }
 @media (max-width: 370px) { .est { display: none; } }
@@ -122,14 +122,15 @@ body:not(.detail) .beers { display: flex; flex-direction: column; gap: 14px; }
 .thumb.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); }
 
 .glasses { display: flex; gap: 10px; align-items: flex-end; flex: none; }
-.glass { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.glass { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 46px; } /* fixed, so 67.5 and 71 line up (card 14) */
 .glass .cup { position: relative; width: 26px; height: 54px; border: var(--line); background: var(--card); display: flex; flex-direction: column; justify-content: flex-end; }
 .glass .fill { width: 100%; background: var(--fill); }
 .glass .cup i { position: absolute; left: 0; width: 8px; border-top: 1.5px solid var(--ink); }
 .glass .cup i:nth-child(2) { top: 25%; }
 .glass .cup i:nth-child(3) { top: 50%; width: 12px; }
 .glass .cup i:nth-child(4) { top: 75%; }
-.glass .n { font-family: var(--head); font-weight: 900; font-size: 19px; line-height: 1; color: var(--num); }
+.glass .n { font-family: var(--head); font-weight: 900; font-size: 19px; line-height: 1; color: var(--num); white-space: nowrap; }
+.frac { font-size: 0.85em; }
 .glass.derek { --fill: var(--derek); --num: var(--derek); }
 .glass.drew { --fill: var(--drew); --num: var(--drew-text); }
 
@@ -163,7 +164,23 @@ body.detail .tab.on { color: var(--muted); font-weight: 600; }
 .odo { display: inline-block; height: 64px; overflow: hidden; }
 .odo .col { display: flex; flex-direction: column; transition: transform 1100ms cubic-bezier(.2, .8, .2, 1); }
 .odo .col span { height: 64px; line-height: 64px; text-align: center; }
+/* Card 14: the ".5" of a big score is smaller and sits on the same baseline as the whole number. */
+.duo .who .big .frac { font-size: 0.85em; line-height: 68px; display: flex; }
+
+/* Card 14: the Reveal view, a full screen over everything, so the roll happens in sight */
+.reveal-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.reveal-card { width: 100%; max-width: 440px; background: var(--card); border: var(--line); box-shadow: var(--shadow); padding: 22px 18px 18px; text-align: center; }
+.reveal-card .kicker { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.reveal-card h2 { font-size: 30px; margin: 0; overflow-wrap: anywhere; }
+.reveal-card .meta { color: var(--muted); margin: 4px 0 16px; }
+.reveal-card .duo .who .big { font-size: 58px; }
+.reveal-card .scores { justify-content: center; margin: 4px 0 18px; }
+.reveal-card .reveal-done { width: 100%; }
+.reveal-after { animation: reveal-after 500ms ease-out 1700ms both; }
+@keyframes reveal-after { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+body.revealing { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
+  .reveal-after { animation: none; }
   .odo .col { transition: none; }
   button.cap.twist svg { animation: none; }
 }
@@ -204,7 +221,9 @@ button.reveal { width: 100%; margin-bottom: 12px; font-size: 1.05rem; }
 .photo-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 8px; padding: 0 4px 4px 0; }
 .photo { position: relative; margin: 0; flex: 0 0 auto; scroll-snap-align: start; }
 .photo img { display: block; height: 220px; max-width: 85vw; object-fit: cover; border: var(--line); box-shadow: var(--shadow); }
-button.photo-del { position: absolute; top: 6px; right: 6px; min-height: 44px; min-width: 44px; height: 44px; padding: 0 10px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; line-height: 1; box-shadow: none; border-width: 2px; }
+/* Card 14: the photo's delete is a small text link under it, never on top of it. */
+.photo figcaption { display: flex; justify-content: flex-end; }
+button.photo-del { font-size: 12px; color: var(--muted); padding: 0 2px; }
 .add-photo { display: inline-flex; align-items: center; margin: 0; padding: 8px 14px; border: 2px dashed var(--ink); cursor: pointer; font-weight: 800; min-height: 44px; background: var(--card); }
 .add-photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
