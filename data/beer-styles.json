@@ -1,0 +1,4702 @@
+{
+ "data_as_of": "2026-12-04",
+ "sources": [
+  {
+   "id": "bjcp-2021",
+   "name": "BJCP 2021 Beer Style Guidelines",
+   "url": "https://www.bjcp.org/download/2021_Guidelines_Beer.pdf",
+   "note": "Vital Statistics (ABV/IBU/SRM) and History notes; per-style pages are at https://www.bjcp.org/style/2021/<category>/<id>/<slug>/ (e.g. https://www.bjcp.org/style/2021/21/21A/american-ipa/). Read from the PDF."
+  },
+  {
+   "id": "ba-2026",
+   "name": "Brewers Association 2026 Beer Style Guidelines (updated 12/31/2025)",
+   "url": "https://cdn.brewersassociation.org/wp-content/uploads/2025/12/19140641/2026_BA_Beer_Style_Guidelines.pdf",
+   "note": "Ale styles read from the official PDF via WebFetch. Lager/hybrid/Fresh Hop sections read from a copy of the same document hosted at https://brewersguild.org.nz/wp-content/uploads/2026/04/2026_BA_Beer_Style_Guidelines.pdf because the official CDN refused direct download. BA gives ABV as 'ABW (ABV)'; ABV values here are the ABV ones."
+  },
+  {
+   "id": "ba-2026-news",
+   "name": "BA: 2026 Beer Style Guidelines Now Available (2026-01-13)",
+   "url": "https://www.brewersassociation.org/association-news/2026-beer-style-guidelines-now-available/",
+   "note": "Adds Rice Lager; names West Coast-Style Pilsener, Italian-Style Pilsener, Czech and Mexican-Style Lagers as recent additions."
+  },
+  {
+   "id": "yakimachief-hops",
+   "name": "Yakima Chief Hops variety pages",
+   "url": "https://www.yakimachief.com/variety/mosaic-brand",
+   "note": "Also /variety/citra-brand, /variety/simcoe-brand, /variety/centennial, /variety/cascade, /variety/amarillo-brand."
+  },
+  {
+   "id": "haas-amarillo",
+   "name": "Haas: Amarillo",
+   "url": "https://www.johnihaas.com/products/hops/amarillo/",
+   "note": "Amarillo arose from open pollination, introduced by Virgil Gamache Farms, Washington State."
+  },
+  {
+   "id": "wsu-hop",
+   "name": "WSU Hop Economics Working Group",
+   "url": "https://ses.wsu.edu/hop-economics-working-group/",
+   "note": "Yakima Valley ~75% of US hop acreage, >77% of the US crop."
+  },
+  {
+   "id": "hga-2025",
+   "name": "Hop Growers of America 2025 Statistical Report (Jan 2026)",
+   "url": "https://www.usahops.org/img/blog_pdf/508.pdf",
+   "note": "Washington = 31,198 of 41,654 Pacific Northwest acres harvested in 2025; Washington ~75% of PNW production."
+  }
+ ],
+ "flavor_vocab": [
+  "citrus",
+  "tropical",
+  "stone-fruit",
+  "berry",
+  "pine",
+  "resin",
+  "floral",
+  "herbal",
+  "crisp",
+  "bready",
+  "malty",
+  "caramel",
+  "toffee",
+  "roast",
+  "coffee",
+  "chocolate",
+  "vanilla",
+  "bourbon",
+  "tart",
+  "funky",
+  "smoky",
+  "spicy"
+ ],
+ "axes": [
+  {
+   "id": "color",
+   "label": "Light → dark",
+   "low_label": "pale",
+   "high_label": "black",
+   "type": "numeric",
+   "unit": "SRM",
+   "basis": "Midpoint of the style's sourced SRM range (BJCP 2021, else BA 2026). null when no range is sourced.",
+   "scale_note": "SRM 2 ≈ straw, 10 ≈ amber, 20+ ≈ brown, 30–40 ≈ black. Midpoints for 'black' styles are capped at the BJCP 30–40 range."
+  },
+  {
+   "id": "bitterness",
+   "label": "Soft/malty → bitter",
+   "low_label": "soft, malt-led",
+   "high_label": "bitter",
+   "type": "numeric",
+   "unit": "IBU",
+   "basis": "Midpoint of sourced IBU range. Caveat from BA/BJCP: hazy/juicy IPAs taste far softer than their IBU number."
+  },
+  {
+   "id": "strength",
+   "label": "Mild → strong",
+   "low_label": "session",
+   "high_label": "very strong",
+   "type": "numeric",
+   "unit": "% ABV",
+   "basis": "Midpoint of sourced ABV range."
+  },
+  {
+   "id": "hop-malt",
+   "label": "Malt-led → hop-led",
+   "low_label": "malt-forward",
+   "high_label": "hop-forward",
+   "type": "judgment",
+   "unit": "1–5",
+   "basis": "Judgment (1 = malt/roast/yeast-led, 3 = balanced, 5 = hop-dominant) based on the 'Overall Impression'/'balance' wording in BJCP and BA. Not a measured number."
+  },
+  {
+   "id": "funk",
+   "label": "Clean → tart/funky",
+   "low_label": "clean",
+   "high_label": "tart / funky",
+   "type": "judgment",
+   "unit": "0–4",
+   "basis": "Judgment (0 = clean, 1 = yeast-character such as banana/clove or oak/spirit notes, 2 = rustic/peppery, 3 = clearly tart, 4 = funky/wild). Not measured."
+  }
+ ],
+ "families": [
+  {
+   "id": "ale",
+   "name": "Ale",
+   "zoom": 1,
+   "kind": "family",
+   "plain": "Made with top-fermenting ale yeast, fermented relatively warm and fast. Tends toward fruity/estery character and gives room for big hop and malt flavors.",
+   "note": "Plain-language explainer from general brewing knowledge (BJCP tags label styles top-/bottom-fermented); not a quoted source range."
+  },
+  {
+   "id": "lager",
+   "name": "Lager",
+   "zoom": 1,
+   "kind": "family",
+   "plain": "Made with bottom-fermenting lager yeast, fermented cool and then conditioned cold for weeks ('lager' = to store). Tends toward clean, crisp, smooth flavor where malt and hops are easy to read.",
+   "note": "Same note as Ale. Hybrids (Kölsch, Cream Ale) use ale yeast with cold conditioning and taste lager-like; California Common/steam beer does the reverse."
+  },
+  {
+   "id": "wild-sour",
+   "name": "Wild / Sour",
+   "zoom": 1,
+   "kind": "family",
+   "plain": "Fermented or finished with wild yeast (Brettanomyces) and/or souring bacteria, or deliberately soured in the kettle. Tart, funky, sometimes fruity; can sit on either an ale or lager base.",
+   "note": "Per BJCP category 23/28 and BA sour/wild entries; a base-beer-agnostic family."
+  },
+  {
+   "id": "barrel-aged",
+   "name": "Barrel-aged",
+   "zoom": 1,
+   "kind": "treatment",
+   "plain": "A treatment, not a style: any base beer (stout, barleywine, wild ale, strong ale) aged in wood or in barrels that held spirits/wine. Adds oak, vanilla, bourbon, and age notes and usually raises the strength.",
+   "note": "BJCP 33A/33B Wood-Aged Beer and BA 'Wood- and Barrel-Aged Beer' both describe it as an enhancement of an underlying style."
+  }
+ ],
+ "style_families": [
+  {
+   "id": "ipa",
+   "label": "IPA",
+   "zoom": 2,
+   "family": "ale",
+   "plain": "Hop-forward, bitter pale ales and their stronger/hazier/darker variants."
+  },
+  {
+   "id": "pale-session",
+   "label": "Pale/Session",
+   "zoom": 2,
+   "family": "ale",
+   "plain": "Lighter, easier beers: pale ale, blonde/Kölsch/cream ale, wheat beers. Hunt-list also files hazy pale ales here."
+  },
+  {
+   "id": "lager-pils",
+   "label": "Lager/Pils",
+   "zoom": 2,
+   "family": "lager",
+   "plain": "Pilsner and other pale lagers."
+  },
+  {
+   "id": "amber-brown",
+   "label": "Amber/Brown",
+   "zoom": 2,
+   "family": "ale",
+   "plain": "Caramel-and-toast middle of the color spectrum (amber ale, brown ale, amber lager).",
+   "note": "Contains one lager group (amber lager) and, by color, barleywine/strong ale sits near it."
+  },
+  {
+   "id": "dark",
+   "label": "Dark",
+   "zoom": 2,
+   "family": "ale",
+   "plain": "Roasted dark beers: porter, stout, dark lager, strong dark ale."
+  },
+  {
+   "id": "barrel-aged",
+   "label": "Barrel-aged",
+   "zoom": 2,
+   "family": "barrel-aged",
+   "plain": "Hunt-list bucket for beers that are barrel-aged versions of other styles. In the tree this is the treatment node, not a separate beer style."
+  },
+  {
+   "id": "sour-wild",
+   "label": "Sour/Wild",
+   "zoom": 2,
+   "family": "wild-sour",
+   "plain": "Sours, wild ales and (at low prominence) saison/farmhouse."
+  }
+ ],
+ "styles": [
+  {
+   "id": "american-pale-ale",
+   "name": "American Pale Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "A golden-to-amber ale where American hops lead but malt keeps it balanced and easy to drink.",
+   "distinct": [
+    "Hop-forward but moderate bitterness",
+    "Clean fermentation, supportive bread/toast malt",
+    "BJCP: modern versions are often just lower-gravity IPAs"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Pale Ale (18B)",
+     "abv": [
+      4.5,
+      6.2
+     ],
+     "ibu": [
+      30,
+      50
+     ],
+     "srm": [
+      5,
+      10
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "American-Style Pale Ale",
+     "abv": [
+      4.4,
+      5.4
+     ],
+     "ibu": [
+      30,
+      50
+     ],
+     "srm": [
+      4,
+      7
+     ]
+    }
+   },
+   "flavor_tags": [
+    "citrus",
+    "pine",
+    "floral",
+    "bready"
+   ],
+   "hunt_style_match": [
+    "Pale Ale - American"
+   ],
+   "example_beer_ids": [
+    "bale-breaker-field-41-yakima-pale-ale"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 7.5,
+    "bitterness_ibu": 40.0,
+    "strength_abv": 5.35,
+    "hop_malt": 4,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "blonde-ale",
+   "name": "Blonde Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "A light, golden, lightly fruity or bready ale with low bitterness; the easy 'house ale'.",
+   "distinct": [
+    "Low hop, low bitterness",
+    "Clean, light malt",
+    "Brewed to be approachable"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Blonde Ale (18A)",
+     "abv": [
+      3.8,
+      5.5
+     ],
+     "ibu": [
+      15,
+      28
+     ],
+     "srm": [
+      3,
+      6
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "Golden or Blonde Ale",
+     "abv": [
+      4.1,
+      5.1
+     ],
+     "ibu": [
+      15,
+      25
+     ],
+     "srm": [
+      3,
+      7
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "bready"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.5,
+    "bitterness_ibu": 21.5,
+    "strength_abv": 4.65,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "kolsch",
+   "name": "Kölsch",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "A pale, delicate, clean beer fermented with ale yeast but conditioned cold, so it tastes lager-like.",
+   "distinct": [
+    "Ale yeast, cold conditioned (hybrid)",
+    "Delicate fruitiness, light hop bite",
+    "Appellation tied to Cologne (Köln)"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Kölsch (5B)",
+     "abv": [
+      4.4,
+      5.2
+     ],
+     "ibu": [
+      18,
+      30
+     ],
+     "srm": [
+      3.5,
+      5
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "German-Style Koelsch",
+     "abv": [
+      4.8,
+      5.3
+     ],
+     "ibu": [
+      22,
+      30
+     ],
+     "srm": [
+      3,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "floral"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": "Named for Köln (Cologne); name is a protected appellation (BJCP 5B).",
+   "positions": {
+    "color_srm": 4.25,
+    "bitterness_ibu": 24.0,
+    "strength_abv": 4.8,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "wheat-beer",
+   "name": "Wheat Beer",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "Beers brewed with a large share of wheat: soft and refreshing, from clove-and-banana German hefeweizen to the cleaner American wheat.",
+   "distinct": [
+    "Wheat gives a soft, fuller body and hazy look",
+    "German yeast gives banana/clove; American versions use clean yeast",
+    "Low bitterness"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: Weissbier; American Wheat Beer",
+     "abv": [
+      4.0,
+      5.6
+     ],
+     "ibu": [
+      8,
+      30
+     ],
+     "srm": [
+      2,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "spicy",
+    "citrus"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 19.0,
+    "strength_abv": 4.8,
+    "hop_malt": 1,
+    "funk": 1
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-ipa",
+   "name": "American IPA",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "A decidedly hoppy, bitter, moderately strong pale ale with a clean, dryish finish.",
+   "distinct": [
+    "Prominent citrus/pine/tropical hop aroma and flavor",
+    "Medium-high to very high bitterness",
+    "Clean malt base lets the hops show"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American IPA (21A)",
+     "abv": [
+      5.5,
+      7.5
+     ],
+     "ibu": [
+      40,
+      70
+     ],
+     "srm": [
+      6,
+      14
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "American-Style India Pale Ale",
+     "abv": [
+      6.3,
+      7.5
+     ],
+     "ibu": [
+      50,
+      70
+     ],
+     "srm": [
+      4,
+      12
+     ]
+    }
+   },
+   "flavor_tags": [
+    "citrus",
+    "tropical",
+    "pine",
+    "resin",
+    "floral"
+   ],
+   "hunt_style_match": [
+    "IPA - American"
+   ],
+   "example_beer_ids": [
+    "breakside-ipa",
+    "pfriem-ipa",
+    "deschutes-fresh-squeezed-ipa"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 10.0,
+    "bitterness_ibu": 55.0,
+    "strength_abv": 6.5,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "pilsner",
+   "name": "Pilsner",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "lager",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "A pale, crisp, hop-bitter lager with a clean finish; the ancestor of most of the world's beer.",
+   "distinct": [
+    "Bottom-fermented, cold-conditioned: very clean",
+    "Noble-type hop aroma (herbal/floral) and firm bitterness",
+    "Pale gold, bright, dry finish"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: German Pils; Czech Premium Pale Lager",
+     "abv": [
+      4.2,
+      5.8
+     ],
+     "ibu": [
+      22,
+      45
+     ],
+     "srm": [
+      2,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "floral",
+    "herbal",
+    "bready"
+   ],
+   "hunt_style_match": [
+    "Pilsner - German",
+    "Pilsner - Other"
+   ],
+   "example_beer_ids": [
+    "pfriem-pilsner",
+    "chuckanut-pilsner",
+    "icicle-premium-pilsner"
+   ],
+   "origin_note": "Named for Plzeň (Pilsen), Bohemia, 1842.",
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 33.5,
+    "strength_abv": 5.0,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "pale-lager",
+   "name": "Helles & Pale Lager",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "lager",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "Easy-drinking pale lagers with low hop presence: Munich Helles, American lager, Mexican-style lager.",
+   "distinct": [
+    "Malt-leaning or neutral, low bitterness",
+    "Very clean and highly drinkable",
+    "Best served cold"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: Munich Helles; American Lager",
+     "abv": [
+      4.2,
+      5.4
+     ],
+     "ibu": [
+      8,
+      22
+     ],
+     "srm": [
+      2,
+      5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "bready"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 3.5,
+    "bitterness_ibu": 15.0,
+    "strength_abv": 4.8,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "amber-lager",
+   "name": "Amber Lager",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "lager",
+   "family": "lager",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "Toasty, lightly caramel amber lagers: Vienna, Märzen/Oktoberfest, Mexican amber.",
+   "distinct": [
+    "Malt-forward toast and bread without roast",
+    "Clean lager finish",
+    "Amber to copper"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: Vienna Lager; Märzen",
+     "abv": [
+      4.7,
+      6.3
+     ],
+     "ibu": [
+      18,
+      30
+     ],
+     "srm": [
+      8,
+      17
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "bready",
+    "caramel"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 12.5,
+    "bitterness_ibu": 24.0,
+    "strength_abv": 5.5,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "amber-ale",
+   "name": "Amber / Red Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "A moderate-strength ale with caramel malt up front and American hops in support.",
+   "distinct": [
+    "Caramel/crystal malt sweetness",
+    "Moderate citrusy hop",
+    "Smooth, medium-full body"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Amber Ale (19A)",
+     "abv": [
+      4.5,
+      6.2
+     ],
+     "ibu": [
+      25,
+      40
+     ],
+     "srm": [
+      10,
+      17
+     ]
+    }
+   },
+   "flavor_tags": [
+    "caramel",
+    "malty",
+    "citrus",
+    "floral"
+   ],
+   "hunt_style_match": [
+    "Red Ale - American Amber / Red"
+   ],
+   "example_beer_ids": [
+    "mac-and-jacks-the-original-amber-ale"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 13.5,
+    "bitterness_ibu": 32.5,
+    "strength_abv": 5.35,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "brown-ale",
+   "name": "Brown Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "A brown, malt-forward ale with nutty/chocolate notes and a touch of roast; American versions add hops.",
+   "distinct": [
+    "Toasty, nutty malt",
+    "Light chocolate, no strong roast",
+    "American versions are hoppier than English"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Brown Ale (19C)",
+     "abv": [
+      4.3,
+      6.2
+     ],
+     "ibu": [
+      20,
+      30
+     ],
+     "srm": [
+      18,
+      35
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "caramel",
+    "chocolate"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 26.5,
+    "bitterness_ibu": 25.0,
+    "strength_abv": 5.25,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "dark-lager",
+   "name": "Dark Lager",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "lager",
+   "family": "lager",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Dark lagers that taste of toasted bread and light chocolate rather than strong roast.",
+   "distinct": [
+    "Munich malt toast and bread",
+    "Smooth, clean lager finish",
+    "Dark brown to black"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Munich Dunkel (8A)",
+     "abv": [
+      4.5,
+      5.6
+     ],
+     "ibu": [
+      18,
+      28
+     ],
+     "srm": [
+      17,
+      28
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "bready",
+    "chocolate"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 22.5,
+    "bitterness_ibu": 23.0,
+    "strength_abv": 5.05,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "porter",
+   "name": "Porter",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Dark ale with roasted-malt chocolate/coffee notes, moderate strength; stouts descend from it.",
+   "distinct": [
+    "Roast without the sharp edge of stout",
+    "Chocolate/toffee malt",
+    "American versions are stronger and hoppier"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: English Porter; American Porter",
+     "abv": [
+      4.0,
+      6.5
+     ],
+     "ibu": [
+      18,
+      50
+     ],
+     "srm": [
+      20,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "chocolate",
+    "coffee",
+    "malty"
+   ],
+   "hunt_style_match": [
+    "Porter - American"
+   ],
+   "example_beer_ids": [
+    "deschutes-black-butte-porter",
+    "stoup-robust-porter",
+    "sockeye-powerhouse-porter"
+   ],
+   "origin_note": "London, early 1700s; the single-inventor story is disputed.",
+   "positions": {
+    "color_srm": 30.0,
+    "bitterness_ibu": 34.0,
+    "strength_abv": 5.25,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "stout",
+   "name": "Stout",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Black, roasty beers: dry Irish stout, sweet/milk and oatmeal stouts, American stout, and imperial stout.",
+   "distinct": [
+    "Roasted barley gives coffee/dark chocolate",
+    "Range from dry & light (Irish) to sweet or huge (imperial)",
+    "Descends from porter"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Union of BJCP ranges: Irish Stout; Sweet Stout; Oatmeal Stout; American Stout",
+     "abv": [
+      3.8,
+      7.0
+     ],
+     "ibu": [
+      20,
+      75
+     ],
+     "srm": [
+      22,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "coffee",
+    "chocolate"
+   ],
+   "hunt_style_match": [
+    "Stout - Foreign / Export",
+    "Stout - Smoked"
+   ],
+   "example_beer_ids": [
+    "pelican-tsunami",
+    "grand-teton-black-cauldron"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 31.0,
+    "bitterness_ibu": 47.5,
+    "strength_abv": 5.4,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "barleywine-strong-ale",
+   "name": "Barleywine & Strong Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "ale",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "The strongest ale a brewery makes: rich, malty, often sweet, deep amber to brown, sometimes hop-heavy in the American style.",
+   "distinct": [
+    "Very high gravity and ABV, intense malt",
+    "Aged well; often winter/vintage releases",
+    "American versions are hoppier"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Barleywine (22C)",
+     "abv": [
+      8.0,
+      12.0
+     ],
+     "ibu": [
+      50,
+      100
+     ],
+     "srm": [
+      9,
+      18
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "caramel",
+    "toffee"
+   ],
+   "hunt_style_match": [
+    "Strong Ale - Other",
+    "Barleywine - English"
+   ],
+   "example_beer_ids": [
+    "iron-horse-quilters-irish-death"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 13.5,
+    "bitterness_ibu": 75.0,
+    "strength_abv": 10.0,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "The hunt-list files Quilter's Irish Death as 'Strong Ale - Other' (Dark) and barrel-aged barleywine under Barrel-aged.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "sour-wild-ale",
+   "name": "Sour & Wild Ale",
+   "zoom": 2,
+   "kind": "style",
+   "parent": "wild-sour",
+   "family": "wild-sour",
+   "style_family": "Sour/Wild",
+   "prominence": "normal",
+   "definition": "Beers deliberately made tart and/or funky with bacteria and wild yeast.",
+   "distinct": [
+    "Lactic tartness and/or Brettanomyces funk",
+    "Range from light and salty (gose) to complex barrel-aged wild ales",
+    "Strength and color vary with the base beer"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "tart",
+    "funky"
+   ],
+   "hunt_style_match": [
+    "Wild Ale - American"
+   ],
+   "example_beer_ids": [
+    "de-garde-the-broken-truck",
+    "ale-apothecary-sahalie"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": null,
+    "hop_malt": 1,
+    "funk": 4
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "No single numeric range: BJCP and BA both say values vary with the base beer.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "west-coast-ipa",
+   "name": "West Coast IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "A pale, clear, dry IPA with sharp, resinous/piney bitterness and a crisp finish.",
+   "distinct": [
+    "Paler and drier than the standard American IPA",
+    "Highly attenuated (dry)",
+    "Caramel malt not wanted"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "ba-2026",
+     "basis": "West Coast-Style India Pale Ale",
+     "abv": [
+      6.3,
+      7.5
+     ],
+     "ibu": [
+      50,
+      75
+     ],
+     "srm": [
+      2,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "pine",
+    "resin",
+    "citrus",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [
+    "ninkasi-total-domination-nw-ipa"
+   ],
+   "origin_note": "BJCP: 'really just a type of American IPA'; BA lists it as its own style.",
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 62.5,
+    "strength_abv": 6.9,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": "Ninkasi Total Domination is described by the brewer as lighter, bone-dry and less bitter; used as a fit, not a verified 'West Coast' label.",
+   "source_ids": [
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "hazy-ipa",
+   "name": "Hazy / New England IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "An IPA that is soft, juicy and cloudy: huge fruity hop aroma, low perceived bitterness.",
+   "distinct": [
+    "Late/dry hopping for tropical/stone-fruit aroma",
+    "Fuller, softer body (oats/wheat)",
+    "Low perceived bitterness despite lots of hops"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Hazy IPA (21C)",
+     "abv": [
+      6.0,
+      9.0
+     ],
+     "ibu": [
+      25,
+      60
+     ],
+     "srm": [
+      3,
+      7
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "Juicy or Hazy India Pale Ale",
+     "abv": [
+      6.3,
+      7.5
+     ],
+     "ibu": [
+      20,
+      50
+     ],
+     "srm": [
+      3,
+      7
+     ]
+    }
+   },
+   "flavor_tags": [
+    "tropical",
+    "citrus",
+    "stone-fruit"
+   ],
+   "hunt_style_match": [
+    "IPA - New England / Hazy",
+    "Pale Ale - New England / Hazy"
+   ],
+   "example_beer_ids": [
+    "great-notion-ripe",
+    "ecliptic-phaser-hazy-ipa",
+    "icicle-alpenhaze-hazy-ipa"
+   ],
+   "origin_note": "New England, 2010s; also called NEIPA.",
+   "positions": {
+    "color_srm": 5.0,
+    "bitterness_ibu": 42.5,
+    "strength_abv": 7.5,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "double-ipa",
+   "name": "Double / Imperial IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "A bigger, stronger, more intensely hopped IPA, with a similar balance.",
+   "distinct": [
+    "More hops and more malt for strength",
+    "Higher ABV, medium-full body",
+    "Same hop-forward balance as American IPA"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Double IPA (22A)",
+     "abv": [
+      7.5,
+      10.0
+     ],
+     "ibu": [
+      60,
+      100
+     ],
+     "srm": [
+      6,
+      14
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "American-Style Imperial or Double India Pale Ale",
+     "abv": [
+      7.6,
+      10.6
+     ],
+     "ibu": [
+      65,
+      100
+     ],
+     "srm": [
+      2,
+      7
+     ]
+    }
+   },
+   "flavor_tags": [
+    "resin",
+    "pine",
+    "citrus",
+    "tropical"
+   ],
+   "hunt_style_match": [
+    "IPA - Imperial / Double"
+   ],
+   "example_beer_ids": [
+    "block-15-sticky-hands",
+    "ninkasi-tricerahops-double-ipa",
+    "boneyard-hop-venom"
+   ],
+   "origin_note": "Called 'Imperial' too; American, 1990s.",
+   "positions": {
+    "color_srm": 10.0,
+    "bitterness_ibu": 80.0,
+    "strength_abv": 8.75,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "session-ipa",
+   "name": "Session IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "An IPA's hop character at lower strength so it's drinkable in volume.",
+   "distinct": [
+    "Session strength: ABV about 3.0–5.0% (BJCP)",
+    "Hoppy aroma, lighter body",
+    "Easier to drink more than one"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "BJCP 21B strength classification (Session)",
+     "abv": [
+      3.0,
+      5.0
+     ],
+     "ibu": null,
+     "srm": null
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "Session India Pale Ale",
+     "abv": [
+      0.5,
+      5.0
+     ],
+     "ibu": [
+      20,
+      55
+     ],
+     "srm": [
+      3,
+      12
+     ]
+    }
+   },
+   "flavor_tags": [
+    "citrus",
+    "tropical",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": 4.0,
+    "hop_malt": 4,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "BJCP gives only a strength class (ABV 3.0–5.0%), no IBU/SRM; BA's separate range is stored as alt.",
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "black-ipa",
+   "name": "Black IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "low",
+   "definition": "An IPA with dark malt: dry, hop-forward, dark brown/black, with gentle roast.",
+   "distinct": [
+    "IPA balance in a dark beer",
+    "Debittered roast malts, not burnt",
+    "Hops stay in front"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Specialty IPA: Black IPA (21B) (21B)",
+     "abv": [
+      5.5,
+      9.0
+     ],
+     "ibu": [
+      50,
+      90
+     ],
+     "srm": [
+      25,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "pine",
+    "resin",
+    "chocolate",
+    "coffee"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 32.5,
+    "bitterness_ibu": 70.0,
+    "strength_abv": 7.25,
+    "hop_malt": 4,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "english-ipa",
+   "name": "English IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "The original IPA: pale, bitter and hoppy but more toasty-malty and earthy than American IPA.",
+   "distinct": [
+    "Earthy/floral English hops",
+    "More bread/toast malt, more yeast fruit",
+    "Less hop-dominant than American IPA"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "English IPA (12C)",
+     "abv": [
+      5.0,
+      7.5
+     ],
+     "ibu": [
+      40,
+      60
+     ],
+     "srm": [
+      6,
+      14
+     ]
+    }
+   },
+   "flavor_tags": [
+    "herbal",
+    "floral",
+    "bready"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": "Name from shipments to India (late 1700s–1820s); the 'invented for the voyage' story is popular legend (BJCP 12C notes Hodgson did not create the style).",
+   "positions": {
+    "color_srm": 10.0,
+    "bitterness_ibu": 50.0,
+    "strength_abv": 6.25,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": "Parent is american-ipa here only for layout; historically American IPA descends from English IPA.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "triple-ipa",
+   "name": "Triple IPA",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "double-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "low",
+   "definition": "An informal step beyond Double IPA: very high ABV and hop load.",
+   "distinct": [
+    "ABV typically well above a double",
+    "Even bigger malt body to carry the hops",
+    "Marketing term, not a BJCP/BA style"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "resin",
+    "pine",
+    "citrus",
+    "tropical"
+   ],
+   "hunt_style_match": [
+    "IPA - Triple"
+   ],
+   "example_beer_ids": [
+    "boneyard-notorious-triple-ipa"
+   ],
+   "origin_note": "Informal term; not in BJCP 2021 or BA 2026.",
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": null,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "single-hop-ipa",
+   "name": "Single-hop IPA (e.g., Mosaic, Citra)",
+   "zoom": 3,
+   "kind": "variant",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "A regular IPA built on one hop variety so the hop's own character is the point.",
+   "distinct": [
+    "Not a separate style: balance is still IPA",
+    "Hop name tells you the flavor (see hops)",
+    "BJCP: classic IPAs with special hops stay American IPA"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "citrus",
+    "tropical",
+    "stone-fruit"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [
+    "stoup-citra-ipa"
+   ],
+   "origin_note": "A showcase beer, not a separate style (BJCP).",
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": null,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "Example id is by name (Citra IPA); whether it is strictly single-hop was not verified.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "fresh-hop-ale",
+   "name": "Fresh-Hop Ale",
+   "zoom": 3,
+   "kind": "variant",
+   "parent": "american-ipa",
+   "family": "ale",
+   "style_family": "IPA",
+   "prominence": "normal",
+   "definition": "An ale (often an IPA or pale) brewed with hops picked and used within hours, giving green, resinous, juicy flavor; seasonal each fall.",
+   "distinct": [
+    "Hops used within ~72 hours of harvest (BA)",
+    "Green/grassy, chlorophyll character",
+    "Drink fresh; once a year"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "resin",
+    "citrus",
+    "herbal",
+    "pine"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [
+    "fremont-cowiche-canyon-fresh-hop-ale",
+    "stoup-fresh-hop-fiend",
+    "trap-door-fresher-than-fresh"
+   ],
+   "origin_note": "BA: hops used within ~72 hours of harvest.",
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": null,
+    "hop_malt": 5,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": "BA guides: 'Fresh Hop Beer' is its own category; Fresh Hop IPAs go there, not under IPA.",
+   "source_ids": [
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "cream-ale",
+   "name": "Cream Ale",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "blonde-ale",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "A pale, smooth, lager-like American ale that is sparkling and lightly sweet.",
+   "distinct": [
+    "Ale yeast, lager-like cleanliness",
+    "Low hop, light corn/grain sweetness",
+    "Very light body"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Cream Ale (1C)",
+     "abv": [
+      4.2,
+      5.6
+     ],
+     "ibu": [
+      8,
+      20
+     ],
+     "srm": [
+      2,
+      5
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "American-Style Cream Ale",
+     "abv": [
+      4.3,
+      5.7
+     ],
+     "ibu": [
+      10,
+      22
+     ],
+     "srm": [
+      2,
+      5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "vanilla"
+   ],
+   "hunt_style_match": [
+    "Cream Ale"
+   ],
+   "example_beer_ids": [
+    "mother-earth-cali-creamin"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 3.5,
+    "bitterness_ibu": 14.0,
+    "strength_abv": 4.9,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "hefeweizen",
+   "name": "Hefeweizen (Weissbier)",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "wheat-beer",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "Bavarian wheat beer: cloudy, banana-and-clove yeast character, very soft.",
+   "distinct": [
+    "Banana and clove from the yeast",
+    "Wheat gives creamy body",
+    "Hardly any hop"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Weissbier (10A)",
+     "abv": [
+      4.3,
+      5.6
+     ],
+     "ibu": [
+      8,
+      15
+     ],
+     "srm": [
+      2,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "spicy",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 11.5,
+    "strength_abv": 4.95,
+    "hop_malt": 1,
+    "funk": 1
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-wheat",
+   "name": "American Wheat",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "wheat-beer",
+   "family": "ale",
+   "style_family": "Pale/Session",
+   "prominence": "normal",
+   "definition": "A cleaner, hoppier American take on wheat beer, with no banana/clove.",
+   "distinct": [
+    "Clean yeast, fruity or citrusy hops",
+    "Light wheat softness",
+    "Very approachable"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Wheat Beer (1D)",
+     "abv": [
+      4.0,
+      5.5
+     ],
+     "ibu": [
+      15,
+      30
+     ],
+     "srm": [
+      3,
+      6
+     ]
+    }
+   },
+   "flavor_tags": [
+    "citrus",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.5,
+    "bitterness_ibu": 22.5,
+    "strength_abv": 4.75,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "munich-helles",
+   "name": "Munich Helles",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pale-lager",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "A gold German lager: smooth, soft malt, restrained hops, dry finish.",
+   "distinct": [
+    "Malty without sweetness",
+    "Subtle herbal hops",
+    "Refreshing everyday beer"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Munich Helles (4A)",
+     "abv": [
+      4.7,
+      5.4
+     ],
+     "ibu": [
+      16,
+      22
+     ],
+     "srm": [
+      3,
+      5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "bready",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": "'Helles' = pale; Munich, 1894.",
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 19.0,
+    "strength_abv": 5.05,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-lager",
+   "name": "American Lager",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pale-lager",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "Very pale, highly carbonated, light-bodied, neutral lager with little bitterness.",
+   "distinct": [
+    "Little hop or malt flavor",
+    "Very high carbonation, served very cold",
+    "Yeast character is what sets brands apart"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Lager (1B)",
+     "abv": [
+      4.2,
+      5.3
+     ],
+     "ibu": [
+      8,
+      18
+     ],
+     "srm": [
+      2,
+      3.5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 2.75,
+    "bitterness_ibu": 13.0,
+    "strength_abv": 4.75,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "mexican-style-pale-lager",
+   "name": "Mexican-style Pale Lager",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pale-lager",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "A light, crisp, lightly hopped lager in the Mexican tradition, often served with lime.",
+   "distinct": [
+    "Very light and crisp",
+    "Low bitterness",
+    "Added to BA's list recently"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "ba-2026",
+     "basis": "Mexican-Style Pale Lager",
+     "abv": [
+      4.5,
+      5.0
+     ],
+     "ibu": [
+      15,
+      22
+     ],
+     "srm": [
+      3,
+      5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.0,
+    "bitterness_ibu": 18.5,
+    "strength_abv": 4.75,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "BA values read from the mirror copy of the 2026 PDF.",
+   "source_ids": [
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "czech-pilsner",
+   "name": "Czech / Bohemian Pilsner",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pilsner",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "The original Pilsner: golden, rich bready malt and firm, soft, floral-herbal bitterness.",
+   "distinct": [
+    "More malt richness and body than German Pils",
+    "Saaz-type hops",
+    "Rounded, long finish"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Czech Premium Pale Lager (3B)",
+     "abv": [
+      4.2,
+      5.8
+     ],
+     "ibu": [
+      30,
+      45
+     ],
+     "srm": [
+      3.5,
+      6
+     ]
+    },
+    "alt": {
+     "source_id": "ba-2026",
+     "basis": "Czech-Style Pale Lager",
+     "abv": [
+      4.6,
+      5.1
+     ],
+     "ibu": [
+      20,
+      45
+     ],
+     "srm": [
+      4,
+      7
+     ]
+    }
+   },
+   "flavor_tags": [
+    "bready",
+    "floral",
+    "herbal",
+    "crisp"
+   ],
+   "hunt_style_match": [
+    "Pilsner - Other"
+   ],
+   "example_beer_ids": [
+    "chuckanut-pilsner"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.75,
+    "bitterness_ibu": 37.5,
+    "strength_abv": 5.0,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021",
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "german-pils",
+   "name": "German Pils",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pilsner",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "Paler, drier, crisper Pilsner with more pronounced hop bitterness.",
+   "distinct": [
+    "Lighter color and drier than Czech",
+    "Crisp, assertive bitterness",
+    "Clean grain with floral hops"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "German Pils (5D)",
+     "abv": [
+      4.4,
+      5.2
+     ],
+     "ibu": [
+      22,
+      40
+     ],
+     "srm": [
+      2,
+      4
+     ]
+    }
+   },
+   "flavor_tags": [
+    "crisp",
+    "floral",
+    "herbal"
+   ],
+   "hunt_style_match": [
+    "Pilsner - German"
+   ],
+   "example_beer_ids": [
+    "pfriem-pilsner"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 3.0,
+    "bitterness_ibu": 31.0,
+    "strength_abv": 4.8,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "west-coast-pilsner",
+   "name": "West Coast Pilsner",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "pilsner",
+   "family": "lager",
+   "style_family": "Lager/Pils",
+   "prominence": "normal",
+   "definition": "A Pilsner with a more assertive, American-hop character: still crisp and clean, more hop aroma.",
+   "distinct": [
+    "Pilsner base with American hops",
+    "Higher bitterness and aroma than classic pils",
+    "Clean lager finish"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "ba-2026",
+     "basis": "West Coast-Style Pilsener",
+     "abv": [
+      5.0,
+      6.0
+     ],
+     "ibu": [
+      30,
+      50
+     ],
+     "srm": [
+      2.5,
+      6.5
+     ]
+    }
+   },
+   "flavor_tags": [
+    "citrus",
+    "crisp",
+    "floral"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 4.5,
+    "bitterness_ibu": 40.0,
+    "strength_abv": 5.5,
+    "hop_malt": 4,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "BA values read from the mirror copy of the 2026 PDF.",
+   "source_ids": [
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "vienna-lager",
+   "name": "Vienna Lager",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "amber-lager",
+   "family": "lager",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "Soft toasty amber lager: bread crust, light caramel, no roast.",
+   "distinct": [
+    "Toasty Vienna malt",
+    "Gentle noble hops",
+    "Dry-ish, clean finish"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Vienna Lager (7A)",
+     "abv": [
+      4.7,
+      5.5
+     ],
+     "ibu": [
+      18,
+      30
+     ],
+     "srm": [
+      9,
+      15
+     ]
+    }
+   },
+   "flavor_tags": [
+    "bready",
+    "malty",
+    "caramel"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 12.0,
+    "bitterness_ibu": 24.0,
+    "strength_abv": 5.1,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "maerzen-festbier",
+   "name": "Märzen / Oktoberfest",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "amber-lager",
+   "family": "lager",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "Rich amber festival lager: toast, bread, a little sweetness.",
+   "distinct": [
+    "Rich malt, clean finish",
+    "Stronger than Vienna",
+    "Name means 'March beer'"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Märzen (6A)",
+     "abv": [
+      5.6,
+      6.3
+     ],
+     "ibu": [
+      18,
+      24
+     ],
+     "srm": [
+      8,
+      17
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "bready",
+    "caramel"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": "'Märzen' = 'March beer'.",
+   "positions": {
+    "color_srm": 12.5,
+    "bitterness_ibu": 21.0,
+    "strength_abv": 5.95,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "mexican-style-amber-lager",
+   "name": "Mexican-style Amber Lager",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "amber-lager",
+   "family": "lager",
+   "style_family": "Amber/Brown",
+   "prominence": "normal",
+   "definition": "A light amber lager with toasty malt and low bitterness.",
+   "distinct": [
+    "Amber but light-bodied",
+    "Low bitterness",
+    "Vienna-lager heritage"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "ba-2026",
+     "basis": "Mexican-Style Amber Lager",
+     "abv": [
+      4.0,
+      5.5
+     ],
+     "ibu": [
+      12,
+      25
+     ],
+     "srm": [
+      7,
+      15
+     ]
+    }
+   },
+   "flavor_tags": [
+    "malty",
+    "bready"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 11.0,
+    "bitterness_ibu": 18.5,
+    "strength_abv": 4.75,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "BA values read from the mirror copy of the 2026 PDF.",
+   "source_ids": [
+    "ba-2026"
+   ]
+  },
+  {
+   "id": "schwarzbier",
+   "name": "Schwarzbier",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "dark-lager",
+   "family": "lager",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Black lager with only gentle roast: smooth, dry, not heavy.",
+   "distinct": [
+    "Dark color, light body",
+    "Mild roast without bitterness",
+    "Clean lager finish"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Schwarzbier (8B)",
+     "abv": [
+      4.4,
+      5.4
+     ],
+     "ibu": [
+      20,
+      35
+     ],
+     "srm": [
+      19,
+      30
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "chocolate",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 24.5,
+    "bitterness_ibu": 27.5,
+    "strength_abv": 4.9,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "english-porter",
+   "name": "English Porter",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "porter",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Brown-black ale with toast, caramel and light chocolate; gentle roast.",
+   "distinct": [
+    "Softer than stout",
+    "Malt-driven with moderate hops",
+    "Moderate strength"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "English Porter (13C)",
+     "abv": [
+      4.0,
+      5.4
+     ],
+     "ibu": [
+      18,
+      35
+     ],
+     "srm": [
+      20,
+      30
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "chocolate",
+    "toffee",
+    "malty"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 25.0,
+    "bitterness_ibu": 26.5,
+    "strength_abv": 4.7,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-porter",
+   "name": "American Porter",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "porter",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "A stronger, more aggressive, more roasty-hoppy porter.",
+   "distinct": [
+    "Chocolate/coffee roast, stronger and hoppier than English",
+    "Often drier",
+    "Medium-full body"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Porter (20A)",
+     "abv": [
+      4.8,
+      6.5
+     ],
+     "ibu": [
+      25,
+      50
+     ],
+     "srm": [
+      22,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "chocolate",
+    "coffee"
+   ],
+   "hunt_style_match": [
+    "Porter - American"
+   ],
+   "example_beer_ids": [
+    "deschutes-black-butte-porter",
+    "stoup-robust-porter"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 31.0,
+    "bitterness_ibu": 37.5,
+    "strength_abv": 5.65,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "irish-dry-stout",
+   "name": "Irish Dry Stout",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "stout",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "Black, dry, roasty, light-bodied stout; coffee-like and very drinkable.",
+   "distinct": [
+    "Roasted barley bitterness and dryness",
+    "Light body, low ABV",
+    "Often creamy (nitro)"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Irish Stout (15B)",
+     "abv": [
+      3.8,
+      5.0
+     ],
+     "ibu": [
+      25,
+      45
+     ],
+     "srm": [
+      25,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "coffee",
+    "chocolate"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 32.5,
+    "bitterness_ibu": 35.0,
+    "strength_abv": 4.4,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "sweet-stout",
+   "name": "Sweet / Milk Stout",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "stout",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "A stout sweetened with lactose: dark chocolate and coffee-with-cream.",
+   "distinct": [
+    "Lactose sweetness",
+    "Fuller body",
+    "Low bitterness"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Sweet Stout (16A)",
+     "abv": [
+      4.0,
+      6.0
+     ],
+     "ibu": [
+      20,
+      40
+     ],
+     "srm": [
+      30,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "chocolate",
+    "coffee",
+    "roast",
+    "malty"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 35.0,
+    "bitterness_ibu": 30.0,
+    "strength_abv": 5.0,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "oatmeal-stout",
+   "name": "Oatmeal Stout",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "stout",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "A smooth, silky stout with oats and a nutty-roasty character.",
+   "distinct": [
+    "Oats for silky body",
+    "Moderate roast",
+    "Less sweet than milk stout"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Oatmeal Stout (16B)",
+     "abv": [
+      4.2,
+      5.9
+     ],
+     "ibu": [
+      25,
+      40
+     ],
+     "srm": [
+      22,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "chocolate",
+    "malty"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 31.0,
+    "bitterness_ibu": 32.5,
+    "strength_abv": 5.05,
+    "hop_malt": 1,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-stout",
+   "name": "American Stout",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "stout",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "A roasty stout with more American hop bitterness and aroma.",
+   "distinct": [
+    "Assertive roast and hops",
+    "Medium-full body",
+    "Stronger than Irish stout"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "American Stout (20B)",
+     "abv": [
+      5.0,
+      7.0
+     ],
+     "ibu": [
+      35,
+      75
+     ],
+     "srm": [
+      30,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "coffee",
+    "chocolate",
+    "pine"
+   ],
+   "hunt_style_match": [
+    "Stout - Foreign / Export"
+   ],
+   "example_beer_ids": [
+    "pelican-tsunami"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 35.0,
+    "bitterness_ibu": 55.0,
+    "strength_abv": 6.0,
+    "hop_malt": 3,
+    "funk": 0
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "Pelican Tsunami is listed on the hunt-list as Foreign/Export stout (BJCP 16D territory); nearest style shown here.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "imperial-stout",
+   "name": "Imperial Stout",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "stout",
+   "family": "ale",
+   "style_family": "Dark",
+   "prominence": "normal",
+   "definition": "A very strong, rich, intensely roasty-chocolatey stout.",
+   "distinct": [
+    "Very high ABV and body",
+    "Dark fruit, coffee, chocolate",
+    "Ages well"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Imperial Stout (20C)",
+     "abv": [
+      8.0,
+      12.0
+     ],
+     "ibu": [
+      50,
+      90
+     ],
+     "srm": [
+      30,
+      40
+     ]
+    }
+   },
+   "flavor_tags": [
+    "roast",
+    "coffee",
+    "chocolate",
+    "malty"
+   ],
+   "hunt_style_match": [
+    "Stout - Imperial / Double",
+    "Stout - Imperial / Double Oatmeal",
+    "Stout - Russian Imperial"
+   ],
+   "example_beer_ids": [
+    "fort-george-cavatica-stout",
+    "fremont-dark-star",
+    "black-raven-grandfather-raven"
+   ],
+   "origin_note": "Name goes back to export stouts said to be sent to Russia (BJCP says 'said to').",
+   "positions": {
+    "color_srm": 35.0,
+    "bitterness_ibu": 70.0,
+    "strength_abv": 10.0,
+    "hop_malt": 2,
+    "funk": 0
+   },
+   "debated": true,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "barrel-aged-stout",
+   "name": "Barrel-aged Imperial Stout",
+   "zoom": 3,
+   "kind": "treatment-on-style",
+   "parent": "imperial-stout",
+   "family": "ale",
+   "style_family": "Barrel-aged",
+   "prominence": "normal",
+   "definition": "An imperial stout aged in bourbon/spirit barrels: vanilla, oak, bourbon, boozy and smooth.",
+   "distinct": [
+    "Barrel is a treatment on the base beer",
+    "Bourbon, vanilla, oak on top of roast",
+    "Usually 10–16% ABV"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "bourbon",
+    "vanilla",
+    "roast",
+    "chocolate",
+    "coffee"
+   ],
+   "hunt_style_match": [
+    "Stout - Imperial / Double",
+    "Stout - Imperial / Double Oatmeal",
+    "Stout - Russian Imperial",
+    "Winter Ale",
+    "Barleywine - English"
+   ],
+   "example_beer_ids": [
+    "deschutes-the-abyss",
+    "fremont-bourbon-barrel-aged-dark-star",
+    "block-15-super-nebula",
+    "holy-mountain-midnight-still",
+    "crux-tough-love",
+    "fremont-b-bomb"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 35.0,
+    "bitterness_ibu": 70.0,
+    "strength_abv": null,
+    "hop_malt": 2,
+    "funk": 1,
+    "inherited_from": "imperial-stout (color, bitterness only; ABV not sourced)"
+   },
+   "debated": false,
+   "treatment": "barrel-aged",
+   "note": "No numeric range: BJCP and BA both say values vary with the base style (typically above average). Hunt-list also files fremont-b-bomb (imperial winter ale) and a barleywine here.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "berliner-weisse",
+   "name": "Berliner Weisse",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "sour-wild-ale",
+   "family": "wild-sour",
+   "style_family": "Sour/Wild",
+   "prominence": "normal",
+   "definition": "A light, low-alcohol, tart wheat beer.",
+   "distinct": [
+    "Clean lactic sourness",
+    "Very low hop and low ABV",
+    "Pale and sparkling"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Berliner Weisse (23A)",
+     "abv": [
+      2.8,
+      3.8
+     ],
+     "ibu": [
+      3,
+      8
+     ],
+     "srm": [
+      2,
+      3
+     ]
+    }
+   },
+   "flavor_tags": [
+    "tart",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 2.5,
+    "bitterness_ibu": 5.5,
+    "strength_abv": 3.3,
+    "hop_malt": 1,
+    "funk": 3
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "gose",
+   "name": "Gose",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "sour-wild-ale",
+   "family": "wild-sour",
+   "style_family": "Sour/Wild",
+   "prominence": "normal",
+   "definition": "A tart, lightly salty, spiced wheat beer.",
+   "distinct": [
+    "Lactic tartness",
+    "Salt and coriander",
+    "Low strength"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Gose (23G)",
+     "abv": [
+      4.2,
+      4.8
+     ],
+     "ibu": [
+      5,
+      12
+     ],
+     "srm": [
+      3,
+      4
+     ]
+    }
+   },
+   "flavor_tags": [
+    "tart",
+    "spicy",
+    "crisp"
+   ],
+   "hunt_style_match": [],
+   "example_beer_ids": [],
+   "origin_note": "Named for the Gose river (Goslar), Germany.",
+   "positions": {
+    "color_srm": 3.5,
+    "bitterness_ibu": 8.5,
+    "strength_abv": 4.5,
+    "hop_malt": 1,
+    "funk": 3
+   },
+   "debated": false,
+   "treatment": null,
+   "note": null,
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "american-wild-ale",
+   "name": "American Wild Ale",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "sour-wild-ale",
+   "family": "wild-sour",
+   "style_family": "Sour/Wild",
+   "prominence": "normal",
+   "definition": "A beer fermented with Brettanomyces and/or bacteria, often aged in barrels; funky, tart, complex.",
+   "distinct": [
+    "Brett funk and/or lactic tartness",
+    "Often barrel-aged blends",
+    "Wide range of strength"
+   ],
+   "stats": null,
+   "flavor_tags": [
+    "funky",
+    "tart",
+    "stone-fruit",
+    "floral"
+   ],
+   "hunt_style_match": [
+    "Wild Ale - American"
+   ],
+   "example_beer_ids": [
+    "de-garde-the-broken-truck",
+    "ale-apothecary-sahalie"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": null,
+    "bitterness_ibu": null,
+    "strength_abv": null,
+    "hop_malt": 1,
+    "funk": 4
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "No numeric range: 'variable by base style' in both BJCP and BA.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  },
+  {
+   "id": "saison",
+   "name": "Saison / Farmhouse",
+   "zoom": 3,
+   "kind": "style",
+   "parent": "sour-wild-ale",
+   "family": "ale",
+   "style_family": "Sour/Wild",
+   "prominence": "low",
+   "definition": "A dry, peppery, fruity Belgian farmhouse ale; not necessarily sour.",
+   "distinct": [
+    "Spicy/peppery yeast, very dry",
+    "Low-to-moderate strength standard",
+    "Hunt-list files it with Sour/Wild"
+   ],
+   "stats": {
+    "primary": {
+     "source_id": "bjcp-2021",
+     "basis": "Saison (25B)",
+     "abv": [
+      3.5,
+      7.0
+     ],
+     "ibu": [
+      20,
+      35
+     ],
+     "srm": [
+      5,
+      14
+     ]
+    }
+   },
+   "flavor_tags": [
+    "spicy",
+    "stone-fruit",
+    "crisp"
+   ],
+   "hunt_style_match": [
+    "Farmhouse Ale - Saison"
+   ],
+   "example_beer_ids": [
+    "de-garde-nectarine-premiere"
+   ],
+   "origin_note": null,
+   "positions": {
+    "color_srm": 9.5,
+    "bitterness_ibu": 27.5,
+    "strength_abv": 5.25,
+    "hop_malt": 2,
+    "funk": 2
+   },
+   "debated": false,
+   "treatment": null,
+   "note": "Range 3.5–7.0% spans BJCP's table (3.5–5.0) and standard (5.0–7.0) strengths; BJCP also has a 'super' (higher ABV) version not included.",
+   "source_ids": [
+    "bjcp-2021"
+   ]
+  }
+ ],
+ "hops": [
+  {
+   "id": "cascade",
+   "name": "Cascade",
+   "origin": "USA; USDA program, released 1972",
+   "flavor_tags": [
+    "citrus",
+    "floral",
+    "pine",
+    "herbal"
+   ],
+   "aroma": "grapefruit, floral, pine, herbal, grassy",
+   "alpha_pct": "4–9",
+   "source_ids": [
+    "yakimachief-hops"
+   ],
+   "note": "Used in Anchor Liberty Ale (1975), cited by BJCP as the first modern American craft IPA.",
+   "zoom": 3,
+   "kind": "hop"
+  },
+  {
+   "id": "centennial",
+   "name": "Centennial",
+   "origin": "USA; bred 1974, released by Washington State University 1990",
+   "flavor_tags": [
+    "citrus",
+    "floral",
+    "tropical"
+   ],
+   "aroma": "lemon, floral, orange, tropical, woody",
+   "alpha_pct": "8.5–12",
+   "source_ids": [
+    "yakimachief-hops"
+   ],
+   "note": "Often called a 'super Cascade'.",
+   "zoom": 3,
+   "kind": "hop"
+  },
+  {
+   "id": "simcoe",
+   "name": "Simcoe",
+   "origin": "USA; Yakima Chief Ranches, released 2000",
+   "flavor_tags": [
+    "citrus",
+    "pine",
+    "stone-fruit",
+    "tropical"
+   ],
+   "aroma": "citrus, grapefruit, stone fruit, tropical, woody; 'earthy, piney'",
+   "alpha_pct": "10–16",
+   "source_ids": [
+    "yakimachief-hops"
+   ],
+   "note": null,
+   "zoom": 3,
+   "kind": "hop"
+  },
+  {
+   "id": "amarillo",
+   "name": "Amarillo",
+   "origin": "USA; discovered/introduced by Virgil Gamache Farms, Washington",
+   "flavor_tags": [
+    "citrus",
+    "stone-fruit",
+    "floral",
+    "herbal",
+    "spicy"
+   ],
+   "aroma": "orange, grapefruit, stone fruit; floral, herbal, woody",
+   "alpha_pct": "6.5–11",
+   "source_ids": [
+    "yakimachief-hops",
+    "haas-amarillo"
+   ],
+   "note": null,
+   "zoom": 3,
+   "kind": "hop"
+  },
+  {
+   "id": "citra",
+   "name": "Citra",
+   "origin": "USA; Hop Breeding Company (HBC 394), released 2007",
+   "flavor_tags": [
+    "citrus",
+    "tropical",
+    "stone-fruit"
+   ],
+   "aroma": "citrus, stone fruit, tropical, woody; lime and orange nuances",
+   "alpha_pct": "10–16",
+   "source_ids": [
+    "yakimachief-hops"
+   ],
+   "note": "Citra IPA = a single-hop IPA.",
+   "zoom": 3,
+   "kind": "hop"
+  },
+  {
+   "id": "mosaic",
+   "name": "Mosaic",
+   "origin": "USA; Hop Breeding Company (HBC 369), released 2012; daughter of Simcoe",
+   "flavor_tags": [
+    "berry",
+    "citrus",
+    "tropical",
+    "stone-fruit"
+   ],
+   "aroma": "berry, citrus, tropical, stone fruit; woody and herbal support",
+   "alpha_pct": "10–15",
+   "source_ids": [
+    "yakimachief-hops"
+   ],
+   "note": "Mosaic IPA = a single-hop IPA.",
+   "zoom": 3,
+   "kind": "hop"
+  }
+ ],
+ "hop_fact": {
+  "text": "The Yakima Valley (Washington) has about 75% of US hop acreage and over 77% of the crop (WSU). Per Hop Growers of America, Washington had 31,198 of the 41,654 Pacific Northwest hop acres harvested in 2025 (~75%), and the PNW states produce ~99% of US hops.",
+  "source_ids": [
+   "wsu-hop",
+   "hga-2025"
+  ]
+ },
+ "relationships": [
+  {
+   "id": "munich-helles-to-pilsner",
+   "to": "pilsner",
+   "kind": "spectrum-step",
+   "what_changes": "Add noticeably more hop bitterness and aroma; drier, same color and strength.",
+   "why": "more hops, drier",
+   "deltas": {
+    "ingredients_process": "Same lager yeast; more/hoppier noble-type hops, less malt sweetness.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.05
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 14.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "munich-helles"
+  },
+  {
+   "id": "pilsner-to-american-pale-ale",
+   "to": "american-pale-ale",
+   "kind": "lager-to-ale",
+   "what_changes": "Swap lager for ale yeast and American hops: more fruity-citrusy hop flavor, slightly more color.",
+   "why": "ale yeast, American hops, slightly darker",
+   "deltas": {
+    "ingredients_process": "Ale yeast (warmer, fruitier); American hops; a little specialty malt.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": 0.35
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 6.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 3.5
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "pilsner"
+  },
+  {
+   "id": "american-pale-ale-to-american-ipa",
+   "to": "american-ipa",
+   "kind": "spectrum-step",
+   "what_changes": "More hops everywhere, higher bitterness, a bit stronger.",
+   "why": "more hops, more bitter, slightly stronger",
+   "deltas": {
+    "ingredients_process": "More hops (kettle and dry hop) and a little more malt to carry them.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 1.15
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 15.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 2.5
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-pale-ale"
+  },
+  {
+   "id": "american-ipa-to-double-ipa",
+   "to": "double-ipa",
+   "kind": "variant",
+   "what_changes": "Everything bigger: more hops, more malt, more alcohol, similar balance.",
+   "why": "more hops, more alcohol",
+   "deltas": {
+    "ingredients_process": "Much more malt and hops; sometimes sugar to keep it dry.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 2.25
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 25.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "pilsner-to-amber-lager",
+   "to": "amber-lager",
+   "kind": "spectrum-step",
+   "what_changes": "Shift from hops to malt: more toast and caramel, darker, a touch stronger, less bitter.",
+   "why": "more malt, less hop, darker",
+   "deltas": {
+    "ingredients_process": "Same lager yeast; toasted/Vienna or Munich malts replace pale malt.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.5
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -9.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 8.5
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "pilsner"
+  },
+  {
+   "id": "amber-lager-to-brown-ale",
+   "to": "brown-ale",
+   "kind": "lager-to-ale",
+   "what_changes": "Darker, nuttier, a little roast; ale yeast instead of lager.",
+   "why": "darker malt, ale yeast",
+   "deltas": {
+    "ingredients_process": "Ale yeast; chocolate/brown malts added.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.25
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": 1.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 14.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "amber-lager"
+  },
+  {
+   "id": "brown-ale-to-porter",
+   "to": "porter",
+   "kind": "spectrum-step",
+   "what_changes": "Darker and roastier, chocolate and coffee notes, slightly stronger.",
+   "why": "darker malt, more roast",
+   "deltas": {
+    "ingredients_process": "More roasted/dark malts.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 9.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 3.5
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "brown-ale"
+  },
+  {
+   "id": "porter-to-stout",
+   "to": "stout",
+   "kind": "spectrum-step",
+   "what_changes": "More roasted barley: drier and more coffee-bitter.",
+   "why": "more roast, drier",
+   "deltas": {
+    "ingredients_process": "Roasted (unmalted) barley and dark malts.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": 0.15
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 13.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 1.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "porter"
+  },
+  {
+   "id": "stout-to-imperial-stout",
+   "to": "imperial-stout",
+   "kind": "variant",
+   "what_changes": "Much stronger and richer, with more body, more roast and more bitterness.",
+   "why": "much more alcohol, richer",
+   "deltas": {
+    "ingredients_process": "Far more malt and a bigger hop load; long conditioning.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 4.6
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 22.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 4.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "stout"
+  },
+  {
+   "id": "imperial-stout-to-barrel-aged-stout",
+   "to": "barrel-aged-stout",
+   "kind": "treatment",
+   "what_changes": "Same beer rested in bourbon/spirit barrels: vanilla, oak, bourbon, smoother, boozier.",
+   "why": "aged in barrels",
+   "deltas": {
+    "ingredients_process": "Aged in used spirit or wine barrels (treatment, not a new recipe).",
+    "abv": {
+     "direction": "up (typical)",
+     "midpoint_change": null,
+     "note": "BJCP 33A: strength 'typically above-average' for the base style; no sourced range."
+    },
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "funkier/tarter",
+     "judgment_change": 1
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "imperial-stout"
+  },
+  {
+   "id": "west-coast-ipa-to-american-ipa",
+   "to": "american-ipa",
+   "kind": "variant",
+   "what_changes": "A bit darker and rounder, slightly less dry and sharp.",
+   "why": "less dry, slightly more malt",
+   "deltas": {
+    "ingredients_process": "Less attenuation/more caramel malt allowed; West Coast version is pale and dry.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -0.4
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -7.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 6.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": true,
+   "from": "west-coast-ipa"
+  },
+  {
+   "id": "american-ipa-to-hazy-ipa",
+   "to": "hazy-ipa",
+   "kind": "variant",
+   "what_changes": "Cloudy, juicy and soft: more fruity aroma, less bitterness, fuller body, higher strength.",
+   "why": "less filtered, fruitier, softer, less bitter",
+   "deltas": {
+    "ingredients_process": "Heavy late and dry hopping; oats/wheat; fruitier yeast; little bittering.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 1.0
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -12.5
+    },
+    "srm": {
+     "direction": "down",
+     "midpoint_change": -5.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "hazy-ipa-to-double-ipa",
+   "to": "double-ipa",
+   "kind": "spectrum-step",
+   "what_changes": "Stronger and more bitter again, with more malt backbone.",
+   "why": "more alcohol, more bitter",
+   "deltas": {
+    "ingredients_process": "More malt and hops; usually clearer than hazy.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 1.25
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 37.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 5.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "hazy-ipa"
+  },
+  {
+   "id": "double-ipa-to-triple-ipa",
+   "to": "triple-ipa",
+   "kind": "variant",
+   "what_changes": "Even stronger, even more hops.",
+   "why": "more alcohol, more hops",
+   "deltas": {
+    "ingredients_process": "Bigger malt and hop load than a double.",
+    "abv": null,
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "double-ipa"
+  },
+  {
+   "id": "kolsch-to-berliner-weisse",
+   "to": "berliner-weisse",
+   "kind": "spectrum-step",
+   "what_changes": "Add tartness and wheat; lighter in alcohol.",
+   "why": "tart, lower alcohol",
+   "deltas": {
+    "ingredients_process": "Lactic bacteria or kettle souring; wheat in the grist.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -1.5
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -18.5
+    },
+    "srm": {
+     "direction": "down",
+     "midpoint_change": -1.75
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "funkier/tarter",
+     "judgment_change": 3
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "kolsch"
+  },
+  {
+   "id": "berliner-weisse-to-gose",
+   "to": "gose",
+   "kind": "variant",
+   "what_changes": "Same light tartness plus salt and coriander.",
+   "why": "salty, spiced",
+   "deltas": {
+    "ingredients_process": "Salt and coriander added.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 1.2
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": 3.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 1.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "berliner-weisse"
+  },
+  {
+   "id": "gose-to-american-wild-ale",
+   "to": "american-wild-ale",
+   "kind": "spectrum-step",
+   "what_changes": "From clean tartness to funky, complex, often stronger.",
+   "why": "funkier, more complex",
+   "deltas": {
+    "ingredients_process": "Wild yeast (Brett) and bacteria, often mixed cultures and barrels.",
+    "abv": null,
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "funkier/tarter",
+     "judgment_change": 1
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "gose"
+  },
+  {
+   "id": "american-wild-ale-to-barrel-aged",
+   "to": "barrel-aged",
+   "kind": "treatment",
+   "what_changes": "Aged in wine/spirit barrels: oak, vanilla, extra complexity.",
+   "why": "aged in barrels",
+   "deltas": {
+    "ingredients_process": "Aged in used barrels (treatment).",
+    "abv": {
+     "direction": "up (typical)",
+     "midpoint_change": null,
+     "note": "BJCP 33A: strength 'typically above-average' for the base style; no sourced range."
+    },
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": null,
+     "judgment_change": null
+    },
+    "funk": {
+     "direction": null,
+     "judgment_change": null
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-wild-ale"
+  },
+  {
+   "id": "american-pale-ale-to-amber-ale",
+   "to": "amber-ale",
+   "kind": "variant",
+   "what_changes": "More caramel malt, darker amber, hops step back.",
+   "why": "more malt, darker",
+   "deltas": {
+    "ingredients_process": "Medium-dark crystal malt added.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -7.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 6.0
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-pale-ale"
+  },
+  {
+   "id": "amber-ale-to-brown-ale",
+   "to": "brown-ale",
+   "kind": "spectrum-step",
+   "what_changes": "Darker, nutty, less hoppy.",
+   "why": "darker malt",
+   "deltas": {
+    "ingredients_process": "Brown/chocolate malts.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.1
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -7.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 13.0
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "amber-ale"
+  },
+  {
+   "id": "blonde-ale-to-american-pale-ale",
+   "to": "american-pale-ale",
+   "kind": "spectrum-step",
+   "what_changes": "More hops and malt; more flavor.",
+   "why": "more hops, more malt",
+   "deltas": {
+    "ingredients_process": "More hops (American) and a bit more malt.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.7
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 18.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 3.0
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 2
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "blonde-ale"
+  },
+  {
+   "id": "cream-ale-to-blonde-ale",
+   "to": "blonde-ale",
+   "kind": "variant",
+   "what_changes": "Slightly more hop and malt character than cream ale.",
+   "why": "bit more hops",
+   "deltas": {
+    "ingredients_process": "Less corn/adjunct sweetness, more hop.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.25
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 7.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 1.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "cream-ale"
+  },
+  {
+   "id": "kolsch-to-blonde-ale",
+   "to": "blonde-ale",
+   "kind": "variant",
+   "what_changes": "Same pale and clean, but fully ale-conditioned and a bit hoppier.",
+   "why": "warm-conditioned",
+   "deltas": {
+    "ingredients_process": "Ale yeast without the cold lagering Kölsch uses.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.15
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": -2.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.25
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "kolsch"
+  },
+  {
+   "id": "czech-pilsner-to-german-pils",
+   "to": "german-pils",
+   "kind": "variant",
+   "what_changes": "Paler, drier and crisper with a harder bitter bite.",
+   "why": "paler, drier, crisper",
+   "deltas": {
+    "ingredients_process": "Harder water and German hops.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.2
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -6.5
+    },
+    "srm": {
+     "direction": "down",
+     "midpoint_change": -1.75
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "czech-pilsner"
+  },
+  {
+   "id": "pilsner-to-west-coast-pilsner",
+   "to": "west-coast-pilsner",
+   "kind": "variant",
+   "what_changes": "Add American hop aroma and a bit more strength.",
+   "why": "more hops, American hops",
+   "deltas": {
+    "ingredients_process": "American hops; more late hopping.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.5
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 6.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.5
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": true,
+   "from": "pilsner"
+  },
+  {
+   "id": "munich-helles-to-american-lager",
+   "to": "american-lager",
+   "kind": "variant",
+   "what_changes": "Lighter, thinner, even less hop and malt.",
+   "why": "lighter, thinner",
+   "deltas": {
+    "ingredients_process": "Adjuncts like corn/rice; very high carbonation.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.3
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -6.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": -1.25
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "munich-helles"
+  },
+  {
+   "id": "pale-lager-to-mexican-style-pale-lager",
+   "to": "mexican-style-pale-lager",
+   "kind": "variant",
+   "what_changes": "Light, crisp, very low bitterness.",
+   "why": "lighter, crisper",
+   "deltas": {
+    "ingredients_process": "Light malt bill; served cold.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.05
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": 3.5
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.5
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": true,
+   "from": "pale-lager"
+  },
+  {
+   "id": "amber-lager-to-mexican-style-amber-lager",
+   "to": "mexican-style-amber-lager",
+   "kind": "variant",
+   "what_changes": "Light-bodied, low-bitterness amber lager.",
+   "why": "lighter body",
+   "deltas": {
+    "ingredients_process": "Light amber malt, low hopping.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -0.75
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -5.5
+    },
+    "srm": {
+     "direction": "down",
+     "midpoint_change": -1.5
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": true,
+   "from": "amber-lager"
+  },
+  {
+   "id": "vienna-lager-to-maerzen-festbier",
+   "to": "maerzen-festbier",
+   "kind": "variant",
+   "what_changes": "Richer, a bit stronger, maltier.",
+   "why": "more malt, stronger",
+   "deltas": {
+    "ingredients_process": "More Munich/Vienna malt; bigger gravity.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.85
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": -3.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.5
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "vienna-lager"
+  },
+  {
+   "id": "amber-lager-to-dark-lager",
+   "to": "dark-lager",
+   "kind": "spectrum-step",
+   "what_changes": "Darker, toastier, a bit of chocolate.",
+   "why": "darker malt",
+   "deltas": {
+    "ingredients_process": "Dark Munich malt.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -0.45
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": -1.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 10.0
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "amber-lager"
+  },
+  {
+   "id": "dark-lager-to-schwarzbier",
+   "to": "schwarzbier",
+   "kind": "variant",
+   "what_changes": "A bit more roast but still light-bodied.",
+   "why": "a bit more roast",
+   "deltas": {
+    "ingredients_process": "Roasted malts used lightly.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.15
+    },
+    "ibu": {
+     "direction": "about the same",
+     "midpoint_change": 4.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 2.0
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "dark-lager"
+  },
+  {
+   "id": "english-porter-to-american-porter",
+   "to": "american-porter",
+   "kind": "variant",
+   "what_changes": "Stronger, more hop and roast.",
+   "why": "more hops, stronger",
+   "deltas": {
+    "ingredients_process": "American hops; bigger gravity.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.95
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 11.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 6.0
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "english-porter"
+  },
+  {
+   "id": "stout-to-american-stout",
+   "to": "american-stout",
+   "kind": "variant",
+   "what_changes": "More hops and bitterness.",
+   "why": "more hops",
+   "deltas": {
+    "ingredients_process": "American hops.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.6
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 7.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 4.0
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "stout"
+  },
+  {
+   "id": "stout-to-irish-dry-stout",
+   "to": "irish-dry-stout",
+   "kind": "variant",
+   "what_changes": "Lighter and drier than average stout.",
+   "why": "lighter, drier",
+   "deltas": {
+    "ingredients_process": "Lower gravity, roasted barley.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -1.0
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -12.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 1.5
+    },
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "stout"
+  },
+  {
+   "id": "stout-to-sweet-stout",
+   "to": "sweet-stout",
+   "kind": "variant",
+   "what_changes": "Sweeter and fuller.",
+   "why": "sweeter",
+   "deltas": {
+    "ingredients_process": "Lactose (milk sugar) added.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -0.4
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -17.5
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 4.0
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "stout"
+  },
+  {
+   "id": "stout-to-oatmeal-stout",
+   "to": "oatmeal-stout",
+   "kind": "variant",
+   "what_changes": "Silkier body.",
+   "why": "silkier",
+   "deltas": {
+    "ingredients_process": "Oats added.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.35
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -15.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "stout"
+  },
+  {
+   "id": "american-ipa-to-session-ipa",
+   "to": "session-ipa",
+   "kind": "variant",
+   "what_changes": "Same hop flavor at lower alcohol and lighter body.",
+   "why": "lower alcohol",
+   "deltas": {
+    "ingredients_process": "Less malt; same hop flavors.",
+    "abv": {
+     "direction": "down",
+     "midpoint_change": -2.5
+    },
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "american-ipa-to-single-hop-ipa",
+   "to": "single-hop-ipa",
+   "kind": "variant",
+   "what_changes": "Same IPA, one hop variety so its flavor stands alone.",
+   "why": "one hop",
+   "deltas": {
+    "ingredients_process": "Only one hop variety.",
+    "abv": null,
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "american-ipa-to-fresh-hop-ale",
+   "to": "fresh-hop-ale",
+   "kind": "variant",
+   "what_changes": "Fresh, green and resinous; made once a year in fall.",
+   "why": "fresh hops, seasonal",
+   "deltas": {
+    "ingredients_process": "Hops picked and used within hours (BA: ~72 hours).",
+    "abv": null,
+    "ibu": null,
+    "srm": null,
+    "hop_vs_malt": {
+     "direction": "about the same",
+     "judgment_change": 0
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "american-ipa-to-black-ipa",
+   "to": "black-ipa",
+   "kind": "variant",
+   "what_changes": "Dark color with gentle roast; still hop-led.",
+   "why": "darker malt",
+   "deltas": {
+    "ingredients_process": "Debittered dark malts.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 0.75
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 15.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 22.5
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -1
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "american-ipa"
+  },
+  {
+   "id": "english-ipa-to-american-ipa",
+   "to": "american-ipa",
+   "kind": "variant",
+   "what_changes": "More hop aroma and citrus/pine, less toasty malt and yeast fruit.",
+   "why": "American hops, cleaner",
+   "deltas": {
+    "ingredients_process": "American hops and clean yeast.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": 0.25
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 5.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.0
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 2
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "english-ipa"
+  },
+  {
+   "id": "hefeweizen-to-american-wheat",
+   "to": "american-wheat",
+   "kind": "variant",
+   "what_changes": "Cleaner and hoppier; no banana/clove.",
+   "why": "clean yeast, more hops",
+   "deltas": {
+    "ingredients_process": "Neutral ale yeast; more hops.",
+    "abv": {
+     "direction": "about the same",
+     "midpoint_change": -0.2
+    },
+    "ibu": {
+     "direction": "up",
+     "midpoint_change": 11.0
+    },
+    "srm": {
+     "direction": "about the same",
+     "midpoint_change": 0.5
+    },
+    "hop_vs_malt": {
+     "direction": "more hop-forward",
+     "judgment_change": 1
+    },
+    "funk": {
+     "direction": "cleaner",
+     "judgment_change": -1
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "hefeweizen"
+  },
+  {
+   "id": "double-ipa-to-barleywine-strong-ale",
+   "to": "barleywine-strong-ale",
+   "kind": "spectrum-step",
+   "what_changes": "Maltier, sweeter, darker and stronger; hops step back.",
+   "why": "more malt, darker",
+   "deltas": {
+    "ingredients_process": "Much bigger malt bill; aged.",
+    "abv": {
+     "direction": "up",
+     "midpoint_change": 1.25
+    },
+    "ibu": {
+     "direction": "down",
+     "midpoint_change": -5.0
+    },
+    "srm": {
+     "direction": "up",
+     "midpoint_change": 3.5
+    },
+    "hop_vs_malt": {
+     "direction": "more malt-forward",
+     "judgment_change": -2
+    },
+    "funk": {
+     "direction": "about the same",
+     "judgment_change": 0
+    }
+   },
+   "cross_source_midpoints": false,
+   "from": "double-ipa"
+  }
+ ],
+ "journeys": [
+  {
+   "id": "light-to-hoppy",
+   "name": "Light & crisp → hoppy",
+   "steps": [
+    {
+     "style_id": "munich-helles",
+     "try_beer_id": null
+    },
+    {
+     "style_id": "pilsner",
+     "try_beer_id": "pfriem-pilsner",
+     "relationship_id": "munich-helles-to-pilsner",
+     "what_changes": "Add noticeably more hop bitterness and aroma; drier, same color and strength.",
+     "why": "more hops, drier"
+    },
+    {
+     "style_id": "american-pale-ale",
+     "try_beer_id": "bale-breaker-field-41-yakima-pale-ale",
+     "relationship_id": "pilsner-to-american-pale-ale",
+     "what_changes": "Swap lager for ale yeast and American hops: more fruity-citrusy hop flavor, slightly more color.",
+     "why": "ale yeast, American hops, slightly darker"
+    },
+    {
+     "style_id": "american-ipa",
+     "try_beer_id": "breakside-ipa",
+     "relationship_id": "american-pale-ale-to-american-ipa",
+     "what_changes": "More hops everywhere, higher bitterness, a bit stronger.",
+     "why": "more hops, more bitter, slightly stronger"
+    },
+    {
+     "style_id": "double-ipa",
+     "try_beer_id": "block-15-sticky-hands",
+     "relationship_id": "american-ipa-to-double-ipa",
+     "what_changes": "Everything bigger: more hops, more malt, more alcohol, similar balance.",
+     "why": "more hops, more alcohol"
+    }
+   ],
+   "note": "Crosses from lager to ale between Pilsner and Pale Ale."
+  },
+  {
+   "id": "light-to-dark",
+   "name": "Pale → black → barrel",
+   "steps": [
+    {
+     "style_id": "pilsner",
+     "try_beer_id": "pfriem-pilsner"
+    },
+    {
+     "style_id": "amber-lager",
+     "try_beer_id": null,
+     "relationship_id": "pilsner-to-amber-lager",
+     "what_changes": "Shift from hops to malt: more toast and caramel, darker, a touch stronger, less bitter.",
+     "why": "more malt, less hop, darker"
+    },
+    {
+     "style_id": "brown-ale",
+     "try_beer_id": null,
+     "relationship_id": "amber-lager-to-brown-ale",
+     "what_changes": "Darker, nuttier, a little roast; ale yeast instead of lager.",
+     "why": "darker malt, ale yeast"
+    },
+    {
+     "style_id": "porter",
+     "try_beer_id": "deschutes-black-butte-porter",
+     "relationship_id": "brown-ale-to-porter",
+     "what_changes": "Darker and roastier, chocolate and coffee notes, slightly stronger.",
+     "why": "darker malt, more roast"
+    },
+    {
+     "style_id": "stout",
+     "try_beer_id": "pelican-tsunami",
+     "relationship_id": "porter-to-stout",
+     "what_changes": "More roasted barley: drier and more coffee-bitter.",
+     "why": "more roast, drier"
+    },
+    {
+     "style_id": "imperial-stout",
+     "try_beer_id": "fort-george-cavatica-stout",
+     "relationship_id": "stout-to-imperial-stout",
+     "what_changes": "Much stronger and richer, with more body, more roast and more bitterness.",
+     "why": "much more alcohol, richer"
+    },
+    {
+     "style_id": "barrel-aged-stout",
+     "try_beer_id": "deschutes-the-abyss",
+     "relationship_id": "imperial-stout-to-barrel-aged-stout",
+     "what_changes": "Same beer rested in bourbon/spirit barrels: vanilla, oak, bourbon, smoother, boozier.",
+     "why": "aged in barrels"
+    }
+   ],
+   "note": "Crosses from lager to ale between Amber Lager and Brown Ale. No amber lager or brown ale on the list yet."
+  },
+  {
+   "id": "ipa-ladder",
+   "name": "IPA ladder: dry → juicy → huge",
+   "steps": [
+    {
+     "style_id": "west-coast-ipa",
+     "try_beer_id": "ninkasi-total-domination-nw-ipa"
+    },
+    {
+     "style_id": "american-ipa",
+     "try_beer_id": "breakside-ipa",
+     "relationship_id": "west-coast-ipa-to-american-ipa",
+     "what_changes": "A bit darker and rounder, slightly less dry and sharp.",
+     "why": "less dry, slightly more malt"
+    },
+    {
+     "style_id": "hazy-ipa",
+     "try_beer_id": "great-notion-ripe",
+     "relationship_id": "american-ipa-to-hazy-ipa",
+     "what_changes": "Cloudy, juicy and soft: more fruity aroma, less bitterness, fuller body, higher strength.",
+     "why": "less filtered, fruitier, softer, less bitter"
+    },
+    {
+     "style_id": "double-ipa",
+     "try_beer_id": "block-15-sticky-hands",
+     "relationship_id": "hazy-ipa-to-double-ipa",
+     "what_changes": "Stronger and more bitter again, with more malt backbone.",
+     "why": "more alcohol, more bitter"
+    },
+    {
+     "style_id": "triple-ipa",
+     "try_beer_id": "boneyard-notorious-triple-ipa",
+     "relationship_id": "double-ipa-to-triple-ipa",
+     "what_changes": "Even stronger, even more hops.",
+     "why": "more alcohol, more hops"
+    }
+   ],
+   "note": "Not a single straight line: West Coast→American→Hazy trades dryness for softness; Hazy→Double→Triple adds strength."
+  },
+  {
+   "id": "clean-to-funky",
+   "name": "Clean → tart → funky → barrel",
+   "steps": [
+    {
+     "style_id": "kolsch",
+     "try_beer_id": null
+    },
+    {
+     "style_id": "berliner-weisse",
+     "try_beer_id": null,
+     "relationship_id": "kolsch-to-berliner-weisse",
+     "what_changes": "Add tartness and wheat; lighter in alcohol.",
+     "why": "tart, lower alcohol"
+    },
+    {
+     "style_id": "gose",
+     "try_beer_id": null,
+     "relationship_id": "berliner-weisse-to-gose",
+     "what_changes": "Same light tartness plus salt and coriander.",
+     "why": "salty, spiced"
+    },
+    {
+     "style_id": "american-wild-ale",
+     "try_beer_id": "de-garde-the-broken-truck",
+     "relationship_id": "gose-to-american-wild-ale",
+     "what_changes": "From clean tartness to funky, complex, often stronger.",
+     "why": "funkier, more complex"
+    },
+    {
+     "style_id": "barrel-aged",
+     "try_beer_id": "ale-apothecary-sahalie",
+     "relationship_id": "american-wild-ale-to-barrel-aged",
+     "what_changes": "Aged in wine/spirit barrels: oak, vanilla, extra complexity.",
+     "why": "aged in barrels"
+    }
+   ],
+   "note": "No Kölsch, Berliner or Gose on the list; the wild ales are listed under Sour/Wild."
+  }
+ ],
+ "conventions": {
+  "zoom": {
+   "1": "families (ale, lager, wild-sour) plus barrel-aged as a treatment",
+   "2": "main styles grouped under the hunt-list's 7 style_family values",
+   "3": "sub-styles, variants, hops, example beers"
+  },
+  "ranges": "stats.primary is the source used for positions; stats.alt is the other source's range where read. Ranges null = not sourced. Union ranges are the min/max across the listed BJCP styles.",
+  "deltas": "Deltas compare midpoints of primary ranges (thresholds: ABV 0.4, IBU 5, SRM 1.5). null = a side has no sourced range."
+ }
+}
