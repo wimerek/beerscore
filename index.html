@@ -31,7 +31,11 @@
         <label>Name <input name="name" autocomplete="off" required></label>
         <label>Brewery <input name="brewery" autocomplete="off" required></label>
         <label>Style <span class="opt">(optional)</span> <input name="style" autocomplete="off"></label>
-        <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+        <div class="num-pair">
+          <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+          <label>IBU <span class="opt">(optional)</span> <input name="ibu" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <div class="flavor-slot"></div>
         <p class="error" id="beer-error" role="alert"></p>
         <button type="submit">Add beer</button>
       </form>

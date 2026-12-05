@@ -4,6 +4,8 @@
 import { beerErrors, computeTotal, FAMILY_ROLES } from './scoring.js';
 import { photoError, thumbError } from './photos.js';
 
+const hasValue = (v) => v != null && String(v).trim() !== '';
+
 export function makeStore(db, fs) {
   const beersCol = fs.collection(db, 'beers');
   const ratingsCol = fs.collection(db, 'ratings');
@@ -14,8 +16,8 @@ export function makeStore(db, fs) {
 
   return {
     /** AC1: add a beer. Throws with the user-facing messages if it's missing a name or brewery. */
-    async addBeer({ name, brewery, style, abv }, addedBy) {
-      const errors = beerErrors({ name, brewery, style, abv });
+    async addBeer({ name, brewery, style, abv, ibu, flavors }, addedBy) {
+      const errors = beerErrors({ name, brewery, style, abv, ibu, flavors });
       if (errors.length) throw new Error(errors.join(' '));
       const beer = {
         name: name.trim(),
@@ -26,13 +28,15 @@ export function makeStore(db, fs) {
       };
       if (style && style.trim()) beer.style = style.trim();
       if (abv != null && abv !== '') beer.abv = Number(abv);
+      if (hasValue(ibu)) beer.ibu = Number(ibu); // card 15
+      if (flavors?.length) beer.flavors = [...flavors];
       const ref = await fs.addDoc(beersCol, beer);
       return ref.id;
     },
 
-    /** Card 13: Derek or Drew fixes a beer's details. Empty style or ABV removes it. */
-    async editBeer(beerId, { name, brewery, style, abv }) {
-      const errors = beerErrors({ name, brewery, style, abv });
+    /** Card 13: Derek or Drew fixes a beer's details. Empty style, ABV, IBU or flavors removes it (card 15). */
+    async editBeer(beerId, { name, brewery, style, abv, ibu, flavors }) {
+      const errors = beerErrors({ name, brewery, style, abv, ibu, flavors });
       if (errors.length) throw new Error(errors.join(' '));
       const s = (style || '').trim();
       const hasAbv = abv != null && String(abv).trim() !== '';
@@ -41,6 +45,8 @@ export function makeStore(db, fs) {
         brewery: brewery.trim(),
         style: s ? s : fs.deleteField(),
         abv: hasAbv ? Number(abv) : fs.deleteField(),
+        ibu: hasValue(ibu) ? Number(ibu) : fs.deleteField(),
+        flavors: flavors?.length ? [...flavors] : fs.deleteField(),
         editedAt: fs.serverTimestamp(),
       });
     },
