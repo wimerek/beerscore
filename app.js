@@ -7,6 +7,7 @@ import * as fs from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestor
 import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
+import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
@@ -80,7 +81,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -209,15 +210,18 @@ async function signIn() {
 }
 
 // ---- Add a beer ----
+$('#beer-form .flavor-slot').outerHTML = flavorPickerHtml('add');
+wirePicker($('#beer-form'));
 $('#beer-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const form = ev.currentTarget;
   const err = $('#beer-error');
   err.textContent = '';
-  const data = Object.fromEntries(new FormData(form));
+  const data = beerFormData(form);
   try {
     const id = await store.addBeer(data, currentName() || 'Guest');
     form.reset();
+    syncPicker(form);
     $('#add-beer').open = false;
     location.hash = `#beer/${encodeURIComponent(id)}`;
   } catch (e) {
@@ -849,13 +853,13 @@ function beerDetail(beer, openForm) {
   const revealed = isRevealed(beer);
   const li = el('li', 'panel beer');
   li.dataset.beer = beer.id;
-  const meta = [beer.brewery, beer.style, beer.abv != null ? `${beer.abv}% ABV` : null].filter(Boolean).join(' · ');
+  const meta = beerMeta(beer); // card 15 adds IBU; blanks are skipped
   const fam = revealed ? scoreHtml(formatScore(familyScore(ratings))) : '?';
   const comb = revealed ? scoreHtml(formatScore(combinedScore(ratings))) : '?';
   li.innerHTML = `
     <a href="#" class="back">${esc(state.backLabel || backLabel(''))}</a>
     <div class="title-row"><h2>${esc(beer.name)}</h2></div>
-    <p class="meta">${esc(meta)}</p>
+    <p class="meta">${esc(meta)}</p>${flavorChipsHtml(beer)}
     <div class="duo"></div>
     <div class="scores">
       <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
@@ -865,6 +869,7 @@ function beerDetail(beer, openForm) {
   if (state.member && state.editingBeer === beer.id) {
     li.querySelector('.title-row').replaceWith(beerEditForm(beer));
     li.querySelector('.meta').remove();
+    li.querySelector('.flavor-chips')?.remove();
   } else if (state.member) {
     const edit = button('edit', 'text-link beer-edit-link', () => { state.editingBeer = beer.id; renderBeers(); document.querySelector('.beer-edit [name=name]')?.focus(); });
     edit.setAttribute('aria-label', 'Edit beer details');
@@ -1008,13 +1013,20 @@ function beerEditForm(beer) {
     <label>Name <input name="name" autocomplete="off"></label>
     <label>Brewery <input name="brewery" autocomplete="off"></label>
     <label>Style <span class="opt">(optional)</span> <input name="style" autocomplete="off"></label>
-    <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+    <div class="num-pair">
+      <label>ABV % <span class="opt">(optional)</span> <input name="abv" inputmode="decimal" autocomplete="off"></label>
+      <label>IBU <span class="opt">(optional)</span> <input name="ibu" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    ${flavorPickerHtml('edit')}
     <p class="error" role="alert"></p>
     <div class="row"><button type="submit" class="small">Save</button><button type="button" class="text-link cancel">cancel</button></div>`;
   form.elements.name.value = beer.name || '';
   form.elements.brewery.value = beer.brewery || '';
   form.elements.style.value = beer.style || '';
   form.elements.abv.value = beer.abv ?? '';
+  form.elements.ibu.value = beer.ibu ?? '';
+  for (const box of form.querySelectorAll('input[name=flavors]')) box.checked = (beer.flavors || []).includes(box.value);
+  wirePicker(form);
   form.querySelector('.cancel').addEventListener('click', () => { state.editingBeer = null; renderBeers(); $('.beer-edit-link')?.focus(); });
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -1023,7 +1035,7 @@ function beerEditForm(beer) {
     err.textContent = '';
     save.disabled = true;
     try {
-      await store.editBeer(beer.id, Object.fromEntries(new FormData(form)));
+      await store.editBeer(beer.id, beerFormData(form));
       state.editingBeer = null;
       renderBeers();
       $('.beer-edit-link')?.focus();
@@ -1192,6 +1204,43 @@ function rateForm(beer) {
 }
 
 // ---- Helpers ----
+// ---- Card 15: flavor tags and IBU ----
+/** Keeps the picker to MAX_FLAVORS, updates the count, and points the look-up link at this beer. */
+function wirePicker(form) {
+  if (form.dataset.picker) return syncPicker(form);
+  form.dataset.picker = '1';
+  form.addEventListener('change', (ev) => {
+    const box = ev.target;
+    if (box?.name !== 'flavors') return;
+    const step = pickerStep(form.querySelectorAll('input[name=flavors]:checked').length, box.checked);
+    if (step.undo) box.checked = false;
+    syncPicker(form, step.undo ? step.count : null);
+  });
+  form.addEventListener('input', (ev) => {
+    if (ev.target?.name === 'name' || ev.target?.name === 'brewery') syncPicker(form);
+  });
+  syncPicker(form);
+}
+function syncPicker(form, note) {
+  const n = form.querySelectorAll('input[name=flavors]:checked').length;
+  const count = form.querySelector('.flavor-count');
+  if (count) count.textContent = note || pickerStep(n, false).count;
+  const link = form.querySelector('.flavor-lookup');
+  if (link) {
+    const url = flavorLookupUrl(form.elements.name?.value, form.elements.brewery?.value);
+    link.hidden = !url;
+    if (url) link.href = url; else link.removeAttribute('href');
+  }
+}
+
+/** A beer form's values, with every checked flavor (FormData alone would keep only the last one). */
+function beerFormData(form) {
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd);
+  data.flavors = fd.getAll('flavors');
+  return data;
+}
+
 function friendly(e) {
   if (e?.code === 'permission-denied') return "The database didn't allow that.";
   return e?.message || 'Something went wrong.';

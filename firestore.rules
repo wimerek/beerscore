@@ -10,7 +10,7 @@ rules_version = '2';
 //     Ratings: they can delete their own and any guest rating, not each other's (card 05).
 //   - Only Derek and Drew can reveal a beer (card 02). Blind entry itself is
 //     hidden in the app only, by Derek's choice (honor system).
-//   - Derek and Drew can fix a beer's name, brewery, style and ABV (card 13). They can edit the scores on their own
+//   - Derek and Drew can fix a beer's name, brewery, style and ABV (card 13), plus IBU and flavor tags (card 15). They can edit the scores on their own
 //     ratings any time (card 05), and on anyone's rating once the beer is revealed (card 14). Guests can't edit.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -49,24 +49,39 @@ service cloud.firestore {
         && d.total == d.scores.taste * 4 + d.scores.can * 3 + d.scores.after * 2 + d.scores.smell;
     }
 
+    // Card 15: IBU is a whole number from 0 to 150; flavors are 1 to 6 words from the vocabulary
+    // in flavors.js (FLAVORS), each once. A test checks this list matches flavors.js.
+    function validIbu(d) {
+      return !('ibu' in d) || (d.ibu is int && d.ibu >= 0 && d.ibu <= 150);
+    }
+
+    function validFlavors(d) {
+      return !('flavors' in d) || (d.flavors is list
+        && d.flavors.size() >= 1 && d.flavors.size() <= 6
+        && d.flavors.toSet().size() == d.flavors.size()
+        && d.flavors.hasOnly(['citrus', 'tropical', 'pine', 'resin', 'floral', 'herbal', 'crisp', 'stone-fruit', 'berry', 'tart', 'funky', 'bready', 'malty', 'caramel', 'toffee', 'roast', 'coffee', 'chocolate', 'vanilla', 'bourbon', 'smoky', 'spicy']));
+    }
+
     function validNewBeer(d) {
-      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'addedBy', 'revealed', 'createdAt'])
+      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'addedBy', 'revealed', 'createdAt'])
         && d.keys().hasAll(['name', 'brewery', 'addedBy', 'createdAt'])
         && nonEmptyText(d.name)
         && nonEmptyText(d.brewery)
         && nonEmptyText(d.addedBy)
         && (!('style' in d) || (d.style is string && d.style.size() <= 80))
         && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
+        && validIbu(d) && validFlavors(d)
         && (!('revealed' in d) || d.revealed == false)
         && d.createdAt == request.time;
     }
 
     function validBeerDetails(d, before) {
-      return d.diff(before).affectedKeys().hasOnly(['name', 'brewery', 'style', 'abv', 'editedAt'])
+      return d.diff(before).affectedKeys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'editedAt'])
         && nonEmptyText(d.name)
         && nonEmptyText(d.brewery)
         && (!('style' in d) || (d.style is string && d.style.size() <= 80))
         && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
+        && validIbu(d) && validFlavors(d)
         && d.editedAt == request.time;
     }
 
@@ -96,6 +111,7 @@ service cloud.firestore {
       allow create: if validNewBeer(request.resource.data);
       // Card 02: only Derek or Drew can reveal a hidden beer, once, and change nothing else.
       // Card 13: Derek or Drew can fix a beer's name, brewery, style and ABV, and nothing else.
+      // Card 15: plus IBU and flavor tags.
       allow update: if isFamily() && (
         (resource.data.get('revealed', true) == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed', 'revealedAt'])

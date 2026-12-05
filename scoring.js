@@ -1,5 +1,6 @@
 // Pure scoring and validation rules for Beerscore (card 01, AC1–AC3).
 // No Firebase here, so the same code runs in the app and in the tests.
+import { flavorErrors, ibuErrors } from './flavors.js';
 
 export const WEIGHTS = { taste: 4, can: 3, after: 2, smell: 1 };
 export const CATEGORIES = Object.keys(WEIGHTS);
@@ -45,6 +46,7 @@ export function beerErrors(beer) {
     const abv = Number(beer.abv);
     if (!Number.isFinite(abv) || abv < 0 || abv > 100) errors.push('ABV must be between 0 and 100.');
   }
+  errors.push(...ibuErrors(beer?.ibu), ...flavorErrors(beer?.flavors));
   return errors;
 }
 
