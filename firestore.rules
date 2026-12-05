@@ -62,26 +62,31 @@ service cloud.firestore {
         && d.flavors.hasOnly(['citrus', 'tropical', 'pine', 'resin', 'floral', 'herbal', 'crisp', 'stone-fruit', 'berry', 'tart', 'funky', 'bready', 'malty', 'caramel', 'toffee', 'roast', 'coffee', 'chocolate', 'vanilla', 'bourbon', 'smoky', 'spicy']));
     }
 
+    // Card 16: which Hunt List beer a Beerscore beer stands for.
+    function validHuntId(d) {
+      return !('huntId' in d) || (d.huntId is string && d.huntId.size() >= 1 && d.huntId.size() <= 80);
+    }
+
     function validNewBeer(d) {
-      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'addedBy', 'revealed', 'createdAt'])
+      return d.keys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'huntId', 'addedBy', 'revealed', 'createdAt'])
         && d.keys().hasAll(['name', 'brewery', 'addedBy', 'createdAt'])
         && nonEmptyText(d.name)
         && nonEmptyText(d.brewery)
         && nonEmptyText(d.addedBy)
         && (!('style' in d) || (d.style is string && d.style.size() <= 80))
         && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
-        && validIbu(d) && validFlavors(d)
+        && validIbu(d) && validFlavors(d) && validHuntId(d)
         && (!('revealed' in d) || d.revealed == false)
         && d.createdAt == request.time;
     }
 
     function validBeerDetails(d, before) {
-      return d.diff(before).affectedKeys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'editedAt'])
+      return d.diff(before).affectedKeys().hasOnly(['name', 'brewery', 'style', 'abv', 'ibu', 'flavors', 'huntId', 'editedAt'])
         && nonEmptyText(d.name)
         && nonEmptyText(d.brewery)
         && (!('style' in d) || (d.style is string && d.style.size() <= 80))
         && (!('abv' in d) || (d.abv is number && d.abv >= 0 && d.abv <= 100))
-        && validIbu(d) && validFlavors(d)
+        && validIbu(d) && validFlavors(d) && validHuntId(d)
         && d.editedAt == request.time;
     }
 
@@ -111,7 +116,7 @@ service cloud.firestore {
       allow create: if validNewBeer(request.resource.data);
       // Card 02: only Derek or Drew can reveal a hidden beer, once, and change nothing else.
       // Card 13: Derek or Drew can fix a beer's name, brewery, style and ABV, and nothing else.
-      // Card 15: plus IBU and flavor tags.
+      // Card 15: plus IBU and flavor tags. Card 16: and which Hunt List beer it is (huntId).
       allow update: if isFamily() && (
         (resource.data.get('revealed', true) == false
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealed', 'revealedAt'])
@@ -174,7 +179,7 @@ service cloud.firestore {
         && d.lng is number && d.lng >= -180 && d.lng <= 180
         && d.place is string && d.place.size() <= 120
         && d.precision in ['point', 'city', 'region', 'country']
-        && d.source in ['openbrewerydb', 'search']
+        && d.source in ['openbrewerydb', 'search', 'huntlist']
         && (!('bbox' in d) || validBbox(d.bbox))
         && d.createdAt == request.time;
     }

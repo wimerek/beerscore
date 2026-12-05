@@ -183,9 +183,8 @@ describe('Card 15: housekeeping', () => {
     expect(css).toMatch(/label\.pill-check span \{[^}]*min-height: 44px/);
   });
 
-  test('the offline cache has flavors.js and the new version', () => {
+  test('the offline cache has flavors.js (shipped as v14; later cards bump the version)', () => {
     expect(sw).toContain("'./flavors.js'");
-    expect(sw).toContain("const CACHE = 'beerscore-v14';");
-    expect(app).toContain("const APP_VERSION = 'v14';");
+    expect(Number(sw.match(/beerscore-v(\d+)/)[1])).toBeGreaterThanOrEqual(14);
   });
 });

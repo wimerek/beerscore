@@ -93,10 +93,10 @@ describe('Card 08 AC3: sort and filter sheet', () => {
 });
 
 describe('Card 08 AC4: bottom bar and bottle cap', () => {
-  test('Beers, the raised bottle-cap Rate button, and Map (wired up in card 09)', () => {
+  test('Beers, the raised bottle-cap Rate button, and a third tab (Map in card 09, Hunt List since card 16)', () => {
     expect(html).toMatch(/id="tab-beers"/);
     expect(html).toMatch(/id="cap" aria-label="Rate a beer/);
-    expect(html).toMatch(/<a href="#map" class="tab" id="tab-map">/); // wired up in card 09
+    expect(html).toMatch(/<a href="#hunt" class="tab" id="tab-hunt">/); // card 16 replaced the Map tab
   });
 
   test('the cap twists and opens Add a beer', () => {

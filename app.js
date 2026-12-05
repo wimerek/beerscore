@@ -8,6 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
+import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
@@ -81,7 +82,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v14';
+const APP_VERSION = 'v15';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -550,6 +551,9 @@ window.addEventListener('hashchange', (ev) => {
   state.backLabel = backLabel(from);
   if (pageFor(location.hash) === 'map') allMapFailed = false; // coming to the map tries loading it again
   state.openRate = null;
+  if (state.rateAfterNav && state.rateAfterNav === currentBeerId()) state.openRate = state.rateAfterNav; // card 16: Rate it
+  state.rateAfterNav = null;
+  if (pageFor(from) === 'hunt' && huntRoute(from)?.view !== 'beer') state.huntBack = from; // the beer page's back link
   state.editing = null;
   state.fixingBrewery = null;
   state.editingBeer = null;
@@ -563,15 +567,23 @@ function renderBeers() {
   const id = currentBeerId();
   const beer = id && state.beers.find((b) => b.id === id);
   const onMap = !beer && pageFor(location.hash) === 'map';
+  const onHunt = !beer && pageFor(location.hash) === 'hunt'; // card 16
   document.body.classList.toggle('detail', Boolean(beer));
   document.body.classList.toggle('on-map', onMap);
-  $('#tab-beers').classList.toggle('on', !onMap);
-  $('#tab-map').classList.toggle('on', onMap);
-  if (onMap) $('#tab-map').setAttribute('aria-current', 'page'); else $('#tab-map').removeAttribute('aria-current');
-  if (!onMap) $('#tab-beers').setAttribute('aria-current', 'page'); else $('#tab-beers').removeAttribute('aria-current');
+  document.body.classList.toggle('on-hunt', onHunt);
+  // Card 16: the bar is Beers · Rate · Hunt List; the rated-beers map belongs to Beers.
+  $('#tab-beers').classList.toggle('on', !onHunt);
+  $('#tab-hunt').classList.toggle('on', onHunt);
+  if (onHunt) $('#tab-hunt').setAttribute('aria-current', 'page'); else $('#tab-hunt').removeAttribute('aria-current');
+  if (!onHunt) $('#tab-beers').setAttribute('aria-current', 'page'); else $('#tab-beers').removeAttribute('aria-current');
   $('#map-page').hidden = !onMap;
+  $('#hunt-page').hidden = !onHunt;
   const list = $('#beers');
-  if (onMap) {
+  if (onHunt) {
+    stopPhotos();
+    list.replaceChildren();
+    renderHunt();
+  } else if (onMap) {
     stopPhotos();
     list.replaceChildren();
     renderMapPage();
@@ -1204,6 +1216,264 @@ function rateForm(beer) {
 }
 
 // ---- Helpers ----
+// ---- Card 16: the Hunt List ----
+// The list is a file in the repo (data/hunt-list.json). It's loaded once, the first time the tab opens.
+let hunt = null; // { data } once loaded, { error } if it couldn't be
+let huntLoading = null;
+function loadHunt() {
+  if (!huntLoading) {
+    huntLoading = fetch(HUNT_FILE, { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then((data) => {
+        const problems = huntErrors(data);
+        if (problems.length) console.warn('Hunt List file problems:', problems);
+        hunt = { data };
+      })
+      .catch((e) => { console.warn("Couldn't load the Hunt List:", e?.message || e); hunt = { error: true }; huntLoading = null; })
+      .finally(() => { if (pageFor(location.hash) === 'hunt') renderBeers(); });
+  }
+  return huntLoading;
+}
+Object.assign(state, loadHuntPrefs(safeStorage()));
+state.huntQuery = '';
+
+function renderHunt() {
+  const route = huntRoute(location.hash) || { view: 'map' };
+  const status = $('#hunt-status');
+  $('#hunt-to-map').toggleAttribute('aria-current', route.view === 'map');
+  $('#hunt-to-list').toggleAttribute('aria-current', route.view === 'list');
+  if (route.view === 'map') $('#hunt-to-map').setAttribute('aria-current', 'page');
+  if (route.view === 'list') $('#hunt-to-list').setAttribute('aria-current', 'page');
+  $('#hunt-top').hidden = route.view === 'beer';
+  $('#hunt-map-view').hidden = route.view !== 'map';
+  $('#hunt-list-view').hidden = route.view !== 'list';
+  $('#hunt-beer-view').hidden = route.view !== 'beer';
+  $('#hunt-which').value = state.huntList;
+  if (!hunt) { status.textContent = 'Loading the Hunt List…'; loadHunt(); return; }
+  if (hunt.error) { status.textContent = "Couldn't load the Hunt List. Check your connection and try again."; return; }
+  status.textContent = '';
+  const tried = triedIds(hunt.data, state.beers, state.ratings);
+  if (route.view === 'map') renderHuntMap(tried);
+  else if (route.view === 'list') renderHuntList(tried);
+  else renderHuntBeer(route.id, tried);
+}
+
+$('#hunt-which').addEventListener('change', (ev) => {
+  state.huntList = Object.hasOwn(LISTS, ev.target.value) ? ev.target.value : 'flagship';
+  saveHuntPrefs(safeStorage(), state);
+  renderBeers();
+});
+for (const [id, order] of [['#hunt-by-brewery', 'brewery'], ['#hunt-by-beer', 'beer']]) {
+  $(id).addEventListener('click', () => { state.huntOrder = order; saveHuntPrefs(safeStorage(), state); renderBeers(); });
+}
+$('#hunt-search').addEventListener('input', (ev) => { state.huntQuery = ev.target.value; renderBeers(); });
+
+/** The crimped bottle-cap outline, as SVG polygon points. */
+function crimpPoints(size, teeth = 18) {
+  const c = size / 2;
+  const pts = [];
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (Math.PI * i) / teeth - Math.PI / 2;
+    const r = i % 2 ? c - 5 : c - 1.5;
+    pts.push(`${(c + r * Math.cos(a)).toFixed(1)},${(c + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+/** A brewery's bottle cap: its logo in the middle (or its initials), filled with ink once something there is tried. */
+function capHtml(brewery, tried, size = 44) {
+  const logo = logoUrl(brewery);
+  const ini = initials(brewery.name);
+  const face = logo
+    ? `<img src="${esc(logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-initials="${esc(ini)}">`
+    : `<span class="cap-initials">${esc(ini)}</span>`;
+  return `<span class="hcap${tried ? ' tried' : ''}" style="width:${size}px;height:${size}px">`
+    + `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><polygon points="${crimpPoints(size)}"></polygon></svg>`
+    + `<span class="hcap-face">${face}</span></span>`;
+}
+// A logo that won't load (moved, blocked, offline) turns into the brewery's initials.
+document.addEventListener('error', (ev) => {
+  const img = ev.target;
+  if (img?.tagName === 'IMG' && img.dataset.initials && img.closest('.hcap')) {
+    const span = el('span', 'cap-initials');
+    span.textContent = img.dataset.initials;
+    img.replaceWith(span);
+  }
+}, true);
+
+function hadIt() { return '<span class="had-it">HAD IT</span>'; }
+function huntMeta(x) {
+  return [x.style, x.abv != null && x.abv !== '' ? `${x.abv}%` : null].filter(Boolean).join(' · ');
+}
+function huntBeerHref(x) { return `#hunt/beer/${encodeURIComponent(x.id)}`; }
+
+// AC2: Map A. One cap per brewery; nearby caps pile up and split apart as you zoom in.
+let huntMap = null; // { map, group, sig }
+let clusterLoading = null;
+function loadCluster(L) {
+  if (L.markerClusterGroup) return Promise.resolve(L);
+  if (!clusterLoading) {
+    clusterLoading = new Promise((resolve, reject) => {
+      const js = document.createElement('script');
+      js.src = 'vendor/leaflet.markercluster-global.js';
+      js.onload = () => (window.L.markerClusterGroup ? resolve(window.L) : reject(new Error('No cluster')));
+      js.onerror = () => { clusterLoading = null; reject(new Error("Couldn't load the map.")); };
+      document.head.append(js);
+    });
+  }
+  return clusterLoading;
+}
+function renderHuntMap(tried) {
+  const caps = mapCaps(hunt.data, state.huntList, tried);
+  const box = $('#hunt-map');
+  loadLeaflet().then(loadCluster).then((L) => {
+    if (huntRoute(location.hash)?.view !== 'map') return;
+    box.classList.remove('map-failed');
+    if (!huntMap) {
+      box.textContent = '';
+      const map = L.map(box, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, zoomSnap: 0.25 });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      map.on('popupopen', (e) => e.popup.getElement()?.querySelector('.pin-pop a')?.focus({ preventScroll: true }));
+      huntMap = { map, group: null, sig: null, fitted: null };
+    }
+    huntMap.map.invalidateSize();
+    const sig = JSON.stringify([state.huntList, caps.map((c) => [c.brewery.id, c.tried])]);
+    if (sig !== huntMap.sig) {
+      huntMap.sig = sig;
+      huntMap.group?.remove();
+      const group = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 50,
+        spiderfyOnMaxZoom: true,
+        iconCreateFunction: (cluster) => {
+          const n = cluster.getChildCount();
+          return L.divIcon({
+            className: 'hunt-pile',
+            html: `<span class="pile" role="img" aria-label="${n} breweries here. Zoom in"><span class="pile-back"></span><span class="pile-back two"></span><span class="pile-top">${n}</span></span>`,
+            iconSize: [56, 56], iconAnchor: [28, 28],
+          });
+        },
+      });
+      for (const c of caps) {
+        const label = `${c.brewery.name}, ${placeOf(c.brewery)}${c.tried ? ', tried' : ''}`;
+        const icon = L.divIcon({ className: 'hunt-cap', html: capHtml(c.brewery, c.tried), iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -18] });
+        const marker = L.marker([c.brewery.lat, c.brewery.lng], { icon, title: label, keyboard: true })
+          .bindPopup(() => huntPopup(c, tried), { maxWidth: 270, minWidth: 210 });
+        marker.breweryId = c.brewery.id;
+        group.addLayer(marker);
+      }
+      group.addTo(huntMap.map);
+      huntMap.group = group;
+      for (const layer of group.getLayers()) layer.getElement()?.setAttribute('aria-label', layer.options.title);
+    }
+    if (huntMap.fitted !== state.huntList && caps.length) {
+      huntMap.fitted = state.huntList;
+      huntMap.map.fitBounds(caps.map((c) => [c.brewery.lat, c.brewery.lng]), { padding: [30, 30], maxZoom: 9 });
+    }
+    // "Show on map" from a beer page opens that brewery's cap.
+    if (state.huntFocus) {
+      const target = huntMap.group.getLayers().find((m) => m.breweryId === state.huntFocus);
+      state.huntFocus = null;
+      if (target) huntMap.group.zoomToShowLayer(target, () => target.openPopup());
+    }
+  }).catch(() => {
+    box.classList.add('map-failed');
+    box.textContent = "Couldn't load the map. The list still works.";
+  });
+}
+function huntPopup(c, tried) {
+  const wrap = el('div', 'pin-pop');
+  wrap.innerHTML = `<span class="pop-name">${esc(c.brewery.name)}</span><span class="pop-place">${esc(placeOf(c.brewery))}</span>`;
+  const ul = el('ul');
+  for (const x of c.beers) {
+    const li = el('li');
+    li.innerHTML = `<a href="${huntBeerHref(x)}"><span class="pop-beer">${esc(x.name)}<small>${esc(huntMeta(x))}</small></span>${tried.has(x.id) ? hadIt() : ''}</a>`;
+    ul.append(li);
+  }
+  wrap.append(ul);
+  return wrap;
+}
+
+// AC3: the list, by brewery (List A) or by beer (List C).
+function renderHuntList(tried) {
+  $('#hunt-by-brewery').setAttribute('aria-pressed', String(state.huntOrder === 'brewery'));
+  $('#hunt-by-beer').setAttribute('aria-pressed', String(state.huntOrder === 'beer'));
+  if ($('#hunt-search').value !== state.huntQuery) $('#hunt-search').value = state.huntQuery;
+  const box = $('#hunt-items');
+  const rows = byBeer(hunt.data, state.huntList, state.huntQuery);
+  if (state.huntOrder === 'beer') {
+    $('#hunt-count').textContent = countLabel(rows.length);
+    box.innerHTML = `<ol class="hunt-beers">${rows.map(({ beer: x, brewery }) => `
+      <li><a class="hunt-card" href="${huntBeerHref(x)}">
+        <span class="rank">${esc(x.rank)}</span>${capHtml(brewery, tried.has(x.id), 40)}
+        <span class="hunt-text"><strong>${esc(x.name)}</strong><span class="muted">${esc([brewery.name, brewery.city].filter(Boolean).join(' · '))}</span></span>
+        <span class="hunt-side">${x.abv != null && x.abv !== '' ? `<span class="abv">${esc(x.abv)}%</span>` : ''}${x.style ? `<span class="tag">${esc(x.style_family || x.style)}</span>` : ''}</span>
+        ${tried.has(x.id) ? hadIt() : ''}</a></li>`).join('')}</ol>`;
+  } else {
+    const groups = byBrewery(hunt.data, state.huntList, state.huntQuery);
+    $('#hunt-count').textContent = `${groups.length} ${groups.length === 1 ? 'brewery' : 'breweries'}`;
+    box.innerHTML = groups.map(({ brewery, beers }) => `
+      <section class="panel hunt-brewery">
+        <div class="hunt-brewery-head">${capHtml(brewery, beers.some((x) => tried.has(x.id)), 38)}
+          <div><h3>${esc(brewery.name)}</h3><span class="muted">${esc(placeOf(brewery))}</span></div></div>
+        <ul>${beers.map((x) => `<li><a href="${huntBeerHref(x)}"><span class="hunt-text"><strong>${esc(x.name)}</strong><span class="muted">${esc(huntMeta(x))}</span></span>${tried.has(x.id) ? hadIt() : ''}</a></li>`).join('')}</ul>
+      </section>`).join('');
+  }
+  if (!rows.length) box.innerHTML = `<p class="muted">${state.huntQuery ? 'Nothing on this list matches.' : 'This list is empty.'}</p>`;
+}
+
+// AC5: one beer's page. Blank fields are left out entirely.
+function renderHuntBeer(id, tried) {
+  const box = $('#hunt-beer-view');
+  const page = beerPage(hunt.data, id);
+  if (!page) { box.innerHTML = '<a href="#hunt/list" class="back">← Hunt List</a><p class="muted">That beer isn\'t on the Hunt List.</p>'; return; }
+  const { beer: x, brewery } = page;
+  const had = tried.has(x.id);
+  const mini = (r) => `<a class="hunt-mini" href="${huntBeerHref(r)}">${capHtml(r.brewery || { name: '?' }, tried.has(r.id), 36)}<strong>${esc(r.name)}</strong><span class="muted">${esc(r.brewery?.name || '')}</span>${tried.has(r.id) ? hadIt() : ''}</a>`;
+  const back = state.huntBack || '#hunt/list';
+  box.innerHTML = `
+    <div class="panel hunt-detail">
+      <a href="${esc(back)}" class="back">← Hunt List</a>
+      <p class="hunt-kicker"><span>${esc(page.listLabel.toUpperCase())} · #${esc(x.rank)}</span>${had ? hadIt() : ''}</p>
+      <div class="hunt-title">${capHtml(brewery || { name: '?' }, had, 56)}<div><h2>${esc(x.name)}</h2><p class="muted">${esc([brewery?.name, placeOf(brewery)].filter(Boolean).join(' · '))}</p></div></div>
+      ${flavorChipsHtml({ flavors: page.flavors })}
+      ${page.description ? `<p class="hunt-desc">${esc(page.description)}</p>` : ''}
+      ${page.facts.length ? `<dl class="hunt-facts">${page.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${page.awards.length ? `<h3>Awards</h3><ul class="hunt-awards">${page.awards.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${page.release ? `<div class="hunt-release">${page.release.main ? `<strong>${esc(page.release.main)}</strong>` : ''}${page.release.variants ? `<span class="muted">${esc(page.release.variants)}</span>` : ''}</div>` : ''}
+      <div class="hunt-rate"><button type="button" class="rate-it">${had ? 'Open in Beerscore' : 'Rate it in Beerscore'}</button>
+        <p class="muted">${had ? "You've had this one. It's checked off for both of you." : 'Rating it checks it off the list for both of you.'}</p></div>
+      ${page.similar.length ? `<h3>If you liked this</h3><div class="hunt-similar">${page.similar.map(mini).join('')}</div>` : ''}
+      ${page.stepUp ? `<h3>Step up</h3>${mini(page.stepUp)}` : ''}
+      <h3>Where to find it</h3>
+      <div class="hunt-links">${page.links.map(([t, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('')}<a href="#hunt" class="show-on-map">Show on map</a></div>
+    </div>`;
+  box.querySelector('.show-on-map').addEventListener('click', () => { state.huntFocus = brewery?.id || null; });
+  box.querySelector('.rate-it').addEventListener('click', (ev) => rateFromHunt(x, brewery, ev.currentTarget));
+}
+
+/** AC6: open (or make) the Beerscore beer for this Hunt List beer and start rating it. */
+async function rateFromHunt(x, brewery, btn) {
+  btn.disabled = true;
+  try {
+    let id = matchBeer(state.beers, x, brewery)?.id;
+    if (!id) id = await store.addBeer(beerFromHunt(x, brewery), currentName() || 'Guest');
+    // Save the brewery's location from the list if Beerscore doesn't have one yet (no lookup needed).
+    const key = breweryKey(brewery?.name || '');
+    const loc = breweryFromHunt(brewery);
+    if (key && loc && state.breweries && !state.breweries.has(key)) {
+      store.setBrewery(key, loc).catch((e) => console.warn('Brewery location not saved:', e?.message || e));
+    }
+    state.rateAfterNav = id;
+    location.hash = `#beer/${encodeURIComponent(id)}`;
+  } catch (e) {
+    btn.disabled = false;
+    alert(friendly(e));
+  }
+}
+
 // ---- Card 15: flavor tags and IBU ----
 /** Keeps the picker to MAX_FLAVORS, updates the count, and points the look-up link at this beer. */
 function wirePicker(form) {

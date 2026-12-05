@@ -15,9 +15,9 @@ const rate = (beerId, role, total, t = 1) => ({ beerId, role, total, createdAt: 
 const block15 = { name: 'Block 15', lat: 44.56, lng: -123.26, place: 'Corvallis, Oregon', precision: 'brewery' };
 const stoup = { name: 'Stoup Brewing', lat: 47.66, lng: -122.38, place: 'Seattle, Washington', precision: 'brewery' };
 
-describe('Card 09 AC1: the Map tab', () => {
-  test('the Map tab links to #map and is highlighted there; Beers goes back to the list', () => {
-    expect(html).toMatch(/<a href="#map" class="tab" id="tab-map">/);
+describe('Card 09 AC1: the map page (opened from the Beers list bar since card 16)', () => {
+  test('the map button links to #map; Beers stays highlighted there and goes back to the list', () => {
+    expect(html).toMatch(/<a href="#map" class="text-btn map-link" id="map-link" aria-label="[^"]+">/);
     expect(html).toMatch(/<a href="#" class="tab on" id="tab-beers">/);
     expect(pageFor('#map')).toBe('map');
     expect(pageFor('#beer/abc')).toBe('detail');
@@ -25,7 +25,7 @@ describe('Card 09 AC1: the Map tab', () => {
     expect(pageFor('#')).toBe('list');
     expect(pageFor('#beer/')).toBe('list');
     expect(app).toContain("const onMap = !beer && pageFor(location.hash) === 'map'");
-    expect(app).toContain("$('#tab-map').classList.toggle('on', onMap)");
+    expect(app).toContain("$('#tab-beers').classList.toggle('on', !onHunt)");
     expect(app).toContain("$('#map-page').hidden = !onMap");
   });
 });
