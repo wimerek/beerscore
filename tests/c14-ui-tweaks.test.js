@@ -114,6 +114,7 @@ describe('Card 14 AC4: the database keeps rating edits clean', () => {
     await assertFails(rawUpdate(p.derekDb, id, { scores: scores(8, 7, 7, 7), total: 99, seed: false }));
     await assertFails(p.derek.editRating(id, scores(8, 7, 7, 7), 'Drew'));
     await assertFails(p.derek.editRating(id, scores(8, 7, 7, 7), 'Sam'));
+    await assertFails(p.derek.editRating(id, scores(8, 7, 7, 7))); // someone else's edit must say who did it
     expect((await get(id)).total).toBe(60);
   });
 });
@@ -128,7 +129,7 @@ describe('Card 14 AC5: .5 scores line up', () => {
   test('list glasses have a fixed width and the .5 is smaller, there and on the big numbers', () => {
     expect(rule('.glass')).toContain('width: 46px');
     expect(rule('.frac')).toContain('font-size: 0.6em');
-    expect(rule('.duo .who .big .frac')).toContain('font-size: 30px');
+    expect(rule('.duo .who .big .frac')).toContain('font-size: 30px; line-height: 80px');
     expect(app).toContain('<span class="n" aria-hidden="true">${scoreHtml(g.text)}</span>');
     expect(app).toContain('big.innerHTML = scoreHtml(g.text)');
   });
@@ -148,8 +149,12 @@ describe('Card 14 AC6: the Reveal view', () => {
     expect(rule('.reveal-after')).toContain('animation: reveal-after 500ms ease-out 1700ms both');
   });
 
-  test('Done closes it and leaves you at the top of the beer page', () => {
-    expect(app).toMatch(/button\('Done', 'done reveal-done', \(\) => \{\s*view\.remove\(\);[\s\S]{0,120}window\.scrollTo\(0, 0\);/);
+  test('Done, Escape or the phone\'s Back button closes it and leaves you at the top of the beer page', () => {
+    expect(app).toMatch(/const close = \(\) => \{[\s\S]{0,80}view\.remove\(\);[\s\S]{0,160}window\.scrollTo\(0, 0\);/);
+    expect(app).toContain("button('Done', 'done reveal-done', () => { close(); history.back(); })");
+    expect(app).toContain("history.pushState({ reveal: beer.id }, '');");
+    expect(app).toContain("window.addEventListener('popstate', close);");
+    expect(app).toContain("if (ev.key === 'Escape') done.click();");
   });
 
   test('"reduce motion" shows the numbers without rolling', () => {

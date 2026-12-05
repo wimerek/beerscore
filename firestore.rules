@@ -194,7 +194,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['counts'])
           && request.resource.data.counts is bool)
         // Card 05: Derek or Drew editing their own scores. Card 14: or anyone's, once the beer is revealed.
-        || ((resource.data.role == familyRole() || beerRevealed(resource.data.beerId))
+        // Editing someone else's rating must say who did it.
+        || ((resource.data.role == familyRole()
+            || (beerRevealed(resource.data.beerId) && request.resource.data.get('editedBy', null) == familyName()))
           && validScoreEdit(request.resource.data, resource.data))
       );
       // Card 05: Derek or Drew can delete their own ratings and any guest rating.

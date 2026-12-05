@@ -805,12 +805,19 @@ function openRevealView(beer) {
     box.append(bigScore(g, true));
     duo.append(box);
   }
-  const done = button('Done', 'done reveal-done', () => {
+  const close = () => {
+    if (!view.isConnected) return;
     view.remove();
     document.body.classList.remove('revealing');
+    window.removeEventListener('popstate', close);
     window.scrollTo(0, 0);
     document.querySelector('.beer .back')?.focus({ preventScroll: true });
-  });
+  };
+  // The phone's Back button closes the view instead of leaving the beer's page.
+  history.pushState({ reveal: beer.id }, '');
+  window.addEventListener('popstate', close);
+  const done = button('Done', 'done reveal-done', () => { close(); history.back(); });
+  view.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') done.click(); });
   view.querySelector('.reveal-card').append(done);
   document.body.append(view);
   document.body.classList.add('revealing');

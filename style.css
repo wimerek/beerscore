@@ -165,8 +165,7 @@ body.detail .tab.on { color: var(--muted); font-weight: 600; }
 .odo .col { display: flex; flex-direction: column; transition: transform 1100ms cubic-bezier(.2, .8, .2, 1); }
 .odo .col span { height: 64px; line-height: 64px; text-align: center; }
 /* Card 14: the ".5" of a big score is smaller and sits on the same baseline as the whole number. */
-.duo .who .big .frac { font-size: 30px; display: flex; }
-.duo .who .big .frac span { line-height: 80px; }
+.duo .who .big .frac { font-size: 30px; line-height: 80px; display: flex; }
 
 /* Card 14: the Reveal view, a full screen over everything, so the roll happens in sight */
 .reveal-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }
