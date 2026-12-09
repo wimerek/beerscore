@@ -112,8 +112,10 @@ export function wheelSlices(data) {
   const total = order.reduce((n, [, ids]) => n + ids.reduce((m, id) => m + weight(id), 0), 0) || 1;
   const slices = [];
   const color = (s) => {
-    const srm = styleSrm(s);
-    return { srm, fill: srmHex(srm) || PAPER, notSourced: srmHex(srm) == null, dark: isDark(srm) };
+    const r = rangeFor(data, s, 'srm', map);
+    if (r?.varies) return { srm: null, fill: PAPER, varies: true, notSourced: false, dark: false };
+    const srm = r ? r.mid : null;
+    return { srm, fill: srmHex(srm) || PAPER, varies: false, notSourced: srmHex(srm) == null, dark: isDark(srm) };
   };
   let a = -Math.PI / 2;
   for (const [fid, ids] of order) {
@@ -130,19 +132,54 @@ export function wheelSlices(data) {
       a += span;
     }
     const f = map.get(fid);
-    slices.push({ ring: 1, id: fid, name: f?.name || fid, a0: fa0, a1: a, fill: PAPER, notSourced: false, dark: false, srm: null });
+    slices.push({ ring: 1, id: fid, name: f?.name || fid, a0: fa0, a1: a, fill: PAPER, varies: false, notSourced: false, dark: false, srm: null });
   }
   return slices;
 }
 
+// Card 18: where a style has no color range of its own, borrow one only when the guides say what it is.
+// - Single-hop IPA: BJCP files classic IPAs with special hops under American IPA, so it's American IPA's color.
+// - Triple IPA: an informal name for an even stronger Double IPA (neither guide lists it), so Double IPA's color.
+// - Barrel-aged Imperial Stout: its base beer is Imperial Stout (the file already notes this).
+export const COLOR_FROM = {
+  'single-hop-ipa': { base: 'american-ipa', note: 'Color: same as American IPA' },
+  'triple-ipa': { base: 'double-ipa', note: 'Color: like Double IPA (no official range)' },
+  'barrel-aged-stout': { base: 'imperial-stout', note: 'Color: from its base, Imperial Stout' },
+};
+// These really have no single color: the guides say it varies with the beer underneath
+// (BA 2026: American-Style Sour Ale "pale to black"; Brett beers "any color"; wood- and barrel-aged "varies").
+export const COLOR_VARIES = { 'sour-wild-ale': true, 'american-wild-ale': true, 'fresh-hop-ale': true };
+export const VARIES = 'varies';
+
+const SCALE_POS = { abv: 'strength_abv', ibu: 'bitterness_ibu', srm: 'color_srm' };
 /**
- * A style's color: the SRM midpoint, but only when the style has its own sourced color range.
- * (Barrel-aged Imperial Stout carries its base beer's number in the file with no range of its
- * own, so it counts as not sourced, as the design notes say.)
+ * Card 18: one number for a style, and where it came from. Order: the style's primary source (BJCP,
+ * or BA where BJCP has none); then the other guide's range (Session IPA's color and IBU are BA's);
+ * then, for color only, a base style from COLOR_FROM; then "varies" or null (not sourced).
+ * Returns { lo, hi, mid, from: 'primary'|'alt'|'base', note } or { varies: true, note } or null.
  */
-export function styleSrm(s) {
-  if (!Array.isArray(s?.stats?.primary?.srm)) return null;
-  return typeof s.positions?.color_srm === 'number' ? s.positions.color_srm : null;
+export function rangeFor(data, s, key, map = byId(data)) {
+  if (!s) return null;
+  const st = s.stats || {};
+  const p = st.primary?.[key];
+  if (Array.isArray(p)) {
+    const pos = s.positions?.[SCALE_POS[key]];
+    return { lo: p[0], hi: p[1], mid: typeof pos === 'number' ? pos : (p[0] + p[1]) / 2, from: 'primary', source: st.primary.source_id };
+  }
+  const alt = st.alt?.[key];
+  if (Array.isArray(alt)) return { lo: alt[0], hi: alt[1], mid: (alt[0] + alt[1]) / 2, from: 'alt', source: st.alt.source_id };
+  if (key === 'srm' && COLOR_FROM[s.id]) {
+    const b = rangeFor(data, map.get(COLOR_FROM[s.id].base), 'srm', map);
+    if (b && !b.varies) return { ...b, from: 'base', note: COLOR_FROM[s.id].note };
+  }
+  if (key === 'srm' && COLOR_VARIES[s.id]) return { varies: true, note: 'Color varies with the beer underneath' };
+  return null;
+}
+
+/** A style's color as an SRM number (the middle of its range), or null when it varies or isn't sourced. */
+export function styleSrm(s, data) {
+  const r = rangeFor(data, s, 'srm');
+  return r && !r.varies ? r.mid : null;
 }
 
 /** Wheel labels are short: the long names stay on the card. */
@@ -166,8 +203,8 @@ const SCALES = {
 const num = (n) => String(Math.round(n * 100) / 100);
 
 /**
- * Card 17 AC3: one style's card. Bars use the style's primary source only (the other source is
- * left off, Derek 2026-12-05). The dot sits at the middle of the range; the text is "7.25% (5.5–9)".
+ * Card 17 AC3: one style's card. Bars use the style's primary source; card 18 fills gaps from the
+ * other guide or a base style (see rangeFor). The dot sits at the middle of the range; the text is "7.25% (5.5–9)".
  * A missing range is { notSourced: true } and shows "not sourced".
  */
 export function styleCard(data, id) {
@@ -177,24 +214,27 @@ export function styleCard(data, id) {
   const family = map.get(s.family);
   if (s.zoom !== 2 && s.zoom !== 3) {
     // A family (tapped in the middle ring): just its plain-language explainer.
-    return { id, name: s.name, line: 'BEER FAMILY', definition: s.plain || '', distinct: [], bars: [], tags: [], hops: [], source: '' };
+    return { id, name: s.name, line: 'BEER FAMILY', definition: s.plain || '', distinct: [], bars: [], notes: [], tags: [], hops: [], source: '' };
   }
   const parts = [family?.name, s.style_family ? `${s.style_family} family` : null];
   if (s.zoom === 3) parts.push(`branch of ${map.get(s.parent)?.name || s.parent}`);
-  const st = s.stats?.primary || null;
+  const used = new Set();
+  const notes = [];
   const bars = Object.entries(SCALES).map(([k, sc]) => {
-    const r = st?.[k];
-    const mid = s.positions?.[sc.pos];
-    if (!Array.isArray(r) || typeof mid !== 'number') return { key: k, label: sc.label, notSourced: true };
-    const pct = Math.max(0, Math.min(100, ((mid - sc.min) / (sc.max - sc.min)) * 100));
-    return { key: k, label: sc.label, mid, lo: r[0], hi: r[1], pct, ends: sc.ends, text: `${num(mid)}${sc.unit}`, range: `(${num(r[0])}–${num(r[1])})` };
+    const r = rangeFor(data, s, k, map);
+    if (r?.varies) { notes.push(r.note); return { key: k, label: sc.label, varies: true, ends: sc.ends, text: VARIES }; }
+    if (!r) return { key: k, label: sc.label, notSourced: true };
+    used.add(r.source);
+    if (r.note) notes.push(r.note);
+    const pct = Math.max(0, Math.min(100, ((r.mid - sc.min) / (sc.max - sc.min)) * 100));
+    return { key: k, label: sc.label, mid: r.mid, lo: r.lo, hi: r.hi, pct, ends: sc.ends, from: r.from, text: `${num(r.mid)}${sc.unit}`, range: `(${num(r.lo)}–${num(r.hi)})` };
   });
-  const src = (data.sources || []).find((x) => x.id === st?.source_id);
+  const names = [...used].filter(Boolean).sort().reverse().map((id) => (id.startsWith('bjcp') ? 'BJCP 2021' : 'BA 2026'));
   const hops = s.id === 'single-hop-ipa' ? (data.hops || []).map((h) => ({ id: h.id, name: h.name, aroma: h.aroma, tags: h.flavor_tags || [], origin: h.origin })) : [];
   return {
     id, name: s.name, line: parts.filter(Boolean).join(' · ').toUpperCase(), definition: s.definition || '', distinct: s.distinct || [],
-    note: s.origin_note || '', bars, tags: s.flavor_tags || [], hops,
-    source: src ? `Ranges: ${src.id.startsWith('bjcp') ? 'BJCP 2021' : 'Brewers Association 2026'}` : '',
+    note: s.origin_note || '', bars, notes, tags: s.flavor_tags || [], hops,
+    source: names.length ? `Ranges: ${[...new Set(names)].join(' + ')}` : '',
   };
 }
 
