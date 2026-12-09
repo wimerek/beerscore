@@ -418,16 +418,16 @@ body.on-styles .controls, body.on-styles #add-beer, body.on-styles #status { dis
 .wheel .hub { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .wheel text { pointer-events: none; fill: var(--ink); font-family: var(--body); }
 .wheel .wl.inv { fill: var(--card); }
-.wheel .main { font-size: calc(9.5px * var(--k, 1)); font-weight: 700; }
+.wheel .main { font-weight: 700; } /* size set per label by fitWheelLabels (card 18) */
 .wheel .fam { font-size: calc(8px * var(--k, 1)); font-weight: 800; letter-spacing: 0.15em; }
 .wheel .hubtext { font-family: var(--head); font-weight: 900; font-size: calc(15px * var(--k, 1)); }
-.wheel .sub { font-size: calc(9.5px * var(--k, 1)); font-weight: 700; opacity: 0; transition: opacity 0.2s; }
-.wheel.zoomed .sub { opacity: 1; }
+.wheel .sub { font-weight: 700; }
+.wheel .halo { paint-order: stroke; stroke: var(--card); stroke-opacity: 0.85; stroke-width: 0.25em; stroke-linejoin: round; }
 .styles-key { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 16px; margin-top: 10px; font-size: 11px; color: var(--muted); }
 .ramp-key { display: block; width: 160px; height: 8px; border: 1.5px solid var(--ink); background: linear-gradient(90deg, #FFE699, #FFBF42, #F39C00, #DE7C00, #C35900, #A63E00, #882300, #6A0E00, #4C0505, #36080A); }
 .ends-key { display: flex; justify-content: space-between; width: 160px; margin-top: 2px; }
 .ns-key::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1.5px dashed var(--ink); border-radius: 50%; background: var(--card); }
-.styles-sources { margin: 8px 0 0; font-size: 10px; color: var(--muted); }
+.styles-sources { margin: 8px 0 0; font-size: 8px; color: var(--muted); opacity: 0.55; text-align: right; } /* card 18: tiny and faded */
 
 /* The style card: a bottom sheet over the wheel */
 .style-card { max-height: 82vh; overflow-y: auto; gap: 10px; }
@@ -457,7 +457,11 @@ button.sc-hop[aria-pressed="true"] { background: var(--derek); color: var(--card
 .sc-hop-card { border: 2px solid var(--ink); background: var(--bg); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .sc-hop-card h3 { margin: 0; font-size: 18px; }
 .sc-hop-card p { margin: 0; font-size: 13px; }
-.sc-source { margin: 0; font-size: 10px; color: var(--muted); }
+.sc-source { margin: 0; font-size: 8px; color: var(--muted); opacity: 0.55; text-align: right; } /* card 18: tiny and faded */
+.sc-notes { margin: -2px 0 0; font-size: 11px; color: var(--muted); }
+.sbar-track.varies::before { top: 4px; height: 6px; background: linear-gradient(90deg, #FFE699, #F39C00, #C35900, #8E2900, #4C0505); }
+.vary-key::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid var(--ink); border-radius: 50%; background: linear-gradient(135deg, #FFE699, #F39C00, #8E2900, #4C0505); }
+.ns-key[hidden] { display: none; }
 /* With the ? added, the longest bar ("Sort: Name A–Z", "Filter (1)") no longer fits one line at 390px:
    the buttons keep their words together and the count moves up a line instead. */
 .controls .list-bar { flex-wrap: wrap; column-gap: 8px; }

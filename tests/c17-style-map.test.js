@@ -46,10 +46,9 @@ describe('Card 17 AC0: where it lives', () => {
     expect(app).toContain('if (!onStyles) closeStyleCard(true);');
   });
 
-  test('the page and data work offline (App v16)', () => {
+  test('the page and data work offline (shipped as v16; later cards bump the version)', () => {
     expect(sw).toContain("'./styles.js', './data/beer-styles.json'");
-    expect(sw).toContain("const CACHE = 'beerscore-v16'");
-    expect(app).toContain("const APP_VERSION = 'v16'");
+    expect(sw).toMatch(/const CACHE = 'beerscore-v(1[6-9]|[2-9]\d)'/);
   });
 });
 
@@ -101,11 +100,7 @@ describe('Card 17 AC2: the wheel', () => {
     const at = (id) => slices.find((s) => s.id === id);
     expect(at('black-ipa').fill).toBe(SRM_HEX[Math.round(data.styles.find((s) => s.id === 'black-ipa').positions.color_srm)]);
     expect(at('pilsner').fill).toBe(srmHex(4));
-    expect(at('sour-wild-ale')).toMatchObject({ fill: PAPER, notSourced: true });
-    expect(at('single-hop-ipa')).toMatchObject({ fill: PAPER, notSourced: true });
-    // a number copied from the base beer, with no color range of its own, isn't a sourced color
-    expect(at('barrel-aged-stout')).toMatchObject({ fill: PAPER, notSourced: true });
-    expect(styleCard(data, 'barrel-aged-stout').bars.find((b) => b.key === 'srm')).toMatchObject({ notSourced: true });
+    // card 18 fills the gaps it can from the guides (see c18); what's left still has the dashed edge
     expect(srmHex(null)).toBeNull();
     expect(srmHex(99)).toBe(SRM_HEX[40]);
     expect(css).toMatch(/\.wheel \.slice\.not-sourced \{ stroke-dasharray/);
@@ -113,9 +108,7 @@ describe('Card 17 AC2: the wheel', () => {
   });
 
   test('sub-style names only show zoomed in; pinch, drag, scroll and double-tap zoom; no zoom buttons', () => {
-    expect(css).toMatch(/\.wheel \.sub \{[^}]*opacity: 0/);
-    expect(css).toMatch(/\.wheel\.zoomed \.sub \{ opacity: 1; \}/);
-    expect(app).toContain("svg.classList.toggle('zoomed'");
+    expect(app).toContain('fitWheelLabels(svg, view.w / full);'); // card 18: a name shows where it fits
     for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel']) expect(app).toContain(`svg.addEventListener('${ev}'`);
     // a single tap waits a moment; a second tap inside that wait zooms instead of opening the card
     expect(app).toContain('clearTimeout(pending.timer); pending = null;\n        zoomAt(ev.clientX, ev.clientY, 2);');
@@ -140,18 +133,15 @@ describe('Card 17 AC3: the card', () => {
 
   test('a main style has no "branch of"; a missing range says not sourced', () => {
     expect(styleCard(data, 'american-ipa').line).toBe('ALE · IPA FAMILY');
-    const session = styleCard(data, 'session-ipa');
-    expect(session.bars.find((b) => b.key === 'abv').text).toBe('4%');
-    expect(session.bars.find((b) => b.key === 'ibu')).toMatchObject({ notSourced: true });
-    expect(session.bars.find((b) => b.key === 'srm')).toMatchObject({ notSourced: true });
     const sour = styleCard(data, 'sour-wild-ale');
-    expect(sour.bars.every((b) => b.notSourced)).toBe(true);
+    expect(sour.bars.find((b) => b.key === 'abv')).toMatchObject({ notSourced: true });
+    expect(sour.bars.find((b) => b.key === 'ibu')).toMatchObject({ notSourced: true });
     expect(app).toContain('${esc(NOT_SOURCED)}');
     expect(NOT_SOURCED).toBe('not sourced');
   });
 
   test('values past the end of a scale sit at the end; a family shows its explainer; an unknown id is null', () => {
-    for (const s of data.styles) for (const b of styleCard(data, s.id).bars) if (!b.notSourced) { expect(b.pct).toBeGreaterThanOrEqual(0); expect(b.pct).toBeLessThanOrEqual(100); }
+    for (const s of data.styles) for (const b of styleCard(data, s.id).bars) if (!b.notSourced && !b.varies) { expect(b.pct).toBeGreaterThanOrEqual(0); expect(b.pct).toBeLessThanOrEqual(100); }
     const ale = styleCard(data, 'ale');
     expect(ale.definition).toBe(data.families.find((f) => f.id === 'ale').plain);
     expect(ale.bars).toEqual([]);
@@ -162,7 +152,7 @@ describe('Card 17 AC3: the card', () => {
     expect(css).toMatch(/\.sbar-track::before \{[^}]*height: 2px/);
     expect(css).toMatch(/\.sbar-track i \{[^}]*border-radius: 50%/);
     expect(app).toContain('<div class="sbar-ends">');
-    expect(css).toMatch(/\.sc-source \{[^}]*font-size: 10px/);
+    expect(css).toMatch(/\.sc-source \{[^}]*font-size: 8px/);
   });
 });
 

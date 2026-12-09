@@ -10,7 +10,7 @@ import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
-import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, styleSrm, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
+import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
 import { accountView, backLabel, countLabel, mapPins, pageFor, rollDigits, rowGlasses, linkErrorText, scoreParts, sliderText, signInErrorText } from './ui.js';
@@ -83,7 +83,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v16';
+const APP_VERSION = 'v17';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -1272,22 +1272,37 @@ function radialText(text, r, a0, a1, cls) {
   t.textContent = text;
   return t;
 }
+// Card 18: label sizes, in wheel units at full view. Labels keep the same size on screen as you zoom
+// (like a map); a label that won't fit inside its slice shrinks a little, and hides if it still won't.
+const LABEL_SIZE = { 2: 9.5, 3: 9 };
+const LABEL_MIN = 0.72; // smallest shrink before a label hides
+const LABEL_PAD = 2.5; // room left between a label and its slice's edges, in wheel units at full view
 function buildWheel(data) {
   const half = WHEEL.size / 2;
   const svg = svgEl('svg', { viewBox: `${-half} ${-half} ${WHEEL.size} ${WHEEL.size}`, class: 'wheel', role: 'img', 'aria-label': 'Beer styles wheel. Families in the middle, main styles around them, sub-styles on the outside.' });
+  // "Varies" slices: the guides say these come in any color, so they show the whole pale-to-black range.
+  const defs = svgEl('defs');
+  const grad = svgEl('linearGradient', { id: 'srm-varies', x1: '0', y1: '0', x2: '1', y2: '1' });
+  ['#FFE699', '#F39C00', '#C35900', '#8E2900', '#4C0505'].forEach((c, i, all) => grad.append(svgEl('stop', { offset: `${(i / (all.length - 1)) * 100}%`, 'stop-color': c })));
+  defs.append(grad);
+  svg.append(defs);
   const rings = { 1: [WHEEL.r0, WHEEL.r1], 2: [WHEEL.r1, WHEEL.r2], 3: [WHEEL.r2, WHEEL.r3] };
   const labels = svgEl('g', { 'aria-hidden': 'true' });
+  svg.wheelLabels = [];
   for (const s of wheelSlices(data)) {
     const [ra, rb] = rings[s.ring];
-    const cls = `slice ring${s.ring}${s.notSourced ? ' not-sourced' : ''}`;
-    svg.append(svgEl('path', { d: arcPath(ra, rb, s.a0, s.a1), fill: s.fill, class: cls, 'data-id': s.id }));
+    const cls = `slice ring${s.ring}${s.notSourced ? ' not-sourced' : ''}${s.varies ? ' varies' : ''}`;
+    svg.append(svgEl('path', { d: arcPath(ra, rb, s.a0, s.a1), fill: s.varies ? 'url(#srm-varies)' : s.fill, class: cls, 'data-id': s.id }));
     if (s.ring === 1) {
       const mid = (s.a0 + s.a1) / 2; const r = (ra + rb) / 2;
       const t = svgEl('text', { x: (r * Math.cos(mid)).toFixed(2), y: (r * Math.sin(mid)).toFixed(2), class: 'wl fam', 'text-anchor': 'middle', 'dominant-baseline': 'central' });
       t.textContent = s.id === 'wild-sour' ? 'SOUR' : s.name.toUpperCase();
       labels.append(t);
     } else {
-      labels.append(radialText(s.name, (ra + rb) / 2, s.a0, s.a1, `wl ${s.ring === 2 ? 'main' : 'sub'}${s.dark ? ' inv' : ''}`));
+      const t = radialText(s.name, (ra + rb) / 2, s.a0, s.a1, `wl ${s.ring === 2 ? 'main' : 'sub'}${s.dark ? ' inv' : ''}${s.varies ? ' halo' : ''}`);
+      Object.assign(t.dataset, { ra, rb, a0: s.a0, a1: s.a1 }); // its slice, for the fit check in the tests
+      labels.append(t);
+      svg.wheelLabels.push({ el: t, ring: s.ring, ra, rb, span: s.a1 - s.a0, f0: LABEL_SIZE[s.ring], len0: 0 });
     }
   }
   svg.append(svgEl('circle', { r: WHEEL.r0, class: 'hub' }));
@@ -1295,6 +1310,34 @@ function buildWheel(data) {
   hub.textContent = 'Beer';
   svg.append(labels, hub);
   return svg;
+}
+
+/**
+ * Card 18: fit every slice label at zoom k (view width / full width). A label runs along the radius,
+ * so its length must fit the ring's depth, and its height must fit the slice's width where the label
+ * starts (the narrow, inner end). Lengths are measured once in the real font, then scaled.
+ */
+function fitWheelLabels(svg, k) {
+  for (const L of svg.wheelLabels || []) {
+    const pad = LABEL_PAD * k;
+    if (!L.len0) {
+      L.el.style.fontSize = `${L.f0}px`;
+      L.el.style.visibility = '';
+      L.len0 = L.el.getComputedTextLength() || 0;
+      if (!L.len0) continue; // not on screen yet; measured next time
+    }
+    const size = L.f0 * k; // the same size on screen at every zoom
+    const room = L.rb - L.ra - 2 * pad;
+    let scale = Math.min(1, room / (L.len0 * k));
+    const len = L.len0 * k * scale;
+    const rIn = (L.ra + L.rb) / 2 - len / 2; // where the label starts, nearest the middle
+    const width = L.span * rIn - 2 * pad; // the slice's width there
+    scale = Math.min(scale, width / (size * 1.05));
+    const fits = scale >= LABEL_MIN;
+    L.el.style.fontSize = `${(size * Math.min(1, scale)).toFixed(3)}px`;
+    L.el.style.visibility = fits ? '' : 'hidden';
+    L.el.dataset.fit = fits ? 'yes' : 'no';
+  }
 }
 
 // Pinch, drag, scroll or double-tap to zoom, like a map. A tap (no real movement) opens a slice.
@@ -1309,8 +1352,8 @@ function wheelGestures(svg) {
     view.cx = Math.max(-lim, Math.min(lim, view.cx));
     view.cy = Math.max(-lim, Math.min(lim, view.cy));
     svg.setAttribute('viewBox', `${(view.cx - view.w / 2).toFixed(2)} ${(view.cy - view.w / 2).toFixed(2)} ${view.w.toFixed(2)} ${view.w.toFixed(2)}`);
-    svg.classList.toggle('zoomed', view.w < full * 0.62); // sub-style names show once you zoom in
-    svg.style.setProperty('--k', (view.w / full).toFixed(3)); // labels stay the same size on screen, like a map
+    svg.style.setProperty('--k', (view.w / full).toFixed(3)); // family and hub labels stay the same size on screen
+    fitWheelLabels(svg, view.w / full); // style names show only where they fit inside their slice
   };
   const toSvg = (clientX, clientY) => {
     const r = svg.getBoundingClientRect();
@@ -1372,6 +1415,7 @@ function wheelGestures(svg) {
   svg.addEventListener('pointercancel', up);
   svg.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomAt(ev.clientX, ev.clientY, ev.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
   svg.addEventListener('dblclick', (ev) => ev.preventDefault()); // double-tap is handled above, for mouse and touch alike
+  svg.refit = apply;
   apply();
 }
 
@@ -1391,7 +1435,10 @@ function renderStyles() {
     const svg = buildWheel(data);
     box.append(svg);
     wheelGestures(svg);
+    // The real fonts can arrive after the first draw: measure the labels again then.
+    document.fonts?.ready.then(() => { for (const L of svg.wheelLabels) L.len0 = 0; svg.refit?.(); });
     // For screen readers and keyboards: every slice as a plain link.
+    $('#ns-key').hidden = !wheelSlices(data).some((s) => s.notSourced);
     const list = $('#style-links');
     for (const s of wheelSlices(data)) {
       const li = el('li'); const a = el('a');
@@ -1404,6 +1451,9 @@ function renderStyles() {
 }
 
 function barHtml(b) {
+  if (b.varies) return `<div class="sbar"><span class="sbar-l">${esc(b.label)}</span>
+    <div><div class="sbar-track varies"></div><div class="sbar-ends"><span>${esc(b.ends[0])}</span><span>${esc(b.ends[1])}</span></div></div>
+    <span class="sbar-n"><b>${esc(b.text)}</b></span></div>`;
   if (b.notSourced) return `<div class="sbar"><span class="sbar-l">${esc(b.label)}</span><div class="sbar-track empty"></div><span class="sbar-n muted">${esc(NOT_SOURCED)}</span></div>`;
   return `<div class="sbar"><span class="sbar-l">${esc(b.label)}</span>
     <div><div class="sbar-track${b.key === 'srm' ? ' ramp' : ''}"><i style="left: ${b.pct.toFixed(1)}%"></i></div>
@@ -1420,7 +1470,8 @@ function openStyleCard(card) {
   styleCardShown = sig;
   if (!card) { panel.innerHTML = '<p>That style isn\'t on the map.</p><button type="button" class="done">Close</button>'; }
   else {
-    const fill = state.styles?.data && srmHex(styleSrm(state.styles.data.styles.find((s) => s.id === card.id)));
+    const srmBar = card.bars.find((b) => b.key === 'srm');
+    const fill = srmBar?.varies ? 'linear-gradient(135deg, #FFE699, #F39C00, #8E2900, #4C0505)' : srmBar && !srmBar.notSourced ? srmHex(srmBar.mid) : null;
     const hop = card.hops.find((h) => h.id === state.styleHop);
     panel.innerHTML = `
       <div class="sc-head">${card.line !== 'BEER FAMILY' ? `<span class="sc-cap${fill ? '' : ' not-sourced'}" style="--fill: ${fill || PAPER}" aria-hidden="true"></span>` : ''}
@@ -1428,6 +1479,7 @@ function openStyleCard(card) {
       <p class="sc-def">${esc(card.definition)}</p>
       ${card.distinct.length ? `<ul class="sc-distinct">${card.distinct.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
       ${card.bars.length ? `<div class="sc-bars">${card.bars.map(barHtml).join('')}</div>` : ''}
+      ${card.notes.length ? `<p class="sc-notes">${card.notes.map(esc).join(' · ')}</p>` : ''}
       ${card.tags.length ? `<div class="sc-tags">${card.tags.map((t) => `<span class="sc-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       ${card.hops.length ? `<p class="sc-hop-title">THE HOP NAME TELLS YOU THE FLAVOR</p>
         <div class="sc-hops">${card.hops.map((h) => `<button type="button" class="sc-hop" data-hop="${esc(h.id)}" aria-pressed="${h.id === state.styleHop}">${esc(h.name)}</button>`).join('')}</div>
