@@ -1,5 +1,5 @@
 {
-  "data_as_of": "2026-12-04",
+  "data_as_of": "2026-12-09",
   "flavor_vocab": [
     "citrus",
     "tropical",
@@ -2949,6 +2949,321 @@
       "any_variant_counts": true,
       "inferred": [
         "release_month"
+      ]
+    },
+    {
+      "id": "great-notion-juice-box",
+      "name": "Juice Box",
+      "brewery_id": "great-notion",
+      "list": "flagship",
+      "rank": 47,
+      "style": "IPA - Imperial / Double New England / Hazy",
+      "style_family": "IPA",
+      "abv": 8.2,
+      "ibu": 65,
+      "flavor_tags": [
+        "tropical",
+        "stone-fruit"
+      ],
+      "untappd_score": 4.25,
+      "untappd_count": 21083,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "Bursting with pungent Mosaic hops, Juice Box aka JB DIPA has aromas of peach, mango, and passion fruit, with a creamy smooth mouthfeel and mellow bitterness. Watch out, this big brother to Juice Jr. is dangerously drinkable!",
+      "source_url": "https://untappd.com/b/great-notion-brewing-juice-box/1282976",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "trap-door-glowed-up",
+        "crux-half-hitch",
+        "ecliptic-phaser-hazy-ipa"
+      ],
+      "step_up": "crux-half-hitch",
+      "inferred": [
+        "list"
+      ]
+    },
+    {
+      "id": "trap-door-glowed-up",
+      "name": "Glowed Up",
+      "brewery_id": "trap-door",
+      "list": "flagship",
+      "rank": 48,
+      "style": "IPA - New England / Hazy",
+      "style_family": "IPA",
+      "abv": 6.8,
+      "ibu": null,
+      "flavor_tags": [
+        "citrus",
+        "tropical",
+        "stone-fruit"
+      ],
+      "untappd_score": 4.03,
+      "untappd_count": 7723,
+      "ba_score": null,
+      "ba_count": null,
+      "awards": [],
+      "description": "The top selling beer overall at Trap Door. Glowed Up is packed full of Citra, Amarillo, and Simcoe and is supported by a hefty amount of oats and wheat.",
+      "source_url": "https://untappd.com/b/trap-door-brewing-glowed-up/1889866",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "ecliptic-phaser-hazy-ipa",
+        "icicle-alpenhaze-hazy-ipa",
+        "crux-half-hitch"
+      ],
+      "step_up": "crux-half-hitch",
+      "inferred": [
+        "flavor_tags"
+      ]
+    },
+    {
+      "id": "fremont-the-rusty-nail",
+      "name": "The Rusty Nail",
+      "brewery_id": "fremont",
+      "list": "specialty",
+      "rank": 19,
+      "style": "Stout - Imperial / Double Oatmeal",
+      "style_family": "Barrel-aged",
+      "abv": 13.2,
+      "ibu": 50,
+      "flavor_tags": [
+        "bourbon",
+        "smoky",
+        "spicy"
+      ],
+      "untappd_score": 4.39,
+      "untappd_count": 10144,
+      "ba_score": 100,
+      "ba_count": 840,
+      "awards": [],
+      "description": "The Rusty Nail begins life as The First Nail, an oatmeal stout of epic proportions with brewer’s licorice, smoked barley, and pale malt and aged on cinnamon bark. She becomes the Rusty Nail after spending 15 months in 12-year old bourbon barrels.",
+      "source_url": "https://untappd.com/b/fremont-brewing-the-rusty-nail/622853",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "crux-tough-love",
+        "breakside-learning-from-las-vegas",
+        "pelican-mother-of-all-storms"
+      ],
+      "step_up": "crux-tough-love",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "style_family",
+        "release_type"
+      ]
+    },
+    {
+      "id": "great-notion-double-stack",
+      "name": "Double Stack",
+      "brewery_id": "great-notion",
+      "list": "specialty",
+      "rank": 20,
+      "style": "Stout - Imperial / Double Coffee",
+      "style_family": "Dark",
+      "abv": 11.0,
+      "ibu": null,
+      "flavor_tags": [
+        "caramel",
+        "coffee"
+      ],
+      "untappd_score": 4.33,
+      "untappd_count": 38011,
+      "ba_score": 99,
+      "ba_count": 782,
+      "awards": [],
+      "description": "Double Stack is our Imperial Breakfast Stout aged on whole bean coffee from Portland's Coava Coffee and maple syrup.",
+      "source_url": "https://untappd.com/b/great-notion-brewing-double-stack/1298579",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "black-raven-grandfather-raven",
+        "grand-teton-black-cauldron",
+        "iron-horse-quilters-irish-death"
+      ],
+      "step_up": "holy-mountain-midnight-still",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "release_type"
+      ]
+    },
+    {
+      "id": "great-notion-blueberry-muffin",
+      "name": "Blueberry Muffin",
+      "brewery_id": "great-notion",
+      "list": "specialty",
+      "rank": 21,
+      "style": "Sour - Fruited",
+      "style_family": "Sour/Wild",
+      "abv": 6.0,
+      "ibu": 5,
+      "flavor_tags": [
+        "berry",
+        "tart"
+      ],
+      "untappd_score": 4.24,
+      "untappd_count": 44517,
+      "ba_score": 97,
+      "ba_count": 321,
+      "awards": [],
+      "description": "The sour beer that tastes just like a Blueberry Muffin. This longstanding classic is made with Oregon blueberries and baked to perfection.",
+      "source_url": "https://untappd.com/b/great-notion-brewing-blueberry-muffin/1454350",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "de-garde-the-broken-truck",
+        "de-garde-nectarine-premiere",
+        "ale-apothecary-sahalie"
+      ],
+      "step_up": "de-garde-nectarine-premiere",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "release_type"
+      ]
+    },
+    {
+      "id": "de-garde-the-peach",
+      "name": "The Peach",
+      "brewery_id": "de-garde",
+      "list": "specialty",
+      "rank": 22,
+      "style": "Wild Ale - American",
+      "style_family": "Barrel-aged",
+      "abv": 7.3,
+      "ibu": null,
+      "flavor_tags": [
+        "stone-fruit",
+        "tart",
+        "funky"
+      ],
+      "untappd_score": 4.45,
+      "untappd_count": 4498,
+      "ba_score": 100,
+      "ba_count": 350,
+      "awards": [],
+      "description": "A golden wild ale aged in Cognac barrels. After extended aging, this was transfered into oak tank and refermented with Oregon Peaches.",
+      "source_url": "https://untappd.com/b/de-garde-brewing-the-peach/1319428",
+      "last_checked": "2026-12-09",
+      "similar": [],
+      "step_up": "fremont-the-rusty-nail",
+      "release_type": null,
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags",
+        "style_family"
+      ]
+    },
+    {
+      "id": "deschutes-the-dissident",
+      "name": "The Dissident",
+      "brewery_id": "deschutes",
+      "list": "specialty",
+      "rank": 23,
+      "style": "Sour - Flanders Oud Bruin",
+      "style_family": "Sour/Wild",
+      "abv": 10.5,
+      "ibu": 18,
+      "flavor_tags": [
+        "tart",
+        "funky"
+      ],
+      "untappd_score": 3.94,
+      "untappd_count": 12878,
+      "ba_score": 93,
+      "ba_count": 1527,
+      "awards": [],
+      "description": null,
+      "source_url": "https://untappd.com/b/deschutes-brewery-the-dissident/9996",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "ale-apothecary-sahalie",
+        "de-garde-nectarine-premiere",
+        "de-garde-the-broken-truck"
+      ],
+      "step_up": null,
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags",
+        "release_type"
+      ]
+    },
+    {
+      "id": "boneyard-suge-knite-bourbon-barrel-aged",
+      "name": "Suge Knite (Bourbon Barrel Aged)",
+      "brewery_id": "boneyard",
+      "list": "specialty",
+      "rank": 24,
+      "style": "Stout - Imperial / Double",
+      "style_family": "Barrel-aged",
+      "abv": 13.6,
+      "ibu": null,
+      "flavor_tags": [
+        "roast",
+        "coffee",
+        "chocolate",
+        "malty"
+      ],
+      "untappd_score": 4.16,
+      "untappd_count": 1821,
+      "ba_score": 94,
+      "ba_count": 167,
+      "awards": [],
+      "description": null,
+      "source_url": "https://untappd.com/b/boneyard-beer-suge-knite-bourbon-barrel-aged/217164",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "deschutes-the-abyss",
+        "block-15-super-nebula",
+        "crux-tough-love"
+      ],
+      "step_up": "fremont-bourbon-barrel-aged-dark-star",
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "flavor_tags",
+        "release_type"
+      ]
+    },
+    {
+      "id": "grand-teton-double-vision",
+      "name": "Double Vision",
+      "brewery_id": "grand-teton",
+      "list": "specialty",
+      "rank": 25,
+      "style": "Bock - Doppelbock",
+      "style_family": "Amber/Brown",
+      "abv": 8.0,
+      "ibu": 40,
+      "flavor_tags": [
+        "bready",
+        "smoky",
+        "spicy"
+      ],
+      "untappd_score": 3.91,
+      "untappd_count": 1088,
+      "ba_score": 93,
+      "ba_count": 157,
+      "awards": [],
+      "description": "Our Double Vision Doppelbock is brewed with Idaho 2-Row Pale and German Munich, Cara- Aroma, CaraMunich and de-husked Carafa malts to an original gravity of 22˚ Plato.",
+      "source_url": "https://untappd.com/b/grand-teton-brewing-double-vision-2016/1442178",
+      "last_checked": "2026-12-09",
+      "similar": [
+        "mac-and-jacks-the-original-amber-ale",
+        "fremont-dark-star"
+      ],
+      "step_up": null,
+      "release_type": "annual",
+      "release_month": null,
+      "any_variant_counts": true,
+      "inferred": [
+        "style_family",
+        "release_type"
       ]
     }
   ]
