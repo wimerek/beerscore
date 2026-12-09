@@ -343,8 +343,8 @@ describe('Card 16 AC6: checking it off', () => {
     await assertFails(set(p.derekDb, 'a'.repeat(81)));
   });
 
-  test('App v15', () => {
-    expect(sw).toContain("const CACHE = 'beerscore-v15'");
-    expect(app).toContain("const APP_VERSION = 'v15'");
+  test('the offline cache has the Hunt List (shipped as v15; later cards bump the version)', () => {
+    expect(sw).toContain("'./hunt.js', './data/hunt-list.json'");
+    expect(sw).toMatch(/const CACHE = 'beerscore-v(1[5-9]|[2-9]\d)'/);
   });
 });

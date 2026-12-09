@@ -404,3 +404,62 @@ a.hunt-mini .muted { grid-column: 2; font-size: 12px; }
 a.hunt-mini .had-it { grid-column: 3; grid-row: 1 / 3; }
 .hunt-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .hunt-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 14px; text-underline-offset: 3px; }
+
+/* ---- Card 17: the Style Map ---- */
+a.styles-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-family: var(--head); font-weight: 900; font-size: 18px; line-height: 1; color: var(--ink); text-decoration: none; }
+body.on-styles .controls, body.on-styles #add-beer, body.on-styles #status { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.styles-page h2 { margin: 6px 0 2px; font-size: 30px; }
+.styles-hint { margin: 0 0 8px; font-size: 13px; }
+.style-wheel { width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wheel { display: block; width: 100%; height: 100%; cursor: grab; }
+.wheel .slice { stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
+.wheel .slice.not-sourced { stroke-dasharray: 3 2.5; }
+.wheel .hub { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wheel text { pointer-events: none; fill: var(--ink); font-family: var(--body); }
+.wheel .wl.inv { fill: var(--card); }
+.wheel .main { font-size: calc(9.5px * var(--k, 1)); font-weight: 700; }
+.wheel .fam { font-size: calc(8px * var(--k, 1)); font-weight: 800; letter-spacing: 0.15em; }
+.wheel .hubtext { font-family: var(--head); font-weight: 900; font-size: calc(15px * var(--k, 1)); }
+.wheel .sub { font-size: calc(9.5px * var(--k, 1)); font-weight: 700; opacity: 0; transition: opacity 0.2s; }
+.wheel.zoomed .sub { opacity: 1; }
+.styles-key { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 16px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.ramp-key { display: block; width: 160px; height: 8px; border: 1.5px solid var(--ink); background: linear-gradient(90deg, #FFE699, #FFBF42, #F39C00, #DE7C00, #C35900, #A63E00, #882300, #6A0E00, #4C0505, #36080A); }
+.ends-key { display: flex; justify-content: space-between; width: 160px; margin-top: 2px; }
+.ns-key::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1.5px dashed var(--ink); border-radius: 50%; background: var(--card); }
+.styles-sources { margin: 8px 0 0; font-size: 10px; color: var(--muted); }
+
+/* The style card: a bottom sheet over the wheel */
+.style-card { max-height: 82vh; overflow-y: auto; gap: 10px; }
+.sc-head { display: flex; gap: 12px; align-items: center; }
+.sc-head h2 { margin: 0; font-size: 28px; line-height: 1; }
+.sc-cap { flex: none; width: 52px; height: 52px; background: var(--fill); border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: inset 0 0 0 5px var(--fill), inset 0 0 0 6.5px var(--card); }
+.sc-cap.not-sourced { border-style: dashed; }
+.sc-line { margin: 4px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); }
+.sc-def { margin: 0; font-size: 15px; line-height: 1.4; }
+.sc-distinct { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.sc-bars { display: flex; flex-direction: column; gap: 10px; }
+.sbar { display: grid; grid-template-columns: 52px 1fr 104px; align-items: center; gap: 8px; font-size: 12px; }
+.sbar-l { font-weight: 800; letter-spacing: 1px; }
+.sbar-track { position: relative; height: 14px; }
+.sbar-track::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: #C9BEA8; }
+.sbar-track.ramp::before { top: 4px; height: 6px; background: linear-gradient(90deg, #FFE699, #FFBF42, #F39C00, #DE7C00, #C35900, #A63E00, #882300, #6A0E00, #4C0505, #36080A); }
+.sbar-track.empty::before { border-top: 2px dashed #C9BEA8; background: none; height: 0; }
+.sbar-track i { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--drew); border: 2px solid var(--ink); box-sizing: border-box; }
+.sbar-ends { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.sbar-n { text-align: right; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-tag { padding: 2px 8px; border: 1.5px solid var(--ink); background: var(--card); font-size: 12px; font-weight: 600; }
+.sc-hop-title { margin: 4px 0 0; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; }
+.sc-hops { display: flex; flex-wrap: wrap; gap: 6px; }
+button.sc-hop { min-height: 44px; padding: 0 12px; background: var(--card); color: var(--ink); border: 2px solid var(--ink); box-shadow: none; font-size: 14px; font-weight: 700; }
+button.sc-hop[aria-pressed="true"] { background: var(--derek); color: var(--card); }
+.sc-hop-card { border: 2px solid var(--ink); background: var(--bg); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.sc-hop-card h3 { margin: 0; font-size: 18px; }
+.sc-hop-card p { margin: 0; font-size: 13px; }
+.sc-source { margin: 0; font-size: 10px; color: var(--muted); }
+/* With the ? added, the longest bar ("Sort: Name A–Z", "Filter (1)") no longer fits one line at 390px:
+   the buttons keep their words together and the count moves up a line instead. */
+.controls .list-bar { flex-wrap: wrap; column-gap: 8px; }
+.controls .list-buttons { margin-left: auto; }
+.controls .list-buttons .text-btn { white-space: nowrap; }

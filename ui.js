@@ -88,11 +88,12 @@ export function mapPins(beers, ratingsFor, breweries) {
   return { pins, missing };
 }
 
-/** Card 09: which page an address shows: 'detail' (#beer/<id>), 'map' (#map) or 'list'. */
+/** Card 09: which page an address shows: 'detail' (#beer/<id>), 'map' (#map), 'hunt' (#hunt…), 'styles' (#styles…) or 'list'. */
 export function pageFor(hash) {
   if (/^#beer\/.+/.test(hash || '')) return 'detail';
   if (hash === '#map') return 'map';
   if (/^#hunt(\/|$)/.test(hash || '')) return 'hunt'; // card 16
+  if (/^#styles(\/|$)/.test(hash || '')) return 'styles'; // card 17
   return 'list';
 }
 
