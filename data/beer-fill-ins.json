@@ -1,0 +1,95 @@
+{
+  "lastRun": "2026-12-09",
+  "beers": {
+    "4v0Ai7dEqFggvvUEDvO3": {
+      "ibu": {
+        "value": 45,
+        "source": "https://www.deschutesbrewery.com/beer/fresh-haze-ipa"
+      }
+    },
+    "b1KnosSlawIhlKERyXMp": {
+      "abv": {
+        "value": 6.5,
+        "source": "https://block15.squarespace.com/deep-seek-west-coast-ipa"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "pine",
+          "resin"
+        ],
+        "source": "https://block15.squarespace.com/deep-seek-west-coast-ipa"
+      }
+    },
+    "daYcPqo3lKkUgKhELBft": {
+      "abv": {
+        "value": 5.9,
+        "source": "https://www.beertasting.com/en/beers/stoup-citra-ipa"
+      },
+      "ibu": {
+        "value": 50,
+        "source": "https://www.beertasting.com/en/beers/stoup-citra-ipa"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://www.beertasting.com/en/beers/stoup-citra-ipa"
+      }
+    },
+    "MKZl8mxfKavS2DPNZr2v": {
+      "ibu": {
+        "value": 73,
+        "source": "https://untappd.com/b/elysian-brewing-company-juice-dust-juicy-ipa/5540182"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://untappd.com/b/elysian-brewing-company-juice-dust-juicy-ipa/5540182"
+      }
+    },
+    "oxV28pulAcl2soJpWQmP": {
+      "ibu": {
+        "value": 50,
+        "source": "https://beerandbrewing.com/review/tropic-haze"
+      },
+      "flavors": {
+        "value": [
+          "tropical"
+        ],
+        "source": "https://beerandbrewing.com/review/tropic-haze"
+      }
+    },
+    "JJiS6D1L6kRuOo0g8Iq1": {
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://www.beermenus.com/beers/587041-gigantic-fractal-universe"
+      }
+    },
+    "fkIxkJIoFs7kJIkjtirW": {
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://fremontbrewing.com/sky-kraken"
+      }
+    },
+    "T464jxb5mc2rz9n6hZbz": {
+      "flavors": {
+        "value": [
+          "chocolate",
+          "citrus",
+          "spicy"
+        ],
+        "source": "https://beermenus.com/beers/378504-hopewell-run-it-back"
+      }
+    }
+  }
+}
