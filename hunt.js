@@ -5,6 +5,12 @@ import { FLAVORS, cleanFlavors } from './flavors.js';
 
 export const HUNT_FILE = 'data/hunt-list.json';
 export const LISTS = { flagship: 'Main list', specialty: 'Specialty' };
+export const EXTENDED_REASONS = { core: 'Core beer', new: 'New', top_rated: 'Top rated', style_gap: 'Different style', crowd_favorite: 'Crowd favorite' };
+export const EXTENDED_AVAILABILITY = { 'year-round': 'Year-round', seasonal: 'Seasonal', annual: 'Annual', limited: 'Limited' };
+export const EXTENDED_MAX = 10;        // picks per brewery
+export const EXTENDED_FAMILY_MAX = 3;  // picks per style family per brewery
+export const EXTENDED_MIN_SCORE = 3.6;
+export const EXTENDED_MIN_RATINGS = 500;
 const STATES = ['WA', 'OR', 'ID'];
 const FAMILY_ROLES = ['derek', 'drew'];
 
@@ -41,6 +47,58 @@ export function huntErrors(data) {
     for (const a of x.awards || []) if (!a || (a.medal != null && typeof a.medal !== 'string')) errors.push(`Beer "${x.id}" has an award that isn't readable.`);
     for (const t of x.flavor_tags || []) if (!FLAVORS.includes(t)) errors.push(`Beer "${x.id}" has flavor "${t}", which isn't in the word list.`);
   }
+  return errors.concat(extendedErrors(data, breweryIds, beerIds));
+}
+
+/**
+ * Extended picks (extended_beers + extended_ids): everything wrong with them, as readable lines.
+ * Both keys are optional, so a file without them is still good.
+ */
+export function extendedErrors(data, breweryIds, beerIds) {
+  if (data.extended_beers == null && data.extended_ids == null) return [];
+  const errors = [];
+  if (!Array.isArray(data.extended_beers) || !data.extended_ids || typeof data.extended_ids !== 'object' || Array.isArray(data.extended_ids)) {
+    return ['Extended picks need an extended_beers list and an extended_ids object.'];
+  }
+  const mainUrls = new Set(data.beers.map((b) => b.source_url).filter(Boolean));
+  const ext = new Map();
+  for (const x of data.extended_beers) {
+    if (!x?.id || typeof x.id !== 'string') { errors.push('An extended pick has no id.'); continue; }
+    if (ext.has(x.id)) errors.push(`Extended pick id "${x.id}" is used twice.`);
+    if (beerIds.has(x.id)) errors.push(`Extended pick "${x.id}" has the same id as a main-list beer.`);
+    ext.set(x.id, x);
+    if (blank(x.name)) errors.push(`Extended pick "${x.id}" has no name.`);
+    if (!breweryIds.has(x.brewery_id)) errors.push(`Extended pick "${x.id}" points to a missing brewery "${x.brewery_id}".`);
+    if (x.source_url && mainUrls.has(x.source_url)) errors.push(`Extended pick "${x.id}" is already a main-list beer (same Untappd page).`);
+    if (!Object.hasOwn(EXTENDED_REASONS, String(x.extended_reason))) errors.push(`Extended pick "${x.id}" has reason "${x.extended_reason}".`);
+    if (!blank(x.availability) && !Object.hasOwn(EXTENDED_AVAILABILITY, String(x.availability))) errors.push(`Extended pick "${x.id}" has availability "${x.availability}".`);
+    if (typeof x.untappd_score !== 'number' || x.untappd_score < EXTENDED_MIN_SCORE) errors.push(`Extended pick "${x.id}" is under the ${EXTENDED_MIN_SCORE} Untappd floor.`);
+    if (typeof x.untappd_count !== 'number' || x.untappd_count < EXTENDED_MIN_RATINGS) errors.push(`Extended pick "${x.id}" is under the ${EXTENDED_MIN_RATINGS}-ratings floor.`);
+    if (x.checkins_verified !== true && x.checkins_verified !== false) errors.push(`Extended pick "${x.id}" must say whether its check-ins were verified.`);
+    if (x.checkins_verified === true && !(typeof x.checkins_last_month === 'number' && x.checkins_last_month >= 3)) errors.push(`Extended pick "${x.id}" is marked verified but has fewer than 3 check-ins last month.`);
+    if (x.checkins_verified === false && !blank(x.checkins_last_month)) errors.push(`Extended pick "${x.id}" is unverified, so it can't carry a check-in count.`);
+  }
+  const used = new Set();
+  for (const [bid, ids] of Object.entries(data.extended_ids)) {
+    if (!breweryIds.has(bid)) { errors.push(`extended_ids has a missing brewery "${bid}".`); continue; }
+    if (!Array.isArray(ids)) { errors.push(`extended_ids for "${bid}" must be a list.`); continue; }
+    if (ids.length > EXTENDED_MAX) errors.push(`"${bid}" has ${ids.length} extended picks (the most is ${EXTENDED_MAX}).`);
+    const fams = {};
+    let last = 0;
+    for (const id of ids) {
+      const x = ext.get(id);
+      if (!x) { errors.push(`extended_ids for "${bid}" lists a missing pick "${id}".`); continue; }
+      if (used.has(id)) errors.push(`Extended pick "${id}" is listed twice.`);
+      used.add(id);
+      if (x.brewery_id !== bid) errors.push(`Extended pick "${id}" is listed under "${bid}" but belongs to "${x.brewery_id}".`);
+      if (!(typeof x.sampler_order === 'number' && x.sampler_order > last)) errors.push(`Extended pick "${id}" is out of sampler order.`);
+      last = typeof x.sampler_order === 'number' ? x.sampler_order : last;
+      const f = x.style_family || '(none)';
+      fams[f] = (fams[f] || 0) + 1;
+      if (fams[f] === EXTENDED_FAMILY_MAX + 1) errors.push(`"${bid}" has more than ${EXTENDED_FAMILY_MAX} extended picks in ${f}.`);
+    }
+  }
+  for (const id of ext.keys()) if (!used.has(id)) errors.push(`Extended pick "${id}" isn't listed in extended_ids.`);
   return errors;
 }
 
@@ -118,6 +176,29 @@ export function mapCaps(data, list, tried) {
   return byBrewery(data, list, '')
     .filter((g) => typeof g.brewery.lat === 'number' && typeof g.brewery.lng === 'number')
     .map((g) => ({ ...g, tried: g.beers.some((x) => tried.has(x.id)) }));
+}
+
+/**
+ * The extended picks ("More to try") for one brewery card, in sampler order (light to dark).
+ * They show under the Main list, and under Specialty only for a brewery with no Main list beer,
+ * so every brewery shows its picks exactly once.
+ */
+export function extendedFor(data, list, breweryId) {
+  const ids = data?.extended_ids?.[breweryId];
+  if (!Array.isArray(ids) || !ids.length) return [];
+  const hasMain = (data.beers || []).some((b) => b.brewery_id === breweryId && b.list === 'flagship');
+  if (list !== 'flagship' && !(list === 'specialty' && !hasMain)) return [];
+  const byId = new Map((data.extended_beers || []).map((x) => [x.id, x]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+}
+
+/** The small chips on an extended pick: why it's there, when you can get it, and a note when its activity wasn't checked. */
+export function extendedChips(x) {
+  const chips = [];
+  if (EXTENDED_REASONS[x?.extended_reason]) chips.push(EXTENDED_REASONS[x.extended_reason]);
+  if (EXTENDED_AVAILABILITY[x?.availability]) chips.push(EXTENDED_AVAILABILITY[x.availability]);
+  if (x && x.checkins_verified === false) chips.push('Not checked');
+  return chips;
 }
 
 /** "Seattle, WA". */
