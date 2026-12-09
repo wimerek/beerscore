@@ -467,3 +467,4 @@ button.sc-hop[aria-pressed="true"] { background: var(--derek); color: var(--card
 .controls .list-bar { flex-wrap: wrap; column-gap: 8px; }
 .controls .list-buttons { margin-left: auto; }
 .controls .list-buttons .text-btn { white-space: nowrap; }
+.fill-source { margin: -6px 0 12px; font-size: 12px; opacity: .75; }

@@ -8,6 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
+import { FILL_INS_FILE, applyFillIns, sourceLinksHtml } from './fillins.js';
 import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
@@ -83,7 +84,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v17';
+const APP_VERSION = 'v18';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -232,6 +233,9 @@ $('#beer-form').addEventListener('submit', async (ev) => {
 });
 
 // ---- Live data ----
+// Card 19: sourced values for blank fields. Optional: if the file can't load, beers just show what was entered.
+fetch(FILL_INS_FILE, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d) => { state.fillIns = d; renderBeers(); }).catch(() => {});
+
 store.watchBeers((beers) => {
   state.beers = beers;
   $('#status').textContent = beers.length ? '' : 'No beers yet. Add the first one above.';
@@ -858,7 +862,8 @@ function isMine(r) {
   return myRatingIds().has(r.id);
 }
 
-function beerDetail(beer, openForm) {
+function beerDetail(entered, openForm) {
+  const { beer, sources } = applyFillIns(entered, state.fillIns); // card 19: blanks only
   if (state.photoWatch?.beerId !== beer.id) {
     stopPhotos();
     const unsub = store.watchPhotos(beer.id,
@@ -884,7 +889,7 @@ function beerDetail(beer, openForm) {
   li.innerHTML = `
     <a href="#" class="back">${esc(state.backLabel || backLabel(''))}</a>
     <div class="title-row"><h2>${esc(beer.name)}</h2></div>
-    <p class="meta">${esc(meta)}</p>${flavorChipsHtml(beer)}
+    <p class="meta">${esc(meta)}</p>${flavorChipsHtml(beer)}${sourceLinksHtml(sources)}
     <div class="duo"></div>
     <div class="scores">
       <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
@@ -892,9 +897,10 @@ function beerDetail(beer, openForm) {
     </div>`;
   // Card 13: Derek or Drew can fix the name, brewery, style and ABV.
   if (state.member && state.editingBeer === beer.id) {
-    li.querySelector('.title-row').replaceWith(beerEditForm(beer));
+    li.querySelector('.title-row').replaceWith(beerEditForm(entered));
     li.querySelector('.meta').remove();
     li.querySelector('.flavor-chips')?.remove();
+    li.querySelector('.fill-source')?.remove();
   } else if (state.member) {
     const edit = button('edit', 'text-link beer-edit-link', () => { state.editingBeer = beer.id; renderBeers(); document.querySelector('.beer-edit [name=name]')?.focus(); });
     edit.setAttribute('aria-label', 'Edit beer details');
