@@ -4040,10 +4040,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 6,
-      "sampler_srm": 31.0,
-      "sampler_basis": "style",
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "pfriem-japanese-lager",
@@ -4062,7 +4064,7 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 1,
+      "sampler_order": 3,
       "sampler_srm": 3.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -4085,7 +4087,7 @@
       "last_checkin": "2026-11-27",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
+      "sampler_order": 1,
       "sampler_srm": 3.5,
       "sampler_basis": "family",
       "last_checked": "2026-12-09",
@@ -4110,7 +4112,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
+      "sampler_order": 2,
       "sampler_srm": 3.5,
       "sampler_basis": "family",
       "last_checked": "2026-12-09",
@@ -4159,10 +4161,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 5,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "pfriem-west-coast-ipa",
@@ -4253,10 +4257,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 9,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "pfriem-bourbon-barrel-aged-imperial-stout",
@@ -4373,11 +4379,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "block-15-story-of-the-ghost",
@@ -4396,11 +4404,13 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 6,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "block-15-joy",
@@ -4419,7 +4429,7 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 6,
+      "sampler_order": 4,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -4489,10 +4499,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 9,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "block-15-the-prophecies",
@@ -4681,10 +4693,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 4,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "great-notion-juice-invader",
@@ -4704,10 +4718,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 5,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "great-notion-oggy",
@@ -4727,10 +4743,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 6,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "great-notion-peanut-brother",
@@ -4750,10 +4768,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 7,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "great-notion-blueberry-pancakes",
@@ -4773,10 +4793,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 8,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "georgetown-tavern-beer",
@@ -4796,10 +4818,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 2.75,
-      "sampler_basis": "style",
+      "sampler_srm": 3.5,
+      "sampler_basis": "style:pale-lager",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "georgetown-gusto-crema-coffee-ale",
@@ -4887,11 +4911,13 @@
       "last_checkin": "2026-11-29",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_order": 6,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "georgetown-9lb-porter",
@@ -4910,7 +4936,7 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 6,
+      "sampler_order": 5,
       "sampler_srm": 30.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -4980,10 +5006,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fort-george-crysknife",
@@ -5003,10 +5031,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 4,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fort-george-3-way-ipa-west-coast",
@@ -5071,11 +5101,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_order": 8,
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fort-george-from-astoria-with-love",
@@ -5094,7 +5126,7 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 8,
+      "sampler_order": 9,
       "sampler_srm": 35.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5117,11 +5149,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 9,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 7,
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fort-george-spruce-budd",
@@ -5166,11 +5200,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 3,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fremont-head-full-of-fresh-hops",
@@ -5189,11 +5225,13 @@
       "last_checkin": "2026-12-05",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fremont-summer-ale",
@@ -5212,7 +5250,7 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
+      "sampler_order": 1,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5235,7 +5273,7 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
+      "sampler_order": 2,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5281,11 +5319,13 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 6,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_order": 8,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fremont-brew-8000",
@@ -5304,11 +5344,13 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_order": 9,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fremont-brew-7000",
@@ -5327,11 +5369,13 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 8,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_order": 10,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "fremont-brew-9000",
@@ -5350,7 +5394,7 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 9,
+      "sampler_order": 6,
       "sampler_srm": 13.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5373,11 +5417,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 10,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 7,
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "boneyard-gooze-cruze",
@@ -5536,11 +5582,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_order": 9,
+      "sampler_srm": 32.5,
+      "sampler_basis": "style:black-ipa",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "boneyard-diablo-rojo",
@@ -5559,7 +5607,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 8,
+      "sampler_order": 7,
       "sampler_srm": 13.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5582,11 +5630,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 9,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_order": 8,
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "boneyard-femme-fatale",
@@ -5632,10 +5682,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ninkasi-prismatic",
@@ -5700,11 +5752,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 4,
-      "sampler_srm": 13.5,
-      "sampler_basis": "style",
+      "sampler_order": 7,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ninkasi-oatis",
@@ -5723,7 +5777,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
+      "sampler_order": 4,
       "sampler_srm": 31.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5746,11 +5800,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 6,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ninkasi-ground-control",
@@ -5769,11 +5825,13 @@
       "last_checkin": "2026-12-02",
       "checkins_verified": true,
       "series_entries": 2,
-      "sampler_order": 7,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 6,
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "crux-tangy-boomerang",
@@ -5932,11 +5990,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_order": 10,
+      "sampler_srm": 35.0,
+      "sampler_basis": "family:Barrel-aged",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "crux-pct-porter",
@@ -5955,7 +6015,7 @@
       "last_checkin": "2026-12-04",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 8,
+      "sampler_order": 7,
       "sampler_srm": 30.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -5978,7 +6038,7 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 9,
+      "sampler_order": 8,
       "sampler_srm": 31.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -6001,11 +6061,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 2,
-      "sampler_order": 10,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 9,
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "chuckanut-japanese-style-lager",
@@ -6047,11 +6109,13 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
-      "sampler_srm": 3.5,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 12.0,
+      "sampler_basis": "style:vienna-lager",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "chuckanut-bohemian-pilsner",
@@ -6070,7 +6134,7 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
+      "sampler_order": 2,
       "sampler_srm": 4.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -6093,7 +6157,7 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
+      "sampler_order": 3,
       "sampler_srm": 4.25,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -6116,12 +6180,13 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_order": 7,
+      "sampler_srm": null,
+      "sampler_basis": "unknown",
       "last_checked": "2026-12-09",
       "inferred": [
-        "style_family"
+        "style_family",
+        "sampler_srm"
       ]
     },
     {
@@ -6141,7 +6206,7 @@
       "last_checkin": "2026-12-03",
       "checkins_verified": true,
       "series_entries": 2,
-      "sampler_order": 6,
+      "sampler_order": 5,
       "sampler_srm": 12.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -6164,9 +6229,9 @@
       "last_checkin": "2026-12-05",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": null,
-      "sampler_basis": "unknown",
+      "sampler_order": 6,
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
       "inferred": [
         "sampler_srm",
@@ -6214,10 +6279,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "mother-earth-fresh-as-it-gets",
@@ -6259,11 +6326,13 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
-      "sampler_srm": 31.0,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "mother-earth-sin-tax",
@@ -6282,11 +6351,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "mother-earth-quit-stalin",
@@ -6420,11 +6491,13 @@
       "last_checkin": null,
       "checkins_verified": false,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 31.0,
-      "sampler_basis": "style",
+      "sampler_order": 7,
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "pelican-bad-santa",
@@ -6466,11 +6539,13 @@
       "last_checkin": "2026-12-04",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 7,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "pelican-raspberried-at-sea-vol-ii",
@@ -6538,11 +6613,13 @@
       "last_checkin": "2026-12-04",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
-      "sampler_srm": 31.0,
-      "sampler_basis": "style",
+      "sampler_order": 3,
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "iron-horse-mocha-death",
@@ -6561,7 +6638,7 @@
       "last_checkin": "2026-12-05",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
+      "sampler_order": 2,
       "sampler_srm": 31.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -6585,10 +6662,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "reubens-pnw-crush",
@@ -6608,10 +6687,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "reubens-double-crush",
@@ -6631,10 +6712,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "reubens-summer-ipa",
@@ -6840,10 +6923,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "no-li-cascade-fog",
@@ -6863,10 +6948,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "no-li-pistachio-ipa",
@@ -6909,10 +6996,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 4,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_srm": 31.0,
+      "sampler_basis": "style:stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ecliptic-flamingo-planet-guava-blonde-ale",
@@ -6955,10 +7044,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ecliptic-cosmos-coconut-and-vanilla-hazy-ipa",
@@ -6978,10 +7069,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "ecliptic-filament-winter-ipa",
@@ -7120,10 +7213,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "black-raven-samish-haze",
@@ -7142,11 +7237,13 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "black-raven-kitty-kat-blues",
@@ -7165,7 +7262,7 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
+      "sampler_order": 3,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -7258,8 +7355,8 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 8,
-      "sampler_srm": 12.5,
-      "sampler_basis": "family",
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
       "inferred": [
         "sampler_srm"
@@ -7309,10 +7406,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "silver-city-range-west",
@@ -7401,8 +7500,8 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 5,
-      "sampler_srm": 12.5,
-      "sampler_basis": "family",
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
       "inferred": [
         "sampler_srm"
@@ -7426,8 +7525,8 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 6,
-      "sampler_srm": 12.5,
-      "sampler_basis": "family",
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
       "inferred": [
         "sampler_srm"
@@ -7496,11 +7595,13 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 1,
-      "sampler_srm": 2.75,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "icicle-little-giant-hazy-pale-ale",
@@ -7519,11 +7620,13 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 1,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "icicle-fortress-imperial-hazy-ipa",
@@ -7542,11 +7645,13 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 2,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "icicle-dragontail-ipa",
@@ -7565,7 +7670,7 @@
       "last_checkin": "2026-12-07",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
+      "sampler_order": 3,
       "sampler_srm": 10.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -7588,7 +7693,7 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
+      "sampler_order": 4,
       "sampler_srm": 12.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -7635,10 +7740,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 7,
-      "sampler_srm": 31.0,
-      "sampler_basis": "style",
+      "sampler_srm": 35.0,
+      "sampler_basis": "style:sweet-stout",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "kulshan-into-the-haze",
@@ -7658,10 +7765,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "kulshan-sunnyland-ipa",
@@ -7750,10 +7859,12 @@
       "checkins_verified": true,
       "series_entries": 3,
       "sampler_order": 5,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "stoup-cervecita-mexican-lager",
@@ -7795,11 +7906,13 @@
       "last_checkin": "2026-12-09",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 3,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "stoup-space-garden",
@@ -7818,11 +7931,13 @@
       "last_checkin": "2026-12-08",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "stoup-mosaic-pale-ale",
@@ -7841,7 +7956,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
+      "sampler_order": 2,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -7934,10 +8049,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 8,
-      "sampler_srm": 35.0,
-      "sampler_basis": "style",
+      "sampler_srm": 31.0,
+      "sampler_basis": "family:Dark",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "buoy-dunkel",
@@ -7956,11 +8073,13 @@
       "last_checkin": "2026-12-04",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 1,
-      "sampler_srm": 3.5,
-      "sampler_basis": "style",
+      "sampler_order": 3,
+      "sampler_srm": 22.5,
+      "sampler_basis": "style:dark-lager",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "buoy-throwback-ipa",
@@ -7979,7 +8098,7 @@
       "last_checkin": "2026-12-02",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
+      "sampler_order": 1,
       "sampler_srm": 10.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8002,7 +8121,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
+      "sampler_order": 2,
       "sampler_srm": 10.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8026,10 +8145,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "sockeye-lil-cutie",
@@ -8140,11 +8261,13 @@
       "last_checkin": "2026-12-05",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 1,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 2,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "boise-brewing-syringa-pale-ale",
@@ -8163,7 +8286,7 @@
       "last_checkin": "2026-11-26",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
+      "sampler_order": 1,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8187,10 +8310,12 @@
       "checkins_verified": true,
       "series_entries": 1,
       "sampler_order": 3,
-      "sampler_srm": 10.0,
-      "sampler_basis": "style",
+      "sampler_srm": 13.5,
+      "sampler_basis": "style:amber-ale",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "boise-brewing-snowboarder-porter",
@@ -8349,7 +8474,7 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 1,
+      "sampler_order": 2,
       "sampler_srm": 4.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8372,7 +8497,7 @@
       "last_checkin": "2026-11-21",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 2,
+      "sampler_order": 1,
       "sampler_srm": 4.0,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8492,10 +8617,12 @@
       "checkins_verified": false,
       "series_entries": 1,
       "sampler_order": 4,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "holy-mountain-demonteller",
@@ -8907,11 +9034,13 @@
       "last_checkin": "2026-12-01",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 3,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 4,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "trap-door-thank-you",
@@ -8930,11 +9059,13 @@
       "last_checkin": "2026-12-06",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 4,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 5,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "trap-door-juiced-up",
@@ -8953,11 +9084,13 @@
       "last_checkin": "2026-12-03",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 5,
-      "sampler_srm": 5.0,
-      "sampler_basis": "style",
+      "sampler_order": 6,
+      "sampler_srm": 7.5,
+      "sampler_basis": "style:hazy-ipa (tied with american-pale-ale)",
       "last_checked": "2026-12-09",
-      "inferred": []
+      "inferred": [
+        "sampler_srm"
+      ]
     },
     {
       "id": "trap-door-day-beer-west-coast-pale",
@@ -8976,7 +9109,7 @@
       "last_checkin": "2026-12-04",
       "checkins_verified": true,
       "series_entries": 1,
-      "sampler_order": 6,
+      "sampler_order": 3,
       "sampler_srm": 7.5,
       "sampler_basis": "style",
       "last_checked": "2026-12-09",
@@ -8993,9 +9126,9 @@
       "breakside-salted-caramel-stout"
     ],
     "pfriem": [
-      "pfriem-japanese-lager",
       "pfriem-frambozen",
       "pfriem-p-che",
+      "pfriem-japanese-lager",
       "pfriem-belgian-style-blonde-ale",
       "pfriem-hazy-ipa",
       "pfriem-west-coast-ipa",
@@ -9008,9 +9141,9 @@
       "block-15-framboise-white",
       "block-15-snozzberry",
       "block-15-framboise-black",
+      "block-15-joy",
       "block-15-fresh-pow",
       "block-15-story-of-the-ghost",
-      "block-15-joy",
       "block-15-flicker",
       "block-15-hypnosis",
       "block-15-figgy-pudding",
@@ -9036,8 +9169,8 @@
       "georgetown-gusto-crema-coffee-ale",
       "georgetown-mannys-pale-ale",
       "georgetown-juniorzafa",
-      "georgetown-barrel-aged-18lb",
-      "georgetown-9lb-porter"
+      "georgetown-9lb-porter",
+      "georgetown-barrel-aged-18lb"
     ],
     "fort-george": [
       "fort-george-cathedral-tree",
@@ -9046,22 +9179,22 @@
       "fort-george-crysknife",
       "fort-george-3-way-ipa-west-coast",
       "fort-george-electric-surfboard",
+      "fort-george-1-000-years-of-silence",
       "fort-george-full-pastry-send",
       "fort-george-from-astoria-with-love",
-      "fort-george-1-000-years-of-silence",
       "fort-george-spruce-budd"
     ],
     "fremont": [
-      "fremont-head-full-of-dynomite",
-      "fremont-head-full-of-fresh-hops",
       "fremont-summer-ale",
       "fremont-field-to-ferment-fresh-hop-pale",
+      "fremont-head-full-of-dynomite",
+      "fremont-head-full-of-fresh-hops",
       "fremont-interurban-ipa",
+      "fremont-brew-9000",
+      "fremont-winter-ale",
       "fremont-remainders-barrel-aged-cuvee",
       "fremont-brew-8000",
-      "fremont-brew-7000",
-      "fremont-brew-9000",
-      "fremont-winter-ale"
+      "fremont-brew-7000"
     ],
     "boneyard": [
       "boneyard-gooze-cruze",
@@ -9070,19 +9203,19 @@
       "boneyard-bone-a-fide",
       "boneyard-skunkape",
       "boneyard-mystery-science-brew-1000",
-      "boneyard-armored-fist",
       "boneyard-diablo-rojo",
       "boneyard-brewers-crack",
+      "boneyard-armored-fist",
       "boneyard-femme-fatale"
     ],
     "ninkasi": [
       "ninkasi-eclipsosaurus",
       "ninkasi-prismatic",
       "ninkasi-dawn-of-the-red",
-      "ninkasi-n10-anniversary",
       "ninkasi-oatis",
       "ninkasi-sleighr",
-      "ninkasi-ground-control"
+      "ninkasi-ground-control",
+      "ninkasi-n10-anniversary"
     ],
     "crux": [
       "crux-tangy-boomerang",
@@ -9091,26 +9224,26 @@
       "crux-crux-farmhouse",
       "crux-gimme-mo",
       "crux-cast-out",
-      "crux-ribbon-of-darkness-banished-2021",
       "crux-pct-porter",
       "crux-crux-stout",
-      "crux-lost-love-banished-2023"
+      "crux-lost-love-banished-2023",
+      "crux-ribbon-of-darkness-banished-2021"
     ],
     "chuckanut": [
       "chuckanut-japanese-style-lager",
-      "chuckanut-vienna-lager",
       "chuckanut-bohemian-pilsner",
       "chuckanut-k-lsch",
-      "chuckanut-rye-lager",
+      "chuckanut-vienna-lager",
       "chuckanut-fest-bier",
-      "chuckanut-alt"
+      "chuckanut-alt",
+      "chuckanut-rye-lager"
     ],
     "mother-earth": [
       "mother-earth-cali-screamin",
       "mother-earth-heavy-cloud",
       "mother-earth-fresh-as-it-gets",
-      "mother-earth-milk-truck",
       "mother-earth-sin-tax",
+      "mother-earth-milk-truck",
       "mother-earth-quit-stalin"
     ],
     "pelican": [
@@ -9118,15 +9251,15 @@
       "pelican-head-out",
       "pelican-bronze-god",
       "pelican-stormwatchers-winterfest",
-      "pelican-the-brewed-abides",
-      "pelican-bad-santa",
       "pelican-father-of-all-tsunamis",
+      "pelican-bad-santa",
+      "pelican-the-brewed-abides",
       "pelican-raspberried-at-sea-vol-ii"
     ],
     "iron-horse": [
       "iron-horse-high-five-hefe",
-      "iron-horse-cozy-sweater",
-      "iron-horse-mocha-death"
+      "iron-horse-mocha-death",
+      "iron-horse-cozy-sweater"
     ],
     "reubens": [
       "reubens-crushable",
@@ -9161,8 +9294,8 @@
     "black-raven": [
       "black-raven-corvus-frambicus",
       "black-raven-perplexor-hazy-pale-ale",
-      "black-raven-samish-haze",
       "black-raven-kitty-kat-blues",
+      "black-raven-samish-haze",
       "black-raven-mens-room-ipa",
       "black-raven-squawker",
       "black-raven-flocktoberfest",
@@ -9181,11 +9314,11 @@
       "silver-city-mysterious-familiar-dessert-stout"
     ],
     "icicle": [
-      "icicle-dirtyface-amber-lager",
       "icicle-little-giant-hazy-pale-ale",
       "icicle-fortress-imperial-hazy-ipa",
       "icicle-dragontail-ipa",
       "icicle-leavenworth-festbier",
+      "icicle-dirtyface-amber-lager",
       "icicle-priebe-porter",
       "icicle-dark-persuasion"
     ],
@@ -9198,18 +9331,18 @@
     ],
     "stoup": [
       "stoup-cervecita-mexican-lager",
+      "stoup-mosaic-pale-ale",
       "stoup-sandals-and-flannels",
       "stoup-space-garden",
-      "stoup-mosaic-pale-ale",
       "stoup-sir-dank-a-lot-ipa",
       "stoup-northwest-red",
       "stoup-export-stout",
       "stoup-powder-tracks"
     ],
     "buoy": [
-      "buoy-dunkel",
       "buoy-throwback-ipa",
-      "buoy-strong-gale"
+      "buoy-strong-gale",
+      "buoy-dunkel"
     ],
     "sockeye": [
       "sockeye-horsethief-hazy-ipa",
@@ -9219,8 +9352,8 @@
       "sockeye-angels-perch-amber"
     ],
     "boise-brewing": [
-      "boise-brewing-better-hazy-than-never",
       "boise-brewing-syringa-pale-ale",
+      "boise-brewing-better-hazy-than-never",
       "boise-brewing-jagged-shard",
       "boise-brewing-snowboarder-porter",
       "boise-brewing-black-cliffs"
@@ -9232,8 +9365,8 @@
       "payette-12-gauge-barrel-aged-imperial-stout"
     ],
     "grand-teton": [
-      "grand-teton-huckleberry-madness-wheat-ale",
       "grand-teton-fest-bier-vienna-style-lager",
+      "grand-teton-huckleberry-madness-wheat-ale",
       "grand-teton-national-park-series-parks-citra-ipa"
     ],
     "holy-mountain": [
@@ -9263,10 +9396,10 @@
     "trap-door": [
       "trap-door-saint-pablo",
       "trap-door-pilzner",
+      "trap-door-day-beer-west-coast-pale",
       "trap-door-tang",
       "trap-door-thank-you",
-      "trap-door-juiced-up",
-      "trap-door-day-beer-west-coast-pale"
+      "trap-door-juiced-up"
     ]
   }
 }

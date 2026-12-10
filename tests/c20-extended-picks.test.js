@@ -132,3 +132,31 @@ describe('Card 20 AC4: small', () => {
     expect(app).toContain('<span class="tag">${esc(c)}</span>');
   });
 });
+
+describe('Card 20: light-to-dark sampler order', () => {
+  const byId = new Map(data.extended_beers.map((x) => [x.id, x]));
+  const names = (bid) => (data.extended_ids[bid] || []).map((id) => byId.get(id).name);
+
+  test("Fremont: Summer Ale comes before its IPAs", () => {
+    const list = names('fremont');
+    const summer = list.indexOf('Summer Ale');
+    expect(summer).toBeGreaterThanOrEqual(0);
+    for (const ipa of ['Head Full of Dynomite', 'Head Full of Fresh Hops', 'Interurban IPA']) {
+      expect(list.indexOf(ipa), ipa).toBeGreaterThan(summer);
+    }
+  });
+
+  test('every brewery: extended_ids never goes from darker to lighter, and unknown colors are last', () => {
+    for (const [bid, ids] of Object.entries(data.extended_ids)) {
+      let prev = null;
+      let unknownSeen = false;
+      for (const id of ids) {
+        const srm = byId.get(id).sampler_srm;
+        if (srm == null) { unknownSeen = true; continue; }
+        expect(unknownSeen, `${bid}: ${id} has a color but comes after a pick with unknown color`).toBe(false);
+        if (prev != null) expect(srm, `${bid}: ${id} (${srm}) is lighter than the pick before it (${prev})`).toBeGreaterThanOrEqual(prev);
+        prev = srm;
+      }
+    }
+  });
+});
