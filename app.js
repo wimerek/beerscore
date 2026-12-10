@@ -9,7 +9,7 @@ import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { FILL_INS_FILE, applyFillIns, sourceLinksHtml } from './fillins.js';
-import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
+import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, extendedChips, extendedFor, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
@@ -1717,6 +1717,19 @@ function huntPopup(c, tried) {
   return wrap;
 }
 
+// Extended picks: a divider, then more beers to try at the brewery, light to dark. They are not on the list,
+// so each one links out to its Untappd page instead of a beer page.
+function moreToTryHtml(picks) {
+  if (!picks.length) return '';
+  const row = (x) => {
+    const href = typeof x.source_url === 'string' && /^https:\/\//.test(x.source_url) ? x.source_url : null;
+    const body = `<span class="hunt-text"><strong>${esc(x.name)}</strong><span class="muted">${esc(huntMeta(x))}</span>`
+      + `<span class="hunt-chips">${extendedChips(x).map((c) => `<span class="tag">${esc(c)}</span>`).join('')}</span></span>`;
+    return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${body}</a>` : `<span class="hunt-more-row">${body}</span>`}</li>`;
+  };
+  return `<div class="hunt-more"><p class="hunt-more-head">More to try <span class="muted">· light to dark</span></p><ul>${picks.map(row).join('')}</ul></div>`;
+}
+
 // AC3: the list, by brewery (List A) or by beer (List C).
 function renderHuntList(tried) {
   $('#hunt-by-brewery').setAttribute('aria-pressed', String(state.huntOrder === 'brewery'));
@@ -1740,6 +1753,7 @@ function renderHuntList(tried) {
         <div class="hunt-brewery-head">${capHtml(brewery, beers.some((x) => tried.has(x.id)), 38)}
           <div><h3>${esc(brewery.name)}</h3><span class="muted">${esc(placeOf(brewery))}</span></div></div>
         <ul>${beers.map((x) => `<li><a href="${huntBeerHref(x)}"><span class="hunt-text"><strong>${esc(x.name)}</strong><span class="muted">${esc(huntMeta(x))}</span></span>${tried.has(x.id) ? hadIt() : ''}</a></li>`).join('')}</ul>
+        ${moreToTryHtml(extendedFor(hunt.data, state.huntList, brewery.id))}
       </section>`).join('');
   }
   if (!rows.length) box.innerHTML = `<p class="muted">${state.huntQuery ? 'Nothing on this list matches.' : 'This list is empty.'}</p>`;
