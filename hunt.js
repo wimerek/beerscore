@@ -122,13 +122,59 @@ export function initials(name) {
   return letters.toUpperCase() || '?';
 }
 
-/** The Beerscore beer that stands for a Hunt List beer: same huntId, or else the same name and brewery. */
-export function matchBeer(beers, huntBeer, brewery) {
+// Card 20: name first, brewery second. Words that hand-typed names often drop or add.
+const NAME_FILLER = new Set(['ipa', 'india', 'pale', 'ale']);
+const BREWERY_FILLER = new Set(['brewing', 'brewery', 'brewers', 'brewer', 'company', 'co', 'beer', 'brews', 'the']);
+const stripWords = (name, filler) => breweryKey(name).split('-').filter((w) => w && !filler.has(w)).join('-');
+const nameCore = (name) => stripWords(name, NAME_FILLER);
+const breweryCore = (name) => stripWords(name, BREWERY_FILLER);
+const sameBrewery = (a, b) => {
+  const x = breweryCore(a);
+  const y = breweryCore(b);
+  return !!x && !!y && (x === y || x.startsWith(`${y}-`) || y.startsWith(`${x}-`));
+};
+
+/**
+ * The Hunt List beer a Beerscore beer stands for, or null. In order: its huntId; the same name and brewery;
+ * the same name with a brewery that is spelled loosely alike; the same name alone, but only when exactly one
+ * Hunt List beer has that name (so "IPA" or "Pilsner" never link by name alone). "Same name" ignores IPA / India Pale Ale / Ale.
+ */
+export function huntMatchFor(beer, data) {
+  const list = data?.beers || [];
+  if (beer?.huntId) { const hit = list.find((x) => x.id === beer.huntId); if (hit) return hit; }
+  const full = breweryKey(beer?.name);
+  const core = nameCore(beer?.name);
+  if (!full) return null;
+  const brews = breweryMap(data);
+  const nameOf = (x) => brews.get(x.brewery_id)?.name;
+  const exact = list.find((x) => breweryKey(x.name) === full && breweryKey(nameOf(x)) === breweryKey(beer.brewery));
+  if (exact) return exact;
+  if (!core) return null;
+  const sameName = list.filter((x) => nameCore(x.name) === core);
+  const withBrewery = sameName.filter((x) => sameBrewery(nameOf(x), beer.brewery));
+  if (withBrewery.length === 1) return withBrewery[0];
+  if (sameName.length === 1 && !withBrewery.length) return sameName[0];
+  return null;
+}
+
+/** The Beerscore beer that stands for a Hunt List beer (see huntMatchFor). Pass `data` for the looser matching. */
+export function matchBeer(beers, huntBeer, brewery, data) {
   const byId = (beers || []).find((b) => b.huntId === huntBeer.id);
   if (byId) return byId;
+  if (data) return (beers || []).find((b) => !b.huntId && huntMatchFor(b, data)?.id === huntBeer.id) || null;
   const name = breweryKey(huntBeer.name);
   const brew = breweryKey(brewery?.name);
   return (beers || []).find((b) => breweryKey(b.name) === name && breweryKey(b.brewery) === brew) || null;
+}
+
+/** Card 20: a beer with its blank style, ABV, IBU and flavors filled from its Hunt List beer. Entered values always win. */
+export function applyHuntFill(beer, data) {
+  const x = huntMatchFor(beer, data);
+  if (!x) return beer;
+  const fill = beerFromHunt(x, null);
+  const out = { ...beer };
+  for (const f of ['style', 'abv', 'ibu', 'flavors']) if (blank(beer[f]) && !blank(fill[f])) out[f] = fill[f];
+  return out;
 }
 
 /**
@@ -140,7 +186,7 @@ export function triedIds(data, beers, ratings) {
   const brews = breweryMap(data);
   const tried = new Set();
   for (const x of data?.beers || []) {
-    const match = matchBeer(beers, x, brews.get(x.brewery_id));
+    const match = matchBeer(beers, x, brews.get(x.brewery_id), data);
     if (match && rated.has(match.id)) tried.add(x.id);
   }
   return tried;
