@@ -282,7 +282,7 @@ describe('Card 16 AC6: checking it off', () => {
     expect(saved).toMatchObject({ name: x.name, brewery: brewery.name, style: x.style, ibu: x.ibu, huntId: x.id });
     expect([...saved.flavors].sort()).toEqual(x.flavor_tags.filter((t) => FLAVORS.includes(t)).sort());
     expect(Number(saved.abv)).toBe(Number(x.abv));
-    expect(app).toMatch(/function rateFromHunt[\s\S]*?matchBeer\(state\.beers, x, brewery\)[\s\S]*?store\.addBeer\(beerFromHunt\(x, brewery\)/);
+    expect(app).toMatch(/function rateFromHunt[\s\S]*?matchBeer\(state\.beers, x, brewery, hunt\?\.data\)[\s\S]*?store\.addBeer\(beerFromHunt\(x, brewery\)/);
   });
 
   test('every beer on the list can be added as-is', () => {

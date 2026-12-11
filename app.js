@@ -9,8 +9,8 @@ import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
 import { FILL_INS_FILE, applyFillIns, sourceLinksHtml } from './fillins.js';
-import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, extendedChips, extendedFor, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, matchBeer, placeOf, triedIds } from './hunt.js';
-import { CHIPS, SORTS, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
+import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, extendedChips, extendedFor, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, applyHuntFill, matchBeer, placeOf, triedIds } from './hunt.js';
+import { CHIPS, SORTS, WHO, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
 import { NOT_SOURCED, PAPER, STYLES_FILE, srmHex, styleCard, stylesErrors, stylesRoute, wheelSlices } from './styles.js';
 import { makeThumb, shrinkPhoto, thumbPlan } from './photos.js';
 import { allPinsView, breweryKey, lookupBrewery, mapView, searchPlace } from './geo.js';
@@ -84,7 +84,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -620,8 +620,8 @@ function renderBeers() {
     stopPhotos();
     renderControls();
     const shown = sortBeers(
-      filterBeers(state.beers, state.ratings, { query: state.query, chip: state.chip }, ratedByMe),
-      state.ratings, state.sort);
+      filterBeers(state.beers, state.ratings, { query: state.query, chip: state.chip, who: state.who }, ratedByMe),
+      state.ratings, state.sort, state.who);
     list.replaceChildren(...shown.map(beerRow));
     $('#count').textContent = countLabel(shown.length);
     if (state.beers.length && !shown.length) $('#status').textContent = 'No beers match.';
@@ -641,11 +641,11 @@ const CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" str
 const FILTER_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>';
 function setPref(key, value) {
   state[key] = value;
-  savePrefs(safeStorage(), { sort: state.sort, chip: state.chip });
+  savePrefs(safeStorage(), { sort: state.sort, chip: state.chip, who: state.who });
   // Re-rendering replaces the pills; keep keyboard focus on the one just picked.
   const inSheet = !$('#sheet').hidden;
   renderBeers();
-  if (inSheet) $(`#${key === 'sort' ? 'sorts' : 'chips'} .pill.on`)?.focus();
+  if (inSheet) $(`#${{ sort: 'sorts', chip: 'chips', who: 'whos' }[key]} .pill.on`)?.focus();
 }
 function renderControls() {
   const pills = (container, options, current, key) => {
@@ -657,14 +657,23 @@ function renderControls() {
   };
   pills($('#sorts'), SORTS, state.sort, 'sort');
   pills($('#chips'), CHIPS, state.chip, 'chip');
+  pills($('#whos'), WHO, state.who, 'who');
   $('#sort-btn').innerHTML = `Sort: ${esc(SORTS[state.sort] || SORTS.score)} ${CHEVRON}`;
-  const filtered = state.chip && state.chip !== 'all';
-  $('#filter-btn').innerHTML = `${FILTER_ICON}Filter${filtered ? ' (1)' : ''}`;
+  const chipOn = state.chip && state.chip !== 'all';
+  const whoOn = state.who && state.who !== 'all';
+  const filtered = chipOn || whoOn;
+  $('#filter-btn').innerHTML = `${FILTER_ICON}Filter${filtered ? ` (${(chipOn ? 1 : 0) + (whoOn ? 1 : 0)})` : ''}`;
   const active = $('#active-filter');
   active.replaceChildren();
-  if (filtered) {
+  const X = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="img" aria-label="Clear filter"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+  if (chipOn) {
     const chip = button(CHIPS[state.chip], 'chip', () => setPref('chip', 'all'));
-    chip.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="img" aria-label="Clear filter"><path d="M6 6l12 12M18 6L6 18"></path></svg>');
+    chip.insertAdjacentHTML('beforeend', X);
+    active.append(chip);
+  }
+  if (whoOn) {
+    const chip = button(`${WHO[state.who]} ratings`, 'chip', () => setPref('who', 'all'));
+    chip.insertAdjacentHTML('beforeend', X);
     active.append(chip);
   }
 }
@@ -863,7 +872,7 @@ function isMine(r) {
 }
 
 function beerDetail(entered, openForm) {
-  const { beer, sources } = applyFillIns(entered, state.fillIns); // card 19: blanks only
+  const { beer, sources } = applyFillIns(hunt?.data ? applyHuntFill(entered, hunt.data) : entered, state.fillIns); // cards 19 and 20: blanks only
   if (state.photoWatch?.beerId !== beer.id) {
     stopPhotos();
     const unsub = store.watchPhotos(beer.id,
@@ -1545,11 +1554,12 @@ function loadHunt() {
         hunt = { data };
       })
       .catch((e) => { console.warn("Couldn't load the Hunt List:", e?.message || e); hunt = { error: true }; huntLoading = null; })
-      .finally(() => { if (pageFor(location.hash) === 'hunt') renderBeers(); });
+      .finally(() => { renderBeers(); });
   }
   return huntLoading;
 }
 Object.assign(state, loadHuntPrefs(safeStorage()));
+loadHunt(); // card 20: beer pages use it to fill blanks, so load it up front
 state.huntQuery = '';
 
 function renderHunt() {
@@ -1797,7 +1807,7 @@ function renderHuntBeer(id, tried) {
 async function rateFromHunt(x, brewery, btn) {
   btn.disabled = true;
   try {
-    let id = matchBeer(state.beers, x, brewery)?.id;
+    let id = matchBeer(state.beers, x, brewery, hunt?.data)?.id;
     if (!id) id = await store.addBeer(beerFromHunt(x, brewery), currentName() || 'Guest');
     // Save the brewery's location from the list if Beerscore doesn't have one yet (no lookup needed).
     const key = breweryKey(brewery?.name || '');

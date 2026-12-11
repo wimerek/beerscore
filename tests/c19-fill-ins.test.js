@@ -76,7 +76,7 @@ describe('AC5: no rules change, new files cached, App v18', () => {
   test('rules do not mention fill-ins', () => { expect(rules).not.toMatch(/fill/i); });
   test('service worker and version', () => {
     expect(sw).toContain("'./fillins.js', './data/beer-fill-ins.json'");
-    expect(sw).toContain("const CACHE = 'beerscore-v18'");
-    expect(app).toContain("const APP_VERSION = 'v18'");
+    expect(sw).toContain("const CACHE = 'beerscore-v19'");
+    expect(app).toContain("const APP_VERSION = 'v19'");
   });
 });
