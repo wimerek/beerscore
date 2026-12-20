@@ -67,11 +67,11 @@ describe('AC4: kept clean', () => {
   });
 });
 
-describe('AC5: no rules change, new files cached, App v20', () => {
+describe('AC5: no rules change, new files cached, App v21', () => {
   test('rules untouched, files cached, version bumped', () => {
     expect(rules).not.toMatch(/locations/i);
     expect(sw).toContain("'./locations.js', './data/brewery-locations.json'");
-    expect(sw).toContain("const CACHE = 'beerscore-v20'");
-    expect(app).toContain("const APP_VERSION = 'v20'");
+    expect(sw).toContain("const CACHE = 'beerscore-v21'");
+    expect(app).toContain("const APP_VERSION = 'v21'");
   });
 });
