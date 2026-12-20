@@ -1,0 +1,8 @@
+{
+  "breweries": {
+    "fremont-brewing": { "lat": 47.6490437, "lng": -122.3444555, "place": "Fremont, Seattle, Washington", "address": "1050 N 34th St, Seattle, WA 98103", "source": "https://fremontbrewing.com/fremont-urban-beer-garden", "precision": "point" },
+    "aslan-brewing": { "lat": 48.7483784, "lng": -122.4745119, "place": "Bellingham, Washington", "address": "1330 N Forest St, Bellingham, WA 98225", "source": "https://aslanbrewing.com/brewpub", "precision": "point" },
+    "elysian-brewing": { "lat": 47.6139598, "lng": -122.3157647, "place": "Capitol Hill, Seattle, Washington", "address": "1221 E Pike St, Seattle, WA 98122", "source": "https://startpage.mapquest.com/us/washington/elysian-brewing-capitol-hill-12586636", "precision": "point" },
+    "yoho-brewing-co": { "lat": 36.3482938, "lng": 138.5969968, "place": "Karuizawa, Nagano, Japan", "address": "2148 Nagakura, Karuizawa-machi, Kitasaku-gun, Nagano 389-0111 (head office; town-level point)", "source": "https://yohobrewing.com/en/company/", "precision": "city" }
+  }
+}

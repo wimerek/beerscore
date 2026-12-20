@@ -8,6 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 import { familyMember } from './family.js';
 import { makeStore } from './data.js';
 import { beerMeta, flavorChipsHtml, flavorLookupUrl, flavorPickerHtml, pickerStep } from './flavors.js';
+import { LOCATIONS_FILE, applyLocationOverrides } from './locations.js';
 import { FILL_INS_FILE, applyFillIns, sourceLinksHtml } from './fillins.js';
 import { HUNT_FILE, LISTS, beerFromHunt, beerPage, breweryFromHunt, byBeer, byBrewery, extendedChips, extendedFor, huntErrors, huntRoute, initials, loadHuntPrefs, saveHuntPrefs, logoUrl, mapCaps, applyHuntFill, matchBeer, placeOf, triedIds } from './hunt.js';
 import { CHIPS, SORTS, WHO, filterBeers, loadPrefs, savePrefs, sortBeers } from './listing.js';
@@ -84,7 +85,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -287,8 +288,14 @@ async function ensureThumb(beerId) {
 }
 
 // ---- Card 07: brewery locations and the map card ----
+// Card 22: sourced street-level pins replace stored city/region guesses. Optional: if the file can't load, stored pins are used.
+fetch(LOCATIONS_FILE, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  state.locationData = d;
+  if (state.breweriesStored) { state.breweries = applyLocationOverrides(state.breweriesStored, d); renderBeers(); }
+}).catch(() => {});
 store.watchBreweries((breweries) => {
-  state.breweries = breweries;
+  state.breweriesStored = breweries;
+  state.breweries = applyLocationOverrides(breweries, state.locationData);
   renderBeers();
 }, () => { state.breweriesFailed = true; renderBeers(); });
 
