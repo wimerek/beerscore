@@ -142,10 +142,10 @@ describe('Card 14 AC6: the Reveal view', () => {
     expect(rule('.reveal-view')).toMatch(/position: fixed; inset: 0; z-index: 30/);
   });
 
-  test("shows the name, Derek's and Drew's rolling numbers, then Family and Combined", () => {
+  test("shows the name, Derek's and Drew's rolling numbers, then Drew + Derek and All scores", () => {
     expect(app).toContain('<h2 id="reveal-title">${esc(beer.name)}</h2>');
     expect(app).toContain('box.append(bigScore(g, true));');
-    expect(app).toMatch(/<span class="l">Family<\/span>[\s\S]{0,200}<span class="l">Combined<\/span>/);
+    expect(app).toMatch(/<span class="l">Drew \+ Derek<\/span>[\s\S]{0,200}<span class="l">All scores<\/span>/);
     expect(rule('.reveal-after')).toContain('animation: reveal-after 500ms ease-out 1700ms both');
   });
 
