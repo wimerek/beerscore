@@ -72,7 +72,7 @@ describe('Card 08 AC2: list rows with two glasses', () => {
   });
 
   test('no "who won" line', () => {
-    expect(app).not.toMatch(/Derek \+|Drew \+/);
+    expect(app).not.toMatch(/Derek \+\d|Drew \+\d/); // the old "Derek +3" line; the "Drew + Derek" label (card 21) is fine
   });
 });
 
