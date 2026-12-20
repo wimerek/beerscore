@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-12-09",
+  "lastRun": "2026-12-20",
   "beers": {
     "4v0Ai7dEqFggvvUEDvO3": {
       "ibu": {
@@ -89,6 +89,108 @@
           "spicy"
         ],
         "source": "https://beermenus.com/beers/378504-hopewell-run-it-back"
+      }
+    },
+    "JJ81wtHqDoZe1mqoaG37": {
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://greatnotion.com/products/juice-jr"
+      }
+    },
+    "jeYeyxHvFOZFyRW9Aa05": {
+      "ibu": {
+        "value": 70,
+        "source": "https://aslanbrewing.com/beers/batch-15"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://aslanbrewing.com/beers/batch-15"
+      }
+    },
+    "rzgOIoQaBLszuvk5GD8z": {
+      "abv": {
+        "value": 6.2,
+        "source": "https://www.fremontbrewing.com/interurban"
+      },
+      "ibu": {
+        "value": 80,
+        "source": "https://www.fremontbrewing.com/interurban"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "pine"
+        ],
+        "source": "https://www.fremontbrewing.com/interurban"
+      }
+    },
+    "O58PHZFZ66iQX0MYPDw4": {
+      "abv": {
+        "value": 6.4,
+        "source": "https://deschutesbrewery.com/beer/fresh-squeezed/"
+      },
+      "ibu": {
+        "value": 50,
+        "source": "https://deschutesbrewery.com/beer/fresh-squeezed/"
+      },
+      "flavors": {
+        "value": [
+          "citrus"
+        ],
+        "source": "https://deschutesbrewery.com/beer/fresh-squeezed/"
+      }
+    },
+    "nWO2JluXg9THZQGKMAxY": {
+      "ibu": {
+        "value": 35,
+        "source": "https://yohobrewing.com/en/products/yonayonaale/"
+      }
+    },
+    "soTGGcRG2QQkCOONQ3ug": {
+      "ibu": {
+        "value": 40,
+        "source": "https://www.beertasting.com/en/beers/fort-george-city-of-dreams"
+      }
+    },
+    "KvQVKr4EkapRtaYVH2qY": {
+      "ibu": {
+        "value": 50,
+        "source": "https://www.deschutesbrewery.com/beer/symphonic-chronic-double-dank-ipa/"
+      },
+      "flavors": {
+        "value": [
+          "pine",
+          "tropical"
+        ],
+        "source": "https://www.deschutesbrewery.com/beer/symphonic-chronic-double-dank-ipa/"
+      }
+    },
+    "Zi80E03nDf0Q0zLOduFy": {
+      "flavors": {
+        "value": [
+          "citrus",
+          "pine",
+          "stone-fruit"
+        ],
+        "source": "https://thebrewermagazine.com/block-15-releases-seasonal-ipa-flicker/"
+      }
+    },
+    "cyi8Cqz9qQ9fw0agoLhJ": {
+      "ibu": {
+        "value": 50,
+        "source": "https://porchdrinking.com/articles/2023/03/07/deschutes-brewery-tropical-fresh-ipa/"
+      },
+      "flavors": {
+        "value": [
+          "tropical"
+        ],
+        "source": "https://porchdrinking.com/articles/2023/03/07/deschutes-brewery-tropical-fresh-ipa/"
       }
     }
   }
