@@ -84,7 +84,7 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v19';
+const APP_VERSION = 'v20';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -836,8 +836,8 @@ function openRevealView(beer) {
       <p class="meta">${esc(beer.brewery || '')}</p>
       <div class="duo"></div>
       <div class="scores reveal-after">
-        <div class="score"><span class="n">${scoreHtml(formatScore(familyScore(ratings)))}</span><span class="l">Family</span></div>
-        <div class="score"><span class="n">${scoreHtml(formatScore(combinedScore(ratings)))}</span><span class="l">Combined</span></div>
+        <div class="score"><span class="n">${scoreHtml(formatScore(familyScore(ratings)))}</span><span class="l">Drew + Derek</span></div>
+        <div class="score"><span class="n">${scoreHtml(formatScore(combinedScore(ratings)))}</span><span class="l">All scores</span></div>
       </div>
     </div>`;
   const duo = view.querySelector('.duo');
@@ -860,6 +860,25 @@ function openRevealView(beer) {
   window.addEventListener('popstate', close);
   const done = button('Done', 'done reveal-done', () => { close(); history.back(); });
   view.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') done.click(); });
+  // Card 21: guests' scores stay tucked away until someone asks to see them.
+  const guests = ratings.filter((r) => r.role === 'guest')
+    .sort((a, b) => String(a.raterName).localeCompare(String(b.raterName)));
+  if (guests.length) {
+    const list = el('ul', 'guest-scores');
+    list.hidden = true;
+    for (const r of guests) {
+      const li = el('li');
+      li.innerHTML = `<span class="guest-name">${esc(r.raterName)}${r.counts === false ? ' <span class="tag">not counted</span>' : ''}</span><span class="guest-n">${scoreHtml(formatScore(r.total))}</span>`;
+      list.append(li);
+    }
+    const show = button('Show guest scores', 'text-link guest-toggle', () => {
+      list.hidden = !list.hidden;
+      show.textContent = list.hidden ? 'Show guest scores' : 'Hide guest scores';
+      show.setAttribute('aria-expanded', String(!list.hidden));
+    });
+    show.setAttribute('aria-expanded', 'false');
+    view.querySelector('.reveal-card').append(show, list);
+  }
   view.querySelector('.reveal-card').append(done);
   document.body.append(view);
   document.body.classList.add('revealing');
@@ -901,8 +920,8 @@ function beerDetail(entered, openForm) {
     <p class="meta">${esc(meta)}</p>${flavorChipsHtml(beer)}${sourceLinksHtml(sources)}
     <div class="duo"></div>
     <div class="scores">
-      <div class="score"><span class="n">${fam}</span><span class="l">Family</span></div>
-      <div class="score"><span class="n">${comb}</span><span class="l">Combined</span></div>
+      <div class="score"><span class="n">${fam}</span><span class="l">Drew + Derek</span></div>
+      <div class="score"><span class="n">${comb}</span><span class="l">All scores</span></div>
     </div>`;
   // Card 13: Derek or Drew can fix the name, brewery, style and ABV.
   if (state.member && state.editingBeer === beer.id) {
@@ -1108,7 +1127,7 @@ function ratingRow(r, beer) {
       try { await store.setCounts(r.id, !counts); } catch (e) { alert(friendly(e)); } finally { t.disabled = false; }
     });
     t.setAttribute('aria-pressed', String(counts));
-    t.setAttribute('aria-label', `${r.raterName}'s rating ${counts ? 'counts' : "doesn't count"} in the Combined score. Tap to change.`);
+    t.setAttribute('aria-label', `${r.raterName}'s rating ${counts ? 'counts' : "doesn't count"} in the All scores number. Tap to change.`);
     row.append(t);
   }
   // Card 05: Edit and Delete, family only. Card 14: edit anyone's rating once the beer is revealed.
