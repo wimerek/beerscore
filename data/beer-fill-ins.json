@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-12-20",
+  "lastRun": "2026-12-23",
   "beers": {
     "4v0Ai7dEqFggvvUEDvO3": {
       "ibu": {
@@ -76,7 +76,8 @@
       "flavors": {
         "value": [
           "citrus",
-          "tropical"
+          "tropical",
+          "spicy"
         ],
         "source": "https://fremontbrewing.com/sky-kraken"
       }
@@ -191,6 +192,46 @@
           "tropical"
         ],
         "source": "https://porchdrinking.com/articles/2023/03/07/deschutes-brewery-tropical-fresh-ipa/"
+      }
+    },
+    "VMh6H5OWgWU9admz7W7e": {
+      "ibu": {
+        "value": 40,
+        "source": "https://www.redhook.com/beers/hazy-big-ballard-imperial-ipa"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "tropical"
+        ],
+        "source": "https://www.redhook.com/beers/hazy-big-ballard-imperial-ipa"
+      }
+    },
+    "xqWCgBBu75fRLLflW9HV": {
+      "ibu": {
+        "value": 35,
+        "source": "https://www.brewbound.com/pr/2026/01/27/building-on-the-success-of-pfriems-fastgrowing-hazy-ipa-tropical-hazy-ipa-turns-up-the-tropical-flavor-experience"
+      },
+      "flavors": {
+        "value": [
+          "tropical"
+        ],
+        "source": "https://www.brewbound.com/pr/2026/01/27/building-on-the-success-of-pfriems-fastgrowing-hazy-ipa-tropical-hazy-ipa-turns-up-the-tropical-flavor-experience"
+      }
+    },
+    "jFoTDoOi5Omot19y4Azw": {
+      "ibu": {
+        "value": 80,
+        "source": "https://www.fremontbrewing.com/extra-lush-triple-ipa"
+      },
+      "flavors": {
+        "value": [
+          "citrus",
+          "pine",
+          "stone-fruit",
+          "tropical"
+        ],
+        "source": "https://www.fremontbrewing.com/extra-lush-triple-ipa"
       }
     }
   }
