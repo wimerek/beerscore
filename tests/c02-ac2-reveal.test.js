@@ -9,7 +9,7 @@ beforeAll(async () => { env = await setupEnv(); });
 beforeEach(async () => {
   await env.clearFirestore();
   p = people(env);
-  beerId = await p.guest.addBeer({ name: 'Fresh Hop', brewery: 'Stoup' }, 'Sam');
+  beerId = await p.derek.addBeer({ name: 'Fresh Hop', brewery: 'Stoup' }, 'Sam');
 });
 afterAll(async () => { await env?.cleanup(); });
 
@@ -59,7 +59,7 @@ describe('Card 02 AC2: the Reveal button', () => {
   });
 
   test('a new beer cannot be created already revealed', async () => {
-    await assertFails(fs.addDoc(fs.collection(p.guestDb, 'beers'),
+    await assertFails(fs.addDoc(fs.collection(p.derekDb, 'beers'),
       { name: 'Sneaky', brewery: 'X', addedBy: 'Sam', revealed: true, createdAt: fs.serverTimestamp() }));
   });
 });

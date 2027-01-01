@@ -8,7 +8,7 @@ beforeAll(async () => { env = await setupEnv(); });
 beforeEach(async () => {
   await env.clearFirestore();
   p = people(env);
-  beerId = await p.guest.addBeer({ name: 'Citra IPA', brewery: 'Stoup' }, 'Sam');
+  beerId = await p.derek.addBeer({ name: 'Citra IPA', brewery: 'Stoup' }, 'Sam');
   await p.derek.addRating({ beerId, role: 'derek', raterName: 'Derek', uid: DEREK_UID, scores: scores(5, 5, 5, 5) }); // 50
   await p.drew.addRating({ beerId, role: 'drew', raterName: 'Drew', uid: DREW_UID, scores: scores(4, 4, 4, 4) }); // 40
   await p.derek.reveal(beerId);

@@ -27,7 +27,8 @@
   <main>
     <details id="add-beer" class="panel">
       <summary>Add a beer</summary>
-      <form id="beer-form" novalidate>
+      <p id="guest-add-note" role="status" hidden></p>
+      <form id="beer-form" novalidate hidden>
         <label>Name <input name="name" autocomplete="off" required></label>
         <label>Brewery <input name="brewery" autocomplete="off" required></label>
         <label>Style <span class="opt">(optional)</span> <input name="style" autocomplete="off"></label>

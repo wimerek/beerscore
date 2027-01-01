@@ -78,7 +78,7 @@ describe('Card 18 AC3: labels fit their slices', () => {
   });
 
   test('App v18', () => {
-    expect(sw).toContain("const CACHE = 'beerscore-v20'");
-    expect(app).toContain("const APP_VERSION = 'v20'");
+    expect(sw).toContain("const CACHE = 'beerscore-v21'");
+    expect(app).toContain("const APP_VERSION = 'v21'");
   });
 });

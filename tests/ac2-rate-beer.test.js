@@ -9,7 +9,7 @@ beforeAll(async () => { env = await setupEnv(); });
 beforeEach(async () => {
   await env.clearFirestore();
   p = people(env);
-  beerId = await p.guest.addBeer({ name: 'Deep Seek', brewery: 'Block 15' }, 'Sam');
+  beerId = await p.derek.addBeer({ name: 'Deep Seek', brewery: 'Block 15' }, 'Sam');
 });
 afterAll(async () => { await env?.cleanup(); });
 

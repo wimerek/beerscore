@@ -80,11 +80,12 @@ onAuthStateChanged(auth, (user) => {
   state.user = user;
   state.member = user ? familyMember(user.uid) : null;
   renderAuth();
+  showAddForm();
   renderBeers();
 });
 
 // Shown at the bottom of the name menu, so a phone running stale files is easy to spot. Keep in step with sw.js CACHE.
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v21';
 
 // ---- Card 12: the name menu (top right) and "Sign in another way" ----
 const CARET = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>';
@@ -213,6 +214,13 @@ async function signIn() {
 }
 
 // ---- Add a beer ----
+// Card 23: only Derek and Drew add beers. Everyone else still sees the button, and gets this instead.
+const GUEST_ADD_REFUSAL = "Nice try. This is why we can't have nice beers.";
+$('#guest-add-note').textContent = GUEST_ADD_REFUSAL;
+function showAddForm() {
+  $('#beer-form').hidden = !state.member;
+  $('#guest-add-note').hidden = Boolean(state.member);
+}
 $('#beer-form .flavor-slot').outerHTML = flavorPickerHtml('add');
 wirePicker($('#beer-form'));
 $('#beer-form').addEventListener('submit', async (ev) => {
@@ -729,7 +737,7 @@ $('#cap').addEventListener('click', () => {
   add.open = true;
   requestAnimationFrame(() => {
     add.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    add.querySelector('[name=name]').focus({ preventScroll: true });
+    if (state.member) add.querySelector('[name=name]').focus({ preventScroll: true });
   });
 });
 
@@ -1078,7 +1086,7 @@ function beerEditForm(beer) {
     </div>
     ${flavorPickerHtml('edit')}
     <p class="error" role="alert"></p>
-    <div class="row"><button type="submit" class="small">Save</button><button type="button" class="text-link cancel">cancel</button></div>`;
+    <div class="row"><button type="submit" class="small">Save</button><button type="button" class="text-link cancel">cancel</button><button type="button" class="text-link danger beer-delete">delete beer</button></div>`;
   form.elements.name.value = beer.name || '';
   form.elements.brewery.value = beer.brewery || '';
   form.elements.style.value = beer.style || '';
@@ -1087,6 +1095,25 @@ function beerEditForm(beer) {
   for (const box of form.querySelectorAll('input[name=flavors]')) box.checked = (beer.flavors || []).includes(box.value);
   wirePicker(form);
   form.querySelector('.cancel').addEventListener('click', () => { state.editingBeer = null; renderBeers(); $('.beer-edit-link')?.focus(); });
+  // Card 23: delete the whole beer.
+  form.querySelector('.beer-delete').addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    const err = form.querySelector('.error');
+    const n = state.ratings.filter((r) => r.beerId === beer.id).length;
+    if (!confirm(`Delete ${beer.name}? Everyone's ratings (${n}) and photos go with it. This can't be undone.`)) return;
+    err.textContent = '';
+    btn.disabled = true;
+    try {
+      stopPhotos(); // so the open page doesn't react to its photos disappearing
+      await store.deleteBeer(beer.id);
+      state.editingBeer = null;
+      if (currentBeerId() === beer.id) location.replace('#');
+    } catch (e) {
+      err.textContent = friendly(e);
+      btn.disabled = false;
+      renderBeers();
+    }
+  });
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const err = form.querySelector('.error');
@@ -1827,6 +1854,11 @@ async function rateFromHunt(x, brewery, btn) {
   btn.disabled = true;
   try {
     let id = matchBeer(state.beers, x, brewery, hunt?.data)?.id;
+    if (!id && !state.member) { // card 23
+      btn.disabled = false;
+      btn.closest('.hunt-rate').querySelector('p').textContent = GUEST_ADD_REFUSAL;
+      return;
+    }
     if (!id) id = await store.addBeer(beerFromHunt(x, brewery), currentName() || 'Guest');
     // Save the brewery's location from the list if Beerscore doesn't have one yet (no lookup needed).
     const key = breweryKey(brewery?.name || '');
