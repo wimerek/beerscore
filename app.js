@@ -1098,10 +1098,8 @@ function beerEditForm(beer) {
   // Card 23: delete the whole beer.
   form.querySelector('.beer-delete').addEventListener('click', async (ev) => {
     const btn = ev.currentTarget;
-    const err = form.querySelector('.error');
     const n = state.ratings.filter((r) => r.beerId === beer.id).length;
     if (!confirm(`Delete ${beer.name}? Everyone's ratings (${n}) and photos go with it. This can't be undone.`)) return;
-    err.textContent = '';
     btn.disabled = true;
     try {
       stopPhotos(); // so the open page doesn't react to its photos disappearing
@@ -1109,7 +1107,8 @@ function beerEditForm(beer) {
       state.editingBeer = null;
       if (currentBeerId() === beer.id) location.replace('#');
     } catch (e) {
-      err.textContent = friendly(e);
+      // The form may already be gone (the screen updates before the database answers), so use a popup.
+      alert(friendly(e));
       btn.disabled = false;
       renderBeers();
     }
