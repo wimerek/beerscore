@@ -277,7 +277,7 @@ describe('Card 16 AC6: checking it off', () => {
   const brewery = data.breweries.find((b) => b.id === x.brewery_id);
 
   test('Rate it in Beerscore makes a beer filled in with name, brewery, style, ABV, IBU, flavors and huntId', async () => {
-    const id = await p.guest.addBeer(beerFromHunt(x, brewery), 'Sam');
+    const id = await p.derek.addBeer(beerFromHunt(x, brewery), 'Sam');
     const saved = (await p.guest.listBeers()).find((b) => b.id === id);
     expect(saved).toMatchObject({ name: x.name, brewery: brewery.name, style: x.style, ibu: x.ibu, huntId: x.id });
     expect([...saved.flavors].sort()).toEqual(x.flavor_tags.filter((t) => FLAVORS.includes(t)).sort());
@@ -310,7 +310,7 @@ describe('Card 16 AC6: checking it off', () => {
   });
 
   test('a Derek or Drew rating checks it off; a guest rating never does', async () => {
-    const id = await p.guest.addBeer(beerFromHunt(x, brewery), 'Sam');
+    const id = await p.derek.addBeer(beerFromHunt(x, brewery), 'Sam');
     const tried = async () => triedIds(data, await p.guest.listBeers(), await p.guest.listRatings(id));
     await p.guest.addRating({ beerId: id, role: 'guest', raterName: 'Sam', scores: scores(7, 7, 7, 7) });
     expect((await tried()).has(x.id)).toBe(false);
@@ -327,7 +327,7 @@ describe('Card 16 AC6: checking it off', () => {
   });
 
   test('the database refuses a huntId longer than 80 characters', async () => {
-    const add = (huntId) => fs.addDoc(fs.collection(p.guestDb, 'beers'), { name: 'X', brewery: 'Y', huntId, addedBy: 'Sam', revealed: false, createdAt: fs.serverTimestamp() });
+    const add = (huntId) => fs.addDoc(fs.collection(p.derekDb, 'beers'), { name: 'X', brewery: 'Y', huntId, addedBy: 'Sam', revealed: false, createdAt: fs.serverTimestamp() });
     await assertSucceeds(add('a'.repeat(80)));
     await assertFails(add('a'.repeat(81)));
     await assertFails(add(''));
@@ -335,7 +335,7 @@ describe('Card 16 AC6: checking it off', () => {
   });
 
   test('only family can change a huntId', async () => {
-    const id = await p.guest.addBeer({ name: 'X', brewery: 'Y' }, 'Sam');
+    const id = await p.derek.addBeer({ name: 'X', brewery: 'Y' }, 'Sam');
     const set = (db, huntId) => fs.updateDoc(fs.doc(db, 'beers', id), { huntId, editedAt: fs.serverTimestamp() });
     await assertFails(set(p.guestDb, 'breakside-ipa'));
     await assertFails(set(p.strangerDb, 'breakside-ipa'));

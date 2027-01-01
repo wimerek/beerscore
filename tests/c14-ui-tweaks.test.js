@@ -15,7 +15,7 @@ beforeAll(async () => { env = await setupEnv(); });
 beforeEach(async () => {
   await env.clearFirestore();
   p = people(env);
-  beerId = await p.guest.addBeer({ name: 'Mosaic Single Hop', brewery: 'Stemma' }, 'Sam');
+  beerId = await p.derek.addBeer({ name: 'Mosaic Single Hop', brewery: 'Stemma' }, 'Sam');
 });
 afterAll(async () => { await env?.cleanup(); });
 

@@ -35,7 +35,7 @@ describe('seed loading', () => {
   });
 
   test('a guest cannot load seed scores', async () => {
-    const beerId = await p.guest.addBeer({ name: 'Deep Seek', brewery: 'Block 15' }, 'Sam');
+    const beerId = await p.derek.addBeer({ name: 'Deep Seek', brewery: 'Block 15' }, 'Sam');
     await assertFails(p.guest.addSeedRating({ beerId, role: 'derek', raterName: 'Derek', uid: null, total: 61 }));
   });
 });

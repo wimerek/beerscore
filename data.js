@@ -52,6 +52,23 @@ export function makeStore(db, fs) {
       });
     },
 
+    /**
+     * Card 23: Derek or Drew deletes a beer along with its ratings, photos and thumbnail.
+     * One batch, so it all goes or nothing does. The rules only let the other person's
+     * rating go because the beer goes in the same batch.
+     */
+    async deleteBeer(beerId) {
+      const [ratings, photos] = await Promise.all([
+        fs.getDocs(fs.query(ratingsCol, fs.where('beerId', '==', beerId))),
+        fs.getDocs(photosOf(beerId)),
+      ]);
+      const batch = fs.writeBatch(db);
+      for (const d of [...ratings.docs, ...photos.docs]) batch.delete(d.ref);
+      batch.delete(fs.doc(db, 'thumbs', beerId));
+      batch.delete(fs.doc(db, 'beers', beerId));
+      await batch.commit();
+    },
+
     /** Card 02: Derek or Drew reveals a beer (the rules refuse anyone else). */
     async reveal(beerId) {
       await fs.updateDoc(fs.doc(db, 'beers', beerId), { revealed: true, revealedAt: fs.serverTimestamp() });

@@ -17,7 +17,7 @@ beforeAll(async () => { env = await setupEnv(); });
 beforeEach(async () => {
   await env.clearFirestore();
   p = people(env);
-  beerId = await p.guest.addBeer({ name: 'Deep Seek', brewery: 'Block 15', style: 'Hazy IPA', abv: '6.8' }, 'Sam');
+  beerId = await p.derek.addBeer({ name: 'Deep Seek', brewery: 'Block 15', style: 'Hazy IPA', abv: '6.8' }, 'Sam');
 });
 afterAll(async () => { await env?.cleanup(); });
 
@@ -29,12 +29,12 @@ const rawAdd = (db, extra) => fs.addDoc(fs.collection(db, 'beers'), {
 
 describe('Card 15 AC1: entry', () => {
   test('anyone adding a beer can give an IBU and up to 6 flavors', async () => {
-    const id = await p.guest.addBeer({ name: 'Ripe', brewery: 'Great Notion', ibu: '45', flavors: ['tropical', 'citrus', 'crisp'] }, 'Sam');
+    const id = await p.derek.addBeer({ name: 'Ripe', brewery: 'Great Notion', ibu: '45', flavors: ['tropical', 'citrus', 'crisp'] }, 'Sam');
     expect(await beer(id)).toMatchObject({ ibu: 45, flavors: ['tropical', 'citrus', 'crisp'] });
   });
 
   test('both are optional, and blanks save nothing', async () => {
-    const id = await p.guest.addBeer({ name: 'Ripe', brewery: 'Great Notion', ibu: '', flavors: [] }, 'Sam');
+    const id = await p.derek.addBeer({ name: 'Ripe', brewery: 'Great Notion', ibu: '', flavors: [] }, 'Sam');
     const b = await beer(id);
     expect('ibu' in b).toBe(false);
     expect('flavors' in b).toBe(false);
@@ -121,20 +121,20 @@ describe('Card 15 AC3: display A', () => {
 
 describe('Card 15 AC4: the database keeps them clean', () => {
   test('accepts good values on a new beer and an edit', async () => {
-    await assertSucceeds(rawAdd(p.guestDb, { ibu: 0, flavors: ['stone-fruit'] }));
+    await assertSucceeds(rawAdd(p.derekDb, { ibu: 0, flavors: ['stone-fruit'] }));
     await assertSucceeds(raw(p.derekDb, { ibu: 150, flavors: FLAVORS.slice(0, 6) }));
   });
 
   test('refuses an IBU that isn\'t a whole number from 0 to 150', async () => {
     for (const ibu of [151, -1, 45.5, '45']) {
-      await assertFails(rawAdd(p.guestDb, { ibu }));
+      await assertFails(rawAdd(p.derekDb, { ibu }));
       await assertFails(raw(p.derekDb, { ibu }));
     }
   });
 
   test('refuses more than 6 tags, unknown tags, repeats, an empty list, or a non-list', async () => {
     for (const flavors of [FLAVORS.slice(0, 7), ['juicy'], ['pine', 'pine'], [], 'oak']) {
-      await assertFails(rawAdd(p.guestDb, { flavors }));
+      await assertFails(rawAdd(p.derekDb, { flavors }));
       await assertFails(raw(p.derekDb, { flavors }));
     }
   });
